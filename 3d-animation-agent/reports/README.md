@@ -4,6 +4,8 @@
 
 | 文档 | 内容 |
 | --- | --- |
+| [**3D Agent 三大核心决策 24 小时验证报告（256K+HCPF-Lite 全参 vs 384K LoRA、10% 通用防遗忘、Frontier v3.0 与 `core20` 超时根因，2026-11-29）**](exp-24h-20261129/REPORT.md) | `3d-animation-agent/reports/exp-24h-20261129/REPORT.md` · [result.json](exp-24h-20261129/result.json) |
+| [9B 有界样本 Loss 加权 Mini-A/B：Raw-U 对照未显示收益（2026-11-29）](exp-9b-loss-weight-gpu38-20261129/REPORT.md) | `3d-animation-agent/reports/exp-9b-loss-weight-gpu38-20261129/REPORT.md` · [result.json](exp-9b-loss-weight-gpu38-20261129/result.json) |
 | [**3D 项目阶段实验与策略整合总报告（2026-11-23 ～ 2026-11-27）**](CONSOLIDATED-REPORT-20261127.md) | `3d-animation-agent/reports/CONSOLIDATED-REPORT-20261127.md` |
 | [XHS Three.js 沙盒长程评测报告（`xhs-threejs-val-v1 / core20`）](xhs-threejs-eval-core20-20261126/REPORT.md) | `3d-animation-agent/reports/xhs-threejs-eval-core20-20261126/REPORT.md` |
 | [checkpoint-10946 单轮补测（`oneshot30-20261124-001`）](oneshot30-checkpoint10946-20261124-001/REPORT.md) | `3d-animation-agent/reports/oneshot30-checkpoint10946-20261124-001/REPORT.md` |
