@@ -1,0 +1,97 @@
+{
+  "status": "proposed",
+  "hardware": {
+    "accelerator": "H100",
+    "devices": 8,
+    "hours": 24
+  },
+  "gpu_hours": {
+    "calibration": 8,
+    "projection_and_fits": 24,
+    "primary": 112,
+    "mixed_history_control": 32,
+    "recovery_and_verification": 16
+  },
+  "model": "Qwen3-8B",
+  "benchmark": {
+    "source": "https://github.com/microsoft/SWE-bench-Live",
+    "subset": "Python functional defects",
+    "instance_manifest": "freeze after calibration on disjoint development instances, before test inference",
+    "primary_target_issues": 160,
+    "target_min_repository_families": 20,
+    "isolation": "exclude repository families and near-duplicate fixes used in training, development, or earlier evaluations"
+  },
+  "shared_edit_demonstrations": 28,
+  "paired_training_seeds": [
+    42,
+    123,
+    777,
+    2027,
+    4099,
+    8191
+  ],
+  "primary": {
+    "arm_ids": [
+      "weighted_nsp_edits",
+      "short_edits",
+      "raw_edits"
+    ],
+    "training_histories": "preserve",
+    "test_histories": [
+      "strip",
+      "preserve"
+    ],
+    "primary_history": "strip",
+    "episodes_at_target": 5760,
+    "contrasts": [
+      [
+        "weighted_nsp_edits",
+        "short_edits"
+      ],
+      [
+        "weighted_nsp_edits",
+        "raw_edits"
+      ]
+    ]
+  },
+  "mixed_history_control": {
+    "arm_ids": [
+      "nsp_mixedaug_edits",
+      "raw_mixedaug_edits"
+    ],
+    "target_issues": 40,
+    "test_histories": [
+      "strip",
+      "preserve"
+    ],
+    "episodes_at_target": 960,
+    "purpose": "conditional value of projection when history format is represented during training"
+  },
+  "per_episode": {
+    "rollouts": 1,
+    "generated_token_cap_across_turns": 8192,
+    "tool_call_cap": 8,
+    "final_patches": 1,
+    "hidden_tests_visible": false
+  },
+  "inference": {
+    "endpoint": "official resolved verdict on final patch",
+    "aggregation": "paired within issue across fits, then equal weight per repository family",
+    "test": "paired sign flips by repository family",
+    "familywise_adjustment": "Holm, two STRIP contrasts at 0.05",
+    "interval": "joint bootstrap over repository families and paired training seeds",
+    "report": "all per-seed differences, PRES, actual tokens, tool calls and infrastructure failures"
+  },
+  "calibration": {
+    "throughput_unit": "completed episodes per H100-hour, including test completion",
+    "throughput_discount": 0.85,
+    "test_size_selection": "min(160, floor(112 * pilot_throughput * 0.85 / 36)), round down to whole repository-balanced blocks without looking at test outcomes"
+  },
+  "local_evidence_sha256": {
+    "historical.json": "042a9047cd5da4450fc83ecc894c5ee29e68ef64e8d2ef465b07246bb41a8db0",
+    "live_budget.json": "dd0b3ad6a534ddb8ead13bba89c94b4185a38b0d9d50ac64c8c056a13322e692",
+    "live_budget_pairing.json": "80b0d5812e809b4edf3bdd67cf3546536dc77b631361a4638f0ddb1dc7e116fe",
+    "repair_budget_he4.json": "8c79b0f0bda34e510f95cccdeeb349032faaec44a014801ee7ca6d8f874711d1",
+    "repair_budget_mbpp48.json": "fb47e981d02538601929021beb3b720dbd625dfa7300c27a4a53939e919cc404"
+  }
+}
