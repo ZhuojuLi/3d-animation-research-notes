@@ -1,21 +1,436 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Interactive Cases & Research Showcase</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23FAF8F3' stroke='%23A0432A' stroke-width='2'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23A0432A'%3EZ%3C/text%3E%3C/svg%3E">
+<title>ZhuojuLi · 从错误归因到可验证改进</title>
+<script>
+(function(){try{var t=localStorage.getItem('zl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#090e17;color:#ecf2f9;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
-main{max-width:1280px;margin:auto;padding:42px 24px 72px}a{color:#5ea3ff;text-decoration:none}a:hover{text-decoration:underline}
-header{margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid #223247}
-h1{font-size:28px;margin:0 0 6px;color:#fff}header p,.empty{color:#93a7c0;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
-article{overflow:hidden;background:#111927;border:1px solid #24354c;border-radius:14px;display:flex;flex-direction:column;transition:.15s}
-article:hover{border-color:#3ed3b4;transform:translateY(-2px)}
-article img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#070b12;border-bottom:1px solid #1e2d42}
-article>div{padding:18px 20px 22px;display:flex;flex-direction:column;flex:1}
-.meta{display:flex;justify-content:space-between;font-size:12px;color:#8ba0ba;margin-bottom:8px}
-code{background:#172234;padding:2px 7px;border-radius:5px;color:#3ed3b4}
-h2{font-size:18.5px;margin:0 0 8px;line-height:1.4}h2 a{color:#fff}
-p{color:#b4c4d6;margin:0 0 12px;font-size:14px}.limitations{font-size:12.5px;color:#f0b95b}
-.open{margin-top:auto;display:inline-flex;align-items:center;font-weight:650;color:#3ed3b4}
-</style></head><body><main>
-<header><h1>3D / 2D / CAD Agent 交互展示总台</h1><p>通过自有 GitHub Pages (<code>gh-pages</code>) 持久托管 · 全部作品经过静态白名单与零敏感路径脱敏校验</p></header>
-<div class="grid"><article><img src="./frontier-v3-pilot-20261128/assets/thumbnail.jpg" alt="" loading="lazy"><div><div class="meta"><code>frontier-v3-pilot-20261128</code><span>2026-11-28</span></div><h2><a href="./frontier-v3-pilot-20261128/">Frontier v3.0 · 4-Case 试点互动展台（2 2D + 2 CAD）</a></h2><p>4 个 Frontier v3.0 盲测试点实跑成品：小红书斜拍玛瑙 2.5D 博物馆展厅（纯 Canvas 2D 单相机可点击/拖台灯）、瑞士一分钟飞行陀飞轮 RK4 物理实验室（可拖摆轮看实时相图）、42 实例两速同步器变速箱与 32 实例气动剪叉平台 3D GLB 交互检视。</p><a class="open" href="./frontier-v3-pilot-20261128/">打开交互展示 ↗</a></div></article><article><img src="./post-training-params-handbook/assets/preview.png" alt="" loading="lazy"><div><div class="meta"><code>post-training-params-handbook</code><span>2026-11-28</span></div><h2><a href="./post-training-params-handbook/">大模型后训练参数零基础实战手册（2026 H2 核验版）</a></h2><p>面向零基础研发的后训练交互式手册（v4 · 2026 H2 核验拓展版）：涵盖显存手算与 LoRA/QLoRA 原理、SFT/5D 并行/RL 参数精解与 2026 下半年最新前沿综述，内置显存计算器、LoRA 矩阵实验室、5D 并行气泡计算器与训练曲线问诊台。</p><p class="limitations">说明：公开脱敏版：本机路径、内网地址、集群节点名与内部提交编号已替换为通用占位符；显存与气泡计算器为教学估算值。</p><a class="open" href="./post-training-params-handbook/">打开交互展示 ↗</a></div></article><article><img src="./realhard6-256k-20261127/assets/preview.jpg" alt="" loading="lazy"><div><div class="meta"><code>realhard6-256k-20261127</code><span>2026-11-27</span></div><h2><a href="./realhard6-256k-20261127/">真高难基准四方同台实测：BenchCAD 2.1 × 小红书百万Token真题 (256K原生窗口)</a></h2><p>3道官方BenchCAD 2.1无公式工业总装真题（T5/T4/T2）+ 3道小红书3DCodeFactory百万Token真题（Three.js r180 + Blender 4.2.10 bpy），Opus-5.5 vs Kimi-K3.1-Pro vs AGY vs 官方真值/小红书原版教师四方同台盲测与交互检视</p><p class="limitations">说明：小红书教堂废墟原版教师从分片压缩历史重建的代码含1处纹理wrapS小瑕疵（已附原轨迹最终渲染图）；Opus海角片场99.9万面Blender场景的网页预览GLB已做适度流式减面以适配浏览器流畅加载。</p><a class="open" href="./realhard6-256k-20261127/">打开交互展示 ↗</a></div></article><article><img src="./hell6-benchcad-20261127/assets/preview.jpg" alt="" loading="lazy"><div><div class="meta"><code>hell6-benchcad-20261127</code><span>2026-11-27</span></div><h2><a href="./hell6-benchcad-20261127/">6 道 BenchCAD 地狱级 3D CAD 挑战 · AGY vs Kimi-K3.1 双沙盒实测与 OCCT 物理运动学验收看板</a></h2><p>含 DIN 2095 变螺距磨平弹簧、精确渐开线螺旋锥齿轮副、微扰四视角变厚诱导轮、非正交三法兰离心泵蜗壳、32 零件混合图件剪叉升降台及 BT40→BT50 动平衡内冷刀柄的交互 3D GLB、剖面、特写与确定性几何验收对比。</p><a class="open" href="./hell6-benchcad-20261127/">打开交互展示 ↗</a></div></article><article><img src="./xhs-v2-cases-20261127/assets/preview.jpg" alt="" loading="lazy"><div><div class="meta"><code>xhs-v2-cases-20261127</code><span>2026-11-27</span></div><h2><a href="./xhs-v2-cases-20261127/">2D / CAD 高难双轨 Cases 实跑检阅与同题对比台（已剔除低难度拓扑面板题）</a></h2><p>已剔除跨江四线轨道交通等 4 道扁平节点拓扑/仪表盘低难度题；保留高难光学/机械/运动学 2D 与多零件 CAD 交互对比。</p><a class="open" href="./xhs-v2-cases-20261127/">打开交互展示 ↗</a></div></article></div></main></body></html>
+:root{
+  --bg:#FAF8F3;
+  --surface:#FFFDF8;
+  --mat:#F1EDE4;
+  --mat-dark:#2A2825;
+  --ink:#1F1D1A;
+  --muted:#5E5A52;
+  --faint:#8F897E;
+  --border:#E6E1D6;
+  --border-strong:#D4CDC0;
+  --accent:#A0432A;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Noto Serif CJK SC",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#171614;
+    --surface:#1F1E1B;
+    --mat:#242320;
+    --mat-dark:#1B1A18;
+    --ink:#E8E4DA;
+    --muted:#A8A296;
+    --faint:#77726A;
+    --border:#2F2D29;
+    --border-strong:#43403A;
+    --accent:#D9825F;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171614;
+  --surface:#1F1E1B;
+  --mat:#242320;
+  --mat-dark:#1B1A18;
+  --ink:#E8E4DA;
+  --muted:#A8A296;
+  --faint:#77726A;
+  --border:#2F2D29;
+  --border-strong:#43403A;
+  --accent:#D9825F;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans)}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(26px,4vw,44px) clamp(20px,5vw,44px) 72px}
+
+/* Header */
+.site-header{padding-bottom:20px;border-bottom:1px solid var(--border)}
+.header-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px 24px;flex-wrap:nowrap}
+.brand-row{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;min-width:0}
+.site-title{margin:0;font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-0.01em;color:var(--ink)}
+.site-kicker{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:0.05em}
+.theme-toggle{appearance:none;background:none;border:none;padding:2px 0;font:13px/1.4 var(--sans);color:var(--muted);cursor:pointer;letter-spacing:0.04em;white-space:nowrap;flex-shrink:0}
+.theme-toggle:hover{color:var(--accent)}
+.theme-toggle .active{color:var(--accent);font-weight:600}
+.site-lead{margin:10px 0 14px;max-width:44em;color:var(--muted);font-size:14.5px;line-height:1.72}
+.site-lead span{display:block}
+.site-nav{display:flex;justify-content:space-between;align-items:baseline;gap:12px 24px;flex-wrap:wrap}
+.nav-links{display:flex;gap:8px 22px;flex-wrap:wrap;font-size:13.5px}
+.nav-links a{color:var(--muted);border-bottom:1px solid transparent;padding-bottom:2px}
+.nav-links a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.site-stats{font-family:var(--mono);font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* Research Trajectory & Figure 0 */
+.thesis{margin:28px 0 56px;padding-bottom:44px;border-bottom:1px solid var(--border)}
+.thesis-head{margin-bottom:20px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:0.1em;color:var(--faint);text-transform:uppercase}
+.thesis h2{margin:6px 0 2px;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.38;color:var(--ink)}
+.thesis-en{margin:0;font-family:var(--serif);font-style:italic;font-size:14px;line-height:1.5;color:var(--faint)}
+.fig0-wrap{margin:18px 0 0}
+.fig0-canvas{padding:10px 12px 6px;background:var(--surface);border:1px solid var(--border);border-radius:2px}
+.fig0-canvas svg{display:block;width:100%;height:auto}
+.fig0-canvas .v{display:none}
+.fig0-caption{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--faint)}
+.f0 text{font-family:var(--sans);fill:var(--ink,#1F1D1A)}
+.f0 .card{fill:var(--surface,#FFFDF8);stroke:var(--ink,#1F1D1A);stroke-width:1}
+.f0 .t{font-family:var(--serif);font-size:15px;font-weight:600}
+.f0 .s{font-size:12px;fill:var(--muted,#5E5A52)}
+.f0 .m{font-size:12px;fill:var(--faint,#8F897E)}
+.f0 .lg{font-family:var(--mono);font-size:11px;fill:var(--faint,#8F897E)}
+.f0 .a{font-size:12px;fill:var(--accent,#A0432A)}
+.f0 .ln{fill:none;stroke:var(--ink,#1F1D1A);stroke-width:1.25}
+.f0 .dl{fill:none;stroke:var(--accent,#A0432A);stroke-width:1.25;stroke-dasharray:4 4}
+.f0 .hi{fill:none;stroke:var(--ink,#1F1D1A);stroke-width:1.25}
+.f0 .ha{fill:none;stroke:var(--accent,#A0432A);stroke-width:1.25;stroke-dasharray:none}
+.f0 .nd{fill:var(--surface,#FFFDF8);stroke:var(--accent,#A0432A);stroke-width:1.25}
+
+.stages{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px;align-items:start}
+.stage-item{padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column}
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stage-item h3{margin:0;font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.35;color:var(--ink)}
+.stage-num{font-family:var(--serif);color:var(--accent)}
+.stage-tag{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.stage-summary{margin:0 0 8px;font-size:13.5px;line-height:1.68;color:var(--muted)}
+.stage-ev{margin-top:auto}
+.stage-ev summary{list-style:none;cursor:pointer;font-size:12px;color:var(--faint);letter-spacing:0.03em;user-select:none}
+.stage-ev summary::-webkit-details-marker{display:none}
+.stage-ev summary::after{content:" ＋";color:var(--faint)}
+.stage-ev[open] summary::after{content:" －"}
+.stage-ev summary:hover{color:var(--accent)}
+.stage-ev ul{margin:8px 0 0;padding:2px 0 2px 12px;list-style:none;border-left:2px solid var(--border);color:var(--muted);font-size:12.5px;line-height:1.65;font-variant-numeric:tabular-nums}
+.stage-ev li+li{margin-top:5px}
+
+/* Section heads & Filter bar */
+.section-bar{display:flex;justify-content:space-between;align-items:baseline;gap:16px 24px;flex-wrap:wrap;margin:0 0 28px}
+.section-title{margin:0;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.3;color:var(--ink)}
+.section-title span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--faint);margin-left:10px;letter-spacing:0.04em}
+.filters{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:baseline}
+.filter-btn{appearance:none;background:none;border:none;border-bottom:1.5px solid transparent;padding:3px 0 4px;font:14px/1.4 var(--sans);color:var(--muted);cursor:pointer}
+.filter-btn:hover{color:var(--ink)}
+.filter-btn[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+.filter-btn .cnt{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:5px;font-variant-numeric:tabular-nums}
+.filter-btn[aria-pressed="true"] .cnt{color:var(--accent)}
+
+/* Gallery Matting */
+.mat{display:block;background:var(--mat);padding:14px;border:1px solid var(--border);border-radius:2px}
+.mat[data-tone="dark"]{background:var(--mat-dark)}
+.mat img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:transparent;box-shadow:0 0 0 1px rgb(0 0 0 / .06)}
+.mat[data-tone="mixed"] img{object-fit:cover}
+.mat-empty{display:grid;place-items:center;aspect-ratio:16/10;color:var(--faint);font:12px var(--mono)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .mat[data-tone="light"] img{filter:brightness(.86) contrast(1.05)}
+}
+:root[data-theme="dark"] .mat[data-tone="light"] img{filter:brightness(.86) contrast(1.05)}
+
+/* Featured Exhibit */
+.feature-slot{margin-bottom:44px;padding-bottom:44px;border-bottom:1px solid var(--border)}
+.feature-slot:empty{display:none}
+.exhibit.feature{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:stretch}
+.exhibit.feature h3{margin:0 0 12px;font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.38;color:var(--ink);text-wrap:balance;hanging-punctuation:first allow-end}
+.exhibit.feature .desc{font-size:15px;line-height:1.75;color:var(--muted);margin:0 0 18px;max-width:38em}
+
+/* Grid Exhibits */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:48px 32px}
+@media (min-width:1280px){.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 28px}}
+.exhibit.card{display:flex;flex-direction:column}
+.exhibit .body{display:flex;flex-direction:column;flex:1}
+.exhibit.card .body{padding-top:16px}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.meta .kicker{color:var(--accent);font-family:var(--mono);letter-spacing:0.03em}
+.meta .cat{letter-spacing:0.02em}
+.meta time{font-family:var(--mono);white-space:nowrap}
+.exhibit.card h3{margin:0 0 10px;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.38;color:var(--ink);text-wrap:balance;hanging-punctuation:first allow-end}
+.exhibit h3 a:hover{color:var(--accent)}
+.desc{margin:0 0 14px;font-size:14.5px;line-height:1.72;color:var(--muted);max-width:38em}
+
+/* Mono Metrics */
+.metrics{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--ink);font-variant-numeric:tabular-nums}
+.metrics li{padding-left:9px;border-left:1.5px solid var(--border-strong)}
+
+/* Card footer & Limitations */
+.card-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.action{font-size:13.5px;font-weight:500;color:var(--accent);letter-spacing:0.01em}
+.action:hover{text-decoration:underline;text-underline-offset:4px}
+.slug{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.limits{margin-top:12px}
+.limits summary{list-style:none;cursor:pointer;font-size:12px;letter-spacing:0.05em;color:var(--faint);user-select:none}
+.limits summary::-webkit-details-marker{display:none}
+.limits summary::before{content:"▸ ";color:var(--faint)}
+.limits[open] summary::before{content:"▾ "}
+.limits summary:hover{color:var(--muted)}
+.limits ul{margin:8px 0 0;padding:2px 0 2px 14px;list-style:none;border-left:2px solid var(--border);color:var(--muted);font-size:13px;line-height:1.65;max-width:38em}
+.limits li+li{margin-top:4px}
+.empty{grid-column:1 / -1;padding:36px 0;color:var(--faint);font-size:14px;margin:0}
+
+/* Selected Repositories */
+.repos-section{margin-top:64px;padding-top:36px;border-top:1px solid var(--border)}
+.repo-list{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 32px}
+.repo-item{padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column}
+.repo-tag{font-family:var(--mono);font-size:11px;letter-spacing:0.04em;color:var(--faint);margin-bottom:4px}
+.repo-head{margin-bottom:8px}
+.repo-name{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink);word-break:break-word}
+.repo-name:hover{color:var(--accent)}
+.repo-desc{margin:0 0 12px;font-size:14px;line-height:1.68;color:var(--muted);max-width:38em}
+.repo-meta{margin-top:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* Footer */
+.site-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;gap:12px 24px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
+.site-footer .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+@media (max-width:860px){
+  .exhibit.feature{grid-template-columns:1fr;gap:20px}
+  .feature-slot{margin-bottom:36px;padding-bottom:36px}
+  .stages{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:640px){
+  .fig0-canvas .h{display:none}
+  .fig0-canvas .v{display:block;max-width:400px;margin:0 auto}
+  .thesis{margin:22px 0 44px;padding-bottom:32px}
+}
+@media (max-width:600px){
+  .header-top{align-items:flex-start}
+  .brand-row{flex-direction:column;gap:2px}
+  .theme-toggle{padding-top:5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand-row">
+        <h1 class="site-title">ZhuojuLi</h1>
+        <span class="site-kicker">MULTIMODAL SYSTEMS &amp; AGENT POST-TRAINING</span>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换明暗主题">
+        <span data-mode="light">明</span> / <span data-mode="dark">暗</span>
+      </button>
+    </div>
+    <p class="site-lead">
+      <span>多模态系统与 Agent 后训练：错误归因、轨迹回放、可验证评测。</span>
+      <span>20G 菜单翻译与量化推理基准；PPT 生成与局部编辑回测；视觉代码 Agent 全参 SFT、工具行为消融与 CAD 几何验收。</span>
+    </p>
+    <nav class="site-nav" aria-label="主要入口">
+      <div class="nav-links">
+        <a href="#trajectory">研究主线</a>
+        <a href="#exhibits">交互展台</a>
+        <a href="#repositories">公开仓库</a>
+        <a href="https://github.com/ZhuojuLi/3d-animation-research-notes" target="_blank" rel="noopener">研究笔记仓库 ↗</a>
+        <a href="https://github.com/ZhuojuLi" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <div class="site-stats">3 Stages · 5 Exhibits · Updated 2026-11-28</div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="thesis" id="trajectory" aria-labelledby="trajectory-heading">
+      <div class="thesis-head">
+        <div class="eyebrow">RESEARCH TRAJECTORY · FIGURE 0</div>
+        <h2 id="trajectory-heading">从错误归因到可验证改进：多模态系统与 Agent 后训练</h2>
+        <p class="thesis-en">From Failure Attribution to Verifiable Improvement: Multimodal Systems and Agent Post-Training</p>
+      </div>
+
+      <figure class="fig0-wrap">
+        <div class="fig0-canvas">
+          <svg class="f0 h" viewBox="0 0 1000 280" role="img" aria-labelledby="f0t-h">
+            <title id="f0t-h">三阶段演进：I 预算内归因、II 轨迹级回测、III 权重级干预；底部朱砂虚线为 Verifier 反例归因分流拟议回流</title>
+            <defs>
+              <marker id="ai" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="hi" d="M1 1L6 3.5L1 6"/></marker>
+              <marker id="aa" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ha" d="M1 1L6 3.5L1 6"/></marker>
+            </defs>
+            <rect class="card" x="36" y="48" width="236" height="86" rx="2"/>
+            <rect class="card" x="382" y="48" width="236" height="86" rx="2"/>
+            <rect class="card" x="728" y="48" width="236" height="86" rx="2"/>
+            <text class="t" x="54" y="84">I · 预算内归因</text>
+            <text class="s" x="54" y="110">控变量拆分模型与系统收益</text>
+            <text class="t" x="400" y="84">II · 轨迹级回测</text>
+            <text class="s" x="400" y="110">回放定位失败，反例进入门禁</text>
+            <text class="t" x="746" y="84">III · 权重级干预</text>
+            <text class="s" x="746" y="110">SFT 行为消融 × 确定性几何验收</text>
+            <path class="ln" d="M278 91H376" marker-end="url(#ai)"/>
+            <text class="m" x="327" y="77" text-anchor="middle">终分看不见过程</text>
+            <path class="ln" d="M624 91H722" marker-end="url(#ai)"/>
+            <text class="m" x="673" y="77" text-anchor="middle">门禁不更新权重</text>
+            <path class="dl" d="M964 106H986V218H604"/>
+            <path class="dl" d="M596 218C556 218 500 192 500 138" marker-end="url(#aa)"/>
+            <path class="dl" d="M604 218C644 218 788 192 788 138" marker-end="url(#aa)"/>
+            <circle class="nd" cx="600" cy="218" r="4"/>
+            <text class="a" x="484" y="186" text-anchor="end">修系统 · 回测</text>
+            <text class="a" x="802" y="186">改权重 · 待验</text>
+            <text class="a" x="600" y="244" text-anchor="middle">Verifier 反例 → 归因分流</text>
+            <text class="lg" x="964" y="268" text-anchor="end">实线：已实证阶段　虚线：拟议回流（在研）</text>
+          </svg>
+
+          <svg class="f0 v" viewBox="0 0 360 500" role="img" aria-labelledby="f0t-v">
+            <title id="f0t-v">三阶段演进竖版图：I 预算内归因、II 轨迹级回测、III 权重级干预；虚线为在研回流</title>
+            <defs>
+              <marker id="ai-v" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="hi" d="M1 1L6 3.5L1 6"/></marker>
+              <marker id="aa-v" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ha" d="M1 1L6 3.5L1 6"/></marker>
+            </defs>
+            <rect class="card" x="42" y="20" width="256" height="68" rx="2"/>
+            <rect class="card" x="42" y="156" width="256" height="68" rx="2"/>
+            <rect class="card" x="42" y="292" width="256" height="68" rx="2"/>
+            <text class="t" x="60" y="49">I · 预算内归因</text>
+            <text class="s" x="60" y="71">控变量拆分模型与系统收益</text>
+            <text class="t" x="60" y="185">II · 轨迹级回测</text>
+            <text class="s" x="60" y="207">回放定位失败，反例进入门禁</text>
+            <text class="t" x="60" y="321">III · 权重级干预</text>
+            <text class="s" x="60" y="343">SFT 行为消融 × 确定性几何验收</text>
+            <path class="ln" d="M170 92V150" marker-end="url(#ai-v)"/>
+            <text class="m" x="182" y="125">终分看不见过程</text>
+            <path class="ln" d="M170 228V286" marker-end="url(#ai-v)"/>
+            <text class="m" x="182" y="261">门禁不更新权重</text>
+            <path class="dl" d="M170 364V414"/>
+            <path class="dl" d="M166 418H18V190H36" marker-end="url(#aa-v)"/>
+            <path class="dl" d="M174 418H342V326H304" marker-end="url(#aa-v)"/>
+            <circle class="nd" cx="170" cy="418" r="4"/>
+            <text class="a" x="34" y="408">修系统 · 回测</text>
+            <text class="a" x="330" y="408" text-anchor="end">改权重 · 待验</text>
+            <text class="a" x="170" y="444" text-anchor="middle">Verifier 反例 → 归因分流</text>
+            <text class="lg" x="170" y="482" text-anchor="middle">实线：已实证阶段　虚线：拟议回流（在研）</text>
+          </svg>
+        </div>
+        <figcaption class="fig0-caption">Figure 0 · 串联三阶段的核心问题不是工具堆叠，而是「错在哪里，应该改哪一层，用什么证据知道改对了」。实线为已实证阶段；虚线为在研归因分流回流，不作为已完成自动闭环宣称。</figcaption>
+      </figure>
+
+      <ol class="stages"><li class="stage-item"><div class="stage-head"><h3><span class="stage-num">I</span> · 预算内归因</h3><span class="stage-tag">技术复盘 · 源码未公开</span></div><p class="stage-summary">20G 显存预算下的菜单翻译管线与量化推理基准：以控变量实验区分模型、渲染、kernel 与缓存收益。</p><details class="stage-ev"><summary>实证要点与状态边界</summary><ul><li>单变量拆分：v1.9.1 (62.63) → v3.0 (64.40，+1.77 工程与渲染) → v3.1 (66.00，+1.60 模型)。</li><li>定位 ORT BFCArena 碎片楔死与 vLLM V1 进程死亡，实现 2560² 收敛与降级链；1G 极端压测 90/90 无未捕获异常。</li><li>Qwen2.5-7B 5×9 量化矩阵：同一 AWQ 权重 naive vs marlin 慢 9.3×；定位固定 seed 下 prefix cache 基准污染（11×）。</li></ul></details></li><li class="stage-item"><div class="stage-head"><h3><span class="stage-num">II</span> · 轨迹级回测</h3><span class="stage-tag">技术复盘 · 源码未公开</span></div><p class="stage-summary">长程视觉文档（PPT）生成与局部编辑：搭建内外双层 agent-harness，把渲染失败沉淀为自动化回归门禁。</p><details class="stage-ev"><summary>实证要点与状态边界</summary><ul><li>外层证据闭环（固定题集并发 A/B replay → 轨迹 digest → 并排看图 → 最小修复 → backtest）：516/516 离线单测、195/195 字节校验与渲染越界拦截。</li><li>三组件 PPT-RSI 基线就绪（Generator / 独立 Evaluator / Optimizer，199 项迁移测试通过），大规模真实搜索待跑。</li><li>PPTD 约束求解科研方案（授权支持集 S ⊆ U + CP-SAT 几何求解 + 反例搜索），当前为拟议方案。</li></ul></details></li><li class="stage-item"><div class="stage-head"><h3><span class="stage-num">III</span> · 权重级干预</h3><span class="stage-tag">公开笔记与交互展台</span></div><p class="stage-summary">3D / 2D / CAD 视觉代码 Agent 后训练：将确定性几何验收与权重级 SFT / 防遗忘消融纳入统一实验协议。</p><details class="stage-ev"><summary>实证要点与状态边界</summary><ul><li>9B 消融 +10% 通用锚点（20 题真实 Agent 回放）：并行工具调用 2/20 → 5/20，空队列停机 0/3 → 3/3；长思考截断待短锚对照。</li><li>BenchCAD 2.1 OCCT 几何/运动学确定性验收与 256K 四方盲测，配合 14 章后训练实战手册共 5 套可交互展台。</li><li>Verifier 反例驱动的短窗 Repair-RL、256K RFT 与权重级自进化回流仍在研，不作已完成闭环宣称。</li></ul></details></li></ol>
+    </section>
+
+    <section id="exhibits" aria-labelledby="exhibits-heading">
+      <div class="section-bar">
+        <h2 class="section-title" id="exhibits-heading">Stage III 交互展品目录<span>INTERACTIVE EXHIBITS</span></h2>
+        <div class="filters" role="group" aria-label="按研究方向筛选">
+          <button type="button" class="filter-btn" data-filter="全部" aria-pressed="true">全部<span class="cnt">5</span></button><button type="button" class="filter-btn" data-filter="3D / CAD" aria-pressed="false">3D / CAD<span class="cnt">4</span></button><button type="button" class="filter-btn" data-filter="2D 交互" aria-pressed="false">2D 交互<span class="cnt">2</span></button><button type="button" class="filter-btn" data-filter="后训练与评测" aria-pressed="false">后训练与评测<span class="cnt">2</span></button>
+        </div>
+      </div>
+
+      <div class="feature-slot" id="feature-slot"><article class="exhibit feature" data-tags="3D / CAD|2D 交互" data-slug="frontier-v3-pilot-20261128"><a class="mat" data-tone="mixed" href="./frontier-v3-pilot-20261128/" tabindex="-1" aria-hidden="true"><img src="./frontier-v3-pilot-20261128/assets/thumbnail.jpg" alt="Frontier v3.0 · 4-Case 试点互动展台（2 2D + 2 CAD）" loading="eager"></a><div class="body"><div class="meta"><span class="kicker">Featured · 3D / CAD · 2D 交互</span><time datetime="2026-11-28">2026-11-28</time></div><h3><a href="./frontier-v3-pilot-20261128/">Frontier v3.0 · 4-Case 试点互动展台（2 2D + 2 CAD）</a></h3><p class="desc">4 个 Frontier v3.0 盲测试点实跑成品：小红书斜拍玛瑙 2.5D 博物馆展厅（纯 Canvas 2D 单相机可点击/拖台灯）、瑞士一分钟飞行陀飞轮 RK4 物理实验室（可拖摆轮看实时相图）、42 实例两速同步器变速箱与 32 实例气动剪叉平台 3D GLB 交互检视。</p><ul class="metrics"><li>4 Cases (2D×2 · CAD×2)</li><li>42 + 32 装配实例</li><li>WebGL / Canvas 离线交互</li></ul><div class="card-foot"><a class="action" href="./frontier-v3-pilot-20261128/">打开交互展示 <span aria-hidden="true">↗</span></a><code class="slug">frontier-v3-pilot-20261128</code></div></div></article></div>
+      <div class="grid" id="exhibit-grid"><article class="exhibit card" data-tags="后训练与评测" data-slug="post-training-params-handbook"><a class="mat" data-tone="light" href="./post-training-params-handbook/" tabindex="-1" aria-hidden="true"><img src="./post-training-params-handbook/assets/preview.png" alt="大模型后训练参数零基础实战手册（2026 H2 核验版）" loading="lazy"></a><div class="body"><div class="meta"><span class="cat">后训练与评测</span><time datetime="2026-11-28">2026-11-28</time></div><h3><a href="./post-training-params-handbook/">大模型后训练参数零基础实战手册（2026 H2 核验版）</a></h3><p class="desc">面向零基础研发的后训练交互式手册（v4 · 2026 H2 核验拓展版）：涵盖显存手算与 LoRA/QLoRA 原理、SFT/5D 并行/RL 参数精解与 2026 下半年最新前沿综述，内置显存计算器、LoRA 矩阵实验室、5D 并行气泡计算器与训练曲线问诊台。</p><ul class="metrics"><li>14 章全景</li><li>4 个互动计算实验室</li><li>2026 H2 核验版</li></ul><div class="card-foot"><a class="action" href="./post-training-params-handbook/">打开交互展示 <span aria-hidden="true">↗</span></a><code class="slug">post-training-params-handbook</code></div><details class="limits"><summary>局限 · Limitations</summary><ul><li>公开脱敏版：本机路径、内网地址、集群节点名与内部提交编号已替换为通用占位符。</li><li>显存与气泡计算器为教学估算值。</li></ul></details></div></article><article class="exhibit card" data-tags="3D / CAD|后训练与评测" data-slug="realhard6-256k-20261127"><a class="mat" data-tone="dark" href="./realhard6-256k-20261127/" tabindex="-1" aria-hidden="true"><img src="./realhard6-256k-20261127/assets/preview.jpg" alt="真高难基准四方同台实测：BenchCAD 2.1 × 小红书百万Token真题 (256K原生窗口)" loading="lazy"></a><div class="body"><div class="meta"><span class="cat">3D / CAD · 后训练与评测</span><time datetime="2026-11-27">2026-11-27</time></div><h3><a href="./realhard6-256k-20261127/">真高难基准四方同台实测：BenchCAD 2.1 × 小红书百万Token真题 (256K原生窗口)</a></h3><p class="desc">3道官方BenchCAD 2.1无公式工业总装真题（T5/T4/T2）+ 3道小红书3DCodeFactory百万Token真题（Three.js r180 + Blender 4.2.10 bpy），Opus-5.5 vs Kimi-K3.1-Pro vs AGY vs 官方真值/小红书原版教师四方同台盲测与交互检视</p><ul class="metrics"><li>6 道高难真题</li><li>256K 原生窗口</li><li>4 方同台盲测</li></ul><div class="card-foot"><a class="action" href="./realhard6-256k-20261127/">打开交互展示 <span aria-hidden="true">↗</span></a><code class="slug">realhard6-256k-20261127</code></div><details class="limits"><summary>局限 · Limitations</summary><ul><li>小红书教堂废墟原版教师从分片压缩历史重建的代码含1处纹理wrapS小瑕疵（已附原轨迹最终渲染图）。</li><li>Opus海角片场99.9万面Blender场景的网页预览GLB已做适度流式减面以适配浏览器流畅加载。</li></ul></details></div></article><article class="exhibit card" data-tags="3D / CAD" data-slug="hell6-benchcad-20261127"><a class="mat" data-tone="light" href="./hell6-benchcad-20261127/" tabindex="-1" aria-hidden="true"><img src="./hell6-benchcad-20261127/assets/preview.jpg" alt="6 道 BenchCAD 地狱级 3D CAD 挑战 · AGY vs Kimi-K3.1 双沙盒实测与 OCCT 物理运动学验收看板" loading="lazy"></a><div class="body"><div class="meta"><span class="cat">3D / CAD</span><time datetime="2026-11-27">2026-11-27</time></div><h3><a href="./hell6-benchcad-20261127/">6 道 BenchCAD 地狱级 3D CAD 挑战 · AGY vs Kimi-K3.1 双沙盒实测与 OCCT 物理运动学验收看板</a></h3><p class="desc">含 DIN 2095 变螺距磨平弹簧、精确渐开线螺旋锥齿轮副、微扰四视角变厚诱导轮、非正交三法兰离心泵蜗壳、32 零件混合图件剪叉升降台及 BT40→BT50 动平衡内冷刀柄的交互 3D GLB、剖面、特写与确定性几何验收对比。</p><ul class="metrics"><li>6 道 BenchCAD 真题</li><li>32 零件剪叉装配</li><li>OCCT 几何运动学验收</li></ul><div class="card-foot"><a class="action" href="./hell6-benchcad-20261127/">打开交互展示 <span aria-hidden="true">↗</span></a><code class="slug">hell6-benchcad-20261127</code></div></div></article><article class="exhibit card" data-tags="3D / CAD|2D 交互" data-slug="xhs-v2-cases-20261127"><a class="mat" data-tone="mixed" href="./xhs-v2-cases-20261127/" tabindex="-1" aria-hidden="true"><img src="./xhs-v2-cases-20261127/assets/preview.jpg" alt="2D / CAD 高难双轨 Cases 实跑检阅与同题对比台（已剔除低难度拓扑面板题）" loading="lazy"></a><div class="body"><div class="meta"><span class="cat">3D / CAD · 2D 交互</span><time datetime="2026-11-27">2026-11-27</time></div><h3><a href="./xhs-v2-cases-20261127/">2D / CAD 高难双轨 Cases 实跑检阅与同题对比台（已剔除低难度拓扑面板题）</a></h3><p class="desc">已剔除跨江四线轨道交通等 4 道扁平节点拓扑/仪表盘低难度题；保留高难光学/机械/运动学 2D 与多零件 CAD 交互对比。</p><ul class="metrics"><li>2D × CAD 双轨</li><li>光学 · 机械 · 运动学</li><li>同题对照检阅</li></ul><div class="card-foot"><a class="action" href="./xhs-v2-cases-20261127/">打开交互展示 <span aria-hidden="true">↗</span></a><code class="slug">xhs-v2-cases-20261127</code></div></div></article></div>
+    </section>
+
+    <section class="repos-section" id="repositories" aria-labelledby="repos-heading">
+      <h2 class="section-title" id="repos-heading">公开仓库索引<span>PUBLIC REPOSITORIES</span></h2>
+      <ul class="repo-list"><li class="repo-item"><div class="repo-tag">Stage III · Research Notes &amp; Exhibits</div><div class="repo-head"><a class="repo-name" href="https://github.com/ZhuojuLi/3d-animation-research-notes" target="_blank" rel="noopener">3d-animation-research-notes <span aria-hidden="true">↗</span></a></div><p class="repo-desc">视觉代码 Agent（Blender / Three.js / CadQuery / 2D Web）与长上下文后训练的论文精读、数据配方、消融实验复盘与在线交互展台。</p><div class="repo-meta">191 份文档 · 42 篇精读 · 5 套可交互展台</div></li><li class="repo-item"><div class="repo-tag">Embodied AI · Fork</div><div class="repo-head"><a class="repo-name" href="https://github.com/ZhuojuLi/phanthymotus" target="_blank" rel="noopener">phanthymotus <span aria-hidden="true">↗</span></a></div><p class="repo-desc">具身智能端侧开放词表视觉检测评测（vop220 可复现基准）与端侧低延迟语音交互扩展分支。</p><div class="repo-meta">Python · Apache-2.0</div></li></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>纯静态离线自包含 · 零外部 CDN · 数字均为内部回测或公开笔记口径，Stage I / II 仅公开复盘</span>
+    <span class="mono">ZhuojuLi · gh-pages · 2026-11-28</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var EXHIBITS = [{"id": "frontier-v3-pilot-20261128", "title": "Frontier v3.0 · 4-Case 试点互动展台（2 2D + 2 CAD）", "description": "4 个 Frontier v3.0 盲测试点实跑成品：小红书斜拍玛瑙 2.5D 博物馆展厅（纯 Canvas 2D 单相机可点击/拖台灯）、瑞士一分钟飞行陀飞轮 RK4 物理实验室（可拖摆轮看实时相图）、42 实例两速同步器变速箱与 32 实例气动剪叉平台 3D GLB 交互检视。", "limitations": [], "date": "2026-11-28", "href": "./frontier-v3-pilot-20261128/", "thumb": "./frontier-v3-pilot-20261128/assets/thumbnail.jpg", "tone": "mixed", "tags": ["3D / CAD", "2D 交互"], "metrics": ["4 Cases (2D×2 · CAD×2)", "42 + 32 装配实例", "WebGL / Canvas 离线交互"], "featured": true}, {"id": "post-training-params-handbook", "title": "大模型后训练参数零基础实战手册（2026 H2 核验版）", "description": "面向零基础研发的后训练交互式手册（v4 · 2026 H2 核验拓展版）：涵盖显存手算与 LoRA/QLoRA 原理、SFT/5D 并行/RL 参数精解与 2026 下半年最新前沿综述，内置显存计算器、LoRA 矩阵实验室、5D 并行气泡计算器与训练曲线问诊台。", "limitations": ["公开脱敏版：本机路径、内网地址、集群节点名与内部提交编号已替换为通用占位符。", "显存与气泡计算器为教学估算值。"], "date": "2026-11-28", "href": "./post-training-params-handbook/", "thumb": "./post-training-params-handbook/assets/preview.png", "tone": "light", "tags": ["后训练与评测"], "metrics": ["14 章全景", "4 个互动计算实验室", "2026 H2 核验版"], "featured": false}, {"id": "realhard6-256k-20261127", "title": "真高难基准四方同台实测：BenchCAD 2.1 × 小红书百万Token真题 (256K原生窗口)", "description": "3道官方BenchCAD 2.1无公式工业总装真题（T5/T4/T2）+ 3道小红书3DCodeFactory百万Token真题（Three.js r180 + Blender 4.2.10 bpy），Opus-5.5 vs Kimi-K3.1-Pro vs AGY vs 官方真值/小红书原版教师四方同台盲测与交互检视", "limitations": ["小红书教堂废墟原版教师从分片压缩历史重建的代码含1处纹理wrapS小瑕疵（已附原轨迹最终渲染图）。", "Opus海角片场99.9万面Blender场景的网页预览GLB已做适度流式减面以适配浏览器流畅加载。"], "date": "2026-11-27", "href": "./realhard6-256k-20261127/", "thumb": "./realhard6-256k-20261127/assets/preview.jpg", "tone": "dark", "tags": ["3D / CAD", "后训练与评测"], "metrics": ["6 道高难真题", "256K 原生窗口", "4 方同台盲测"], "featured": false}, {"id": "hell6-benchcad-20261127", "title": "6 道 BenchCAD 地狱级 3D CAD 挑战 · AGY vs Kimi-K3.1 双沙盒实测与 OCCT 物理运动学验收看板", "description": "含 DIN 2095 变螺距磨平弹簧、精确渐开线螺旋锥齿轮副、微扰四视角变厚诱导轮、非正交三法兰离心泵蜗壳、32 零件混合图件剪叉升降台及 BT40→BT50 动平衡内冷刀柄的交互 3D GLB、剖面、特写与确定性几何验收对比。", "limitations": [], "date": "2026-11-27", "href": "./hell6-benchcad-20261127/", "thumb": "./hell6-benchcad-20261127/assets/preview.jpg", "tone": "light", "tags": ["3D / CAD"], "metrics": ["6 道 BenchCAD 真题", "32 零件剪叉装配", "OCCT 几何运动学验收"], "featured": false}, {"id": "xhs-v2-cases-20261127", "title": "2D / CAD 高难双轨 Cases 实跑检阅与同题对比台（已剔除低难度拓扑面板题）", "description": "已剔除跨江四线轨道交通等 4 道扁平节点拓扑/仪表盘低难度题；保留高难光学/机械/运动学 2D 与多零件 CAD 交互对比。", "limitations": [], "date": "2026-11-27", "href": "./xhs-v2-cases-20261127/", "thumb": "./xhs-v2-cases-20261127/assets/preview.jpg", "tone": "mixed", "tags": ["3D / CAD", "2D 交互"], "metrics": ["2D × CAD 双轨", "光学 · 机械 · 运动学", "同题对照检阅"], "featured": false}];
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  function currentTheme(){
+    var attr = root.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncToggle(){
+    var mode = currentTheme();
+    toggle.querySelectorAll('[data-mode]').forEach(function(el){
+      el.classList.toggle('active', el.getAttribute('data-mode') === mode);
+    });
+  }
+  toggle.addEventListener('click', function(){
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('zl-theme', next); } catch(e) {}
+    syncToggle();
+  });
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq.addEventListener) mq.addEventListener('change', syncToggle);
+  }
+  syncToggle();
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function buildCard(item, isFeature){
+    var img = item.thumb
+      ? '<a class="mat" data-tone="' + esc(item.tone) + '" href="' + esc(item.href) + '" tabindex="-1" aria-hidden="true">'
+        + '<img src="' + esc(item.thumb) + '" alt="' + esc(item.title) + '" loading="' + (isFeature ? 'eager' : 'lazy') + '"></a>'
+      : '<div class="mat mat-empty" data-tone="' + esc(item.tone) + '"><span>No Preview</span></div>';
+    var metrics = item.metrics && item.metrics.length
+      ? '<ul class="metrics">' + item.metrics.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>'
+      : '';
+    var limits = item.limitations && item.limitations.length
+      ? '<details class="limits"><summary>局限 · Limitations</summary><ul>'
+        + item.limitations.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('')
+        + '</ul></details>'
+      : '';
+    var meta = isFeature
+      ? '<div class="meta"><span class="kicker">Featured · ' + esc(item.tags.join(' · ')) + '</span><time datetime="' + esc(item.date) + '">' + esc(item.date) + '</time></div>'
+      : '<div class="meta"><span class="cat">' + esc(item.tags.join(' · ')) + '</span><time datetime="' + esc(item.date) + '">' + esc(item.date) + '</time></div>';
+    return '<article class="' + (isFeature ? 'exhibit feature' : 'exhibit card') + '" data-slug="' + esc(item.id) + '">'
+      + img
+      + '<div class="body">' + meta
+      + '<h3><a href="' + esc(item.href) + '">' + esc(item.title) + '</a></h3>'
+      + '<p class="desc">' + esc(item.description) + '</p>'
+      + metrics
+      + '<div class="card-foot"><a class="action" href="' + esc(item.href) + '">打开交互展示 <span aria-hidden="true">↗</span></a>'
+      + '<code class="slug">' + esc(item.id) + '</code></div>'
+      + limits + '</div></article>';
+  }
+
+  var featureSlot = document.getElementById('feature-slot');
+  var grid = document.getElementById('exhibit-grid');
+  var buttons = document.querySelectorAll('.filter-btn');
+
+  function renderFilter(cat){
+    var list = cat === '全部' ? EXHIBITS : EXHIBITS.filter(function(x){ return x.tags.indexOf(cat) !== -1; });
+    if (!list.length){
+      featureSlot.innerHTML = '';
+      grid.className = 'grid';
+      grid.innerHTML = '<p class="empty">暂无匹配展品。</p>';
+      return;
+    }
+    if (cat === '全部' && list.length >= 2){
+      var fIdx = list.findIndex(function(x){ return x.featured; });
+      if (fIdx < 0) fIdx = 0;
+      featureSlot.innerHTML = buildCard(list[fIdx], true);
+      var rest = list.filter(function(_, i){ return i !== fIdx; });
+      grid.className = rest.length >= 7 ? 'grid dense' : 'grid';
+      grid.innerHTML = rest.map(function(x){ return buildCard(x, false); }).join('');
+    } else {
+      featureSlot.innerHTML = '';
+      grid.className = list.length >= 7 ? 'grid dense' : 'grid';
+      grid.innerHTML = list.map(function(x){ return buildCard(x, false); }).join('');
+    }
+  }
+
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var cat = btn.getAttribute('data-filter');
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      renderFilter(cat);
+    });
+  });
+})();
+</script>
+</body>
+</html>
