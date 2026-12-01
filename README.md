@@ -2,12 +2,13 @@
 
 围绕 **代码驱动的 3D 场景与动画（Blender `bpy` + Three.js）、2D Web 多文件交互动画、CadQuery 参数化建模与工业装配、多模态长程 Agent 数据构造、Option 2 全链路 `Static YaRN 1.5×` 不切分硬训 `384K` + `256K` 统一沙盒，以及 SFT 后确定性 Repair-RL 与 256K RFT 收敛方案**，整理已有论文精读、大厂技术复盘、工程经验和实验记录。
 
-最新更新日期：**2026-11-29**。共收录 **191 份文档、分类配置与实测统计清单**，索引 **132 条去重 arXiv 引用**，其中 **42 篇有单独一手精读**。
+仓库更新于 **2026-12-01**。11 月 29 日整理的 3D 动画资料共 **191 份文档、分类配置与实测统计清单**，索引 **132 条去重 arXiv 引用**，其中 **42 篇有单独一手精读**。NSP 实验的代码、权重和运行状态单列如下。
 
 ## 从这里开始
 
 | 想看什么 | 入口 |
 | --- | --- |
+| **NSP 在未见仓库上的修复实验（12 月 1 日）**：已发布 8×H100 运行代码和 9 份 LoRA，正式评测待运行 | [实验状态与已有证据](experiments/nsp-h100-day/README.md) · [启动与评分](experiments/nsp-h100-day/RUN.md) · [权重版本、下载与补训](experiments/nsp-h100-day/weights.md) |
 | **2026-11-29 实证实验最新突破：`256K+HCPF-Lite` 全参反杀 `384K`、10% 通用零增量包防遗忘、Frontier v3.0 与 `core20` 超时根因** | [**24 小时三大核心决策验证报告（Exp #1–#3）**](3d-animation-agent/reports/exp-24h-20261129/REPORT.md) · [result.json](3d-animation-agent/reports/exp-24h-20261129/result.json) · [9B 有界 Loss 加权 Mini-A/B](3d-animation-agent/reports/exp-9b-loss-weight-gpu38-20261129/REPORT.md) |
 | 论文列表、分类与 42 篇单篇精读 | [Paper list](PAPERS.md) |
 | 从项目与同源文献提炼的实战避坑经验 | [经验导读](LESSONS.md) |
