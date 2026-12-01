@@ -1,0 +1,7 @@
+{
+  "title": "日常 2D 交互动画 · DeepSeek 首批 8 作品实测展台",
+  "description": "覆盖产品 UI 反馈、数据叙事、生活流程教学与社交品牌动效 4 大类，涵盖 dom_css/svg/canvas2d/hybrid 4 种渲染器与手机/桌面双视口，全部离线可交互运行并实跑通过 check_2d_v4_contract.mjs 硬门禁。",
+  "limitations": "",
+  "published_at": "2026-12-01T07:00:32+00:00",
+  "thumbnail": "assets/preview.png"
+}

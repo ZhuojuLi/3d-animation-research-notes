@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>购物清单 · 拖动排序</title>
+<style>
+  :root{
+    --ink:#23211C;
+    --muted:#837C6F;
+    --faint:#A59D8E;
+    --line:rgba(42,38,30,.085);
+    --paper:#FFFDF7;
+    --green:#31503B;
+    --green-deep:#2A4432;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{background:#F2EDE4;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(120% 55% at 8% -10%, #FDF8ED 0%, rgba(253,248,237,0) 62%),
+      radial-gradient(95% 45% at 105% 3%, #E7EFE1 0%, rgba(231,239,225,0) 58%),
+      radial-gradient(80% 42% at 50% 112%, #E9E0D2 0%, rgba(233,224,210,0) 62%),
+      #F2EDE4;
+    color:var(--ink);
+    font-family:"Noto Sans CJK SC","WenQuanYi Micro Hei","PingFang SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:radial-gradient(rgba(72,62,46,.035) 1px, transparent 1px);
+    background-size:3px 3px;
+    opacity:.55;
+    z-index:0;
+  }
+  .app{
+    position:relative;
+    z-index:1;
+    max-width:430px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:30px 20px 24px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---------- masthead ---------- */
+  .topline{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--faint);
+  }
+  .brand{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  .brand i{
+    width:7px;height:7px;border-radius:50%;
+    background:#6F8B5D;
+    box-shadow:0 0 0 3px rgba(111,139,93,.14);
+  }
+  .date{
+    font-size:11px;letter-spacing:.04em;text-transform:none;
+    color:#8B8476;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  h1{
+    margin:19px 0 0;
+    font-size:36px;
+    line-height:1.12;
+    font-weight:700;
+    letter-spacing:.015em;
+  }
+  .lede{
+    margin:10px 0 0;
+    max-width:290px;
+    font-size:12.5px;
+    line-height:1.72;
+    color:#7D7669;
+    letter-spacing:.015em;
+  }
+
+  /* ---------- meta chips ---------- */
+  .meta-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    flex-wrap:wrap;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:28px;
+    padding:0 11px;
+    border-radius:999px;
+    background:rgba(255,253,247,.72);
+    border:1px solid var(--line);
+    font-size:10.5px;
+    letter-spacing:.03em;
+    color:#6E685C;
+    white-space:nowrap;
+  }
+  .chip b{color:var(--green);font-weight:700;}
+  .mini-dot{width:5px;height:5px;border-radius:50%;background:#8FA96F;}
+  .mini-dot.warm{background:#C6A15E;}
+
+  /* ---------- list card ---------- */
+  .panel{
+    margin-top:18px;
+    padding:15px 12px 12px;
+    border-radius:26px;
+    background:linear-gradient(180deg,#FFFEFB 0%,#FFFCF5 100%);
+    box-shadow:
+      0 24px 48px -30px rgba(53,45,30,.55),
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 0 0 1px rgba(48,43,34,.055);
+  }
+  .panel-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:2px 6px 12px;
+  }
+  .panel-title{
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:.025em;
+    color:#332F27;
+  }
+  .panel-sub{
+    margin-top:3px;
+    font-size:10px;
+    letter-spacing:.03em;
+    color:#9A9284;
+  }
+  .count{
+    padding:5px 10px;
+    border-radius:999px;
+    background:#EDF2E8;
+    color:#3D5B40;
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.05em;
+    white-space:nowrap;
+  }
+
+  /* ---------- subject: the sortable list ---------- */
+  #groceries{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    position:relative;
+    isolation:isolate;
+  }
+  .item{
+    --tone:#9AA08E;
+    --tile:#F1F2ED;
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    height:78px;
+    padding:0 15px 0 19px;
+    border-radius:17px;
+    background:#FFFFFF;
+    border:1px solid rgba(45,41,33,.065);
+    box-shadow:0 1px 1.5px rgba(45,41,33,.045);
+    z-index:1;
+    cursor:grab;
+    user-select:none;
+    -webkit-user-select:none;
+    -webkit-user-drag:none;
+    touch-action:none;
+    will-change:transform;
+    transition:box-shadow .18s ease, border-color .18s ease;
+  }
+  .item::before{
+    content:"";
+    position:absolute;
+    left:8px;
+    top:20px;
+    bottom:20px;
+    width:3px;
+    border-radius:3px;
+    background:var(--tone);
+    opacity:.55;
+  }
+  .item:hover{box-shadow:0 7px 18px -14px rgba(45,41,33,.4);}
+  .item:active{cursor:grabbing;}
+  .item[data-tone="milk"]{--tone:#7EA6C4;--tile:#ECF4FA;}
+  .item[data-tone="pear"]{--tone:#87A568;--tile:#EFF5E5;}
+  .item[data-tone="rice"]{--tone:#C29B58;--tile:#F9F0DD;}
+
+  .icon{
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    display:grid;
+    place-items:center;
+    border-radius:14px;
+    background:var(--tile);
+    box-shadow:inset 0 0 0 1px rgba(45,41,33,.04);
+  }
+  .icon::before{
+    content:attr(data-icon);
+    font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
+    font-size:23px;
+    line-height:1;
+  }
+  .name{
+    flex:1 1 auto;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    font-size:18.5px;
+    font-weight:600;
+    line-height:1.15;
+    letter-spacing:.03em;
+    color:#2A2721;
+  }
+  .name::after{
+    content:attr(data-sub);
+    font-size:10.5px;
+    font-weight:400;
+    line-height:1.2;
+    letter-spacing:.03em;
+    color:#978F80;
+  }
+  .meta{flex:0 0 auto;font-size:0;line-height:0;}
+  .meta::before{
+    content:attr(data-meta);
+    display:inline-block;
+    padding:6px 8px;
+    border-radius:8px;
+    border:1px solid rgba(45,41,33,.055);
+    background:#F5F2EA;
+    color:#6F6A5C;
+    font-size:10.5px;
+    font-weight:600;
+    line-height:1;
+    letter-spacing:.03em;
+    font-variant-numeric:tabular-nums;
+  }
+  .grip{
+    width:12px;
+    height:22px;
+    flex:0 0 12px;
+    background-image:radial-gradient(circle,#BDB6A8 1.1px,transparent 1.3px);
+    background-size:6px 6px;
+    background-position:center;
+    opacity:.75;
+  }
+
+  /* drag + drop feedback */
+  #groceries.is-dragging::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    top:var(--slot-top, 0px);
+    height:var(--slot-h, 78px);
+    border-radius:17px;
+    border:1.5px dashed rgba(53,80,59,.26);
+    background:rgba(53,80,59,.035);
+    z-index:0;
+    pointer-events:none;
+  }
+  .item.dragging{
+    z-index:6;
+    pointer-events:none;
+    background:#FFFFFF;
+    border-color:rgba(45,41,33,.12);
+    box-shadow:
+      0 24px 34px -18px rgba(45,41,33,.48),
+      0 0 0 1px rgba(45,41,33,.04);
+    transition:none;
+  }
+  .item.dragging::before{opacity:.95;}
+  .item.drop-target{
+    border-color:rgba(63,92,65,.28);
+    box-shadow:
+      0 0 0 1.5px rgba(63,92,65,.42),
+      0 10px 22px -18px rgba(45,41,33,.5);
+    transition:none;
+  }
+  .item.drop-target::before{opacity:1;}
+  .item.drop-target::after{
+    content:"";
+    position:absolute;
+    left:10px;
+    right:10px;
+    top:-6px;
+    height:2px;
+    border-radius:2px;
+    background:rgba(63,92,65,.55);
+  }
+
+  /* ---------- actions ---------- */
+  .actions{
+    margin-top:16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .undo{
+    -webkit-appearance:none;
+    appearance:none;
+    border:0;
+    width:100%;
+    height:54px;
+    border-radius:17px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px 0 14px;
+    background:#31503B;
+    color:#F7F3E8;
+    font:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    letter-spacing:.07em;
+    cursor:pointer;
+    box-shadow:
+      0 16px 30px -18px rgba(40,62,47,.8),
+      inset 0 1px 0 rgba(255,255,255,.13);
+    transition:transform .18s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .undo:hover{background:#294634;}
+  .undo:active{transform:scale(.985);}
+  .undo:focus-visible{outline:2px solid #7EA6C4;outline-offset:3px;}
+  .undo.is-armed{background:#2A4432;}
+  .undo-left{display:flex;align-items:center;gap:10px;}
+  .undo-icon{
+    width:27px;
+    height:27px;
+    border-radius:9px;
+    display:grid;
+    place-items:center;
+    background:rgba(255,255,255,.12);
+    font-size:16px;
+    line-height:1;
+    font-family:"DejaVu Sans","Noto Sans CJK SC",sans-serif;
+  }
+  .undo-tag{
+    font-size:9.5px;
+    letter-spacing:.16em;
+    font-weight:600;
+    color:rgba(247,243,232,.52);
+  }
+  .status{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-height:16px;
+    font-size:10.5px;
+    letter-spacing:.035em;
+    color:#8A8375;
+  }
+  .status-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:#8FA96F;
+    box-shadow:0 0 0 3px rgba(143,169,111,.16);
+    flex:0 0 5px;
+  }
+  .status[data-state="moved"] .status-dot{
+    background:#C6A15E;
+    box-shadow:0 0 0 3px rgba(198,161,94,.17);
+  }
+  .status[data-state="restored"] .status-dot{
+    background:#7EA6C4;
+    box-shadow:0 0 0 3px rgba(126,166,196,.17);
+  }
+
+  /* ---------- steps strip ---------- */
+  .steps{
+    display:flex;
+    gap:8px;
+    margin-top:16px;
+  }
+  .step{
+    flex:1 1 0;
+    min-width:0;
+    padding:10px 10px 9px;
+    border:1px dashed rgba(45,41,33,.16);
+    border-radius:14px;
+    background:rgba(255,253,247,.45);
+  }
+  .step b{
+    display:block;
+    margin-bottom:3px;
+    font-size:9px;
+    font-weight:700;
+    letter-spacing:.16em;
+    color:#A69E8E;
+  }
+  .step span{
+    display:block;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.03em;
+    color:#5F5A4F;
+    white-space:nowrap;
+  }
+
+  .foot{
+    margin-top:auto;
+    padding-top:22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:9px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#A9A192;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead">
+    <div class="topline">
+      <span class="brand"><i></i>Pantry · 本周</span>
+      <span class="date">12月1日 · 周二</span>
+    </div>
+    <h1>购物清单</h1>
+    <p class="lede">把要买的拖到最前面，结账时更顺手。三行会一起滑动换位。</p>
+  </header>
+
+  <div class="meta-row" aria-hidden="true">
+    <span class="chip"><i class="mini-dot"></i><b>3</b> 件待采购</span>
+    <span class="chip"><i class="mini-dot warm"></i>约 360 ms 换位</span>
+    <span class="chip">离线清单</span>
+  </div>
+
+  <section class="panel" aria-labelledby="panel-title">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title" id="panel-title">本周采购</div>
+        <div class="panel-sub">按住任意一行拖动排序</div>
+      </div>
+      <span class="count">3 件</span>
+    </div>
+
+    <ul id="groceries" aria-label="购物清单，可拖动排序">
+      <li id="milk" class="item" data-tone="milk">
+        <span class="icon" data-icon="🥛" aria-hidden="true"></span><span class="name" data-sub="冷藏鲜奶">牛奶</span><span class="meta" data-meta="1 L" aria-hidden="true"></span><span class="grip" aria-hidden="true"></span>
+      </li>
+      <li id="pear" class="item" data-tone="pear">
+        <span class="icon" data-icon="🍐" aria-hidden="true"></span><span class="name" data-sub="当季水果">梨</span><span class="meta" data-meta="3 个" aria-hidden="true"></span><span class="grip" aria-hidden="true"></span>
+      </li>
+      <li id="rice" class="item" data-tone="rice">
+        <span class="icon" data-icon="🍚" aria-hidden="true"></span><span class="name" data-sub="东北香米">米</span><span class="meta" data-meta="5 kg" aria-hidden="true"></span><span class="grip" aria-hidden="true"></span>
+      </li>
+    </ul>
+  </section>
+
+  <div class="actions">
+    <button id="undo-order" class="undo" type="button" aria-label="撤销排序，恢复牛奶、梨、米的初始顺序">
+      <span class="undo-left"><span class="undo-icon" aria-hidden="true">↺</span><span>撤销排序</span></span>
+      <span class="undo-tag">UNDO</span>
+    </button>
+    <div class="status" id="status" data-state="initial" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="status-text">当前顺序：牛奶 · 梨 · 米</span>
+    </div>
+  </div>
+
+  <div class="steps" aria-hidden="true">
+    <div class="step"><b>01</b><span>拖动排序</span></div>
+    <div class="step"><b>02</b><span>撤销复原</span></div>
+    <div class="step"><b>03</b><span>再次拖动</span></div>
+  </div>
+
+  <footer class="foot">
+    <span>Pantry · Offline</span>
+    <span>3 items · 360ms</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ul = document.getElementById('groceries');
+  const undoBtn = document.getElementById('undo-order');
+  const statusEl = document.getElementById('status');
+  const statusText = document.getElementById('status-text');
+
+  const INITIAL = ['milk', 'pear', 'rice'];
+  const NAMES = { milk: '牛奶', pear: '梨', rice: '米' };
+  const MOTION_MS = 360;
+
+  let order = INITIAL.slice();
+  let drag = null;
+  let settleTimer = 0;
+
+  const items = () => Array.from(ul.children);
+  const at = id => document.getElementById(id);
+  const joined = list => list.join(',');
+
+  function publish(kind) {
+    const moved = joined(order) !== joined(INITIAL);
+    window.__2D_STATE__ = {
+      order: order.slice(),
+      moved,
+      undoAvailable: true,
+      lastAction: kind
+    };
+    const label = order.map(id => NAMES[id]).join(' · ');
+    if (kind === 'undo') {
+      statusEl.dataset.state = 'restored';
+      statusText.textContent = '已复原：' + label;
+    } else if (kind === 'move') {
+      statusEl.dataset.state = 'moved';
+      statusText.textContent = '已置顶：' + label;
+    } else {
+      statusEl.dataset.state = 'initial';
+      statusText.textContent = '当前顺序：' + label;
+    }
+    undoBtn.classList.toggle('is-armed', moved);
+  }
+
+  function applyOrder(next) {
+    for (const id of next) ul.appendChild(at(id));
+    order = next.slice();
+  }
+
+  function stopMotion() {
+    if (settleTimer) {
+      clearTimeout(settleTimer);
+      settleTimer = 0;
+    }
+    for (const el of items()) {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.classList.remove('dragging', 'drop-target');
+    }
+    ul.classList.remove('is-dragging');
+  }
+
+  function hitTarget(x, y, exclude) {
+    let nearest = null;
+    let best = Infinity;
+    for (const el of ul.children) {
+      if (el === exclude) continue;
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el;
+    }
+    for (const el of ul.children) {
+      if (el === exclude) continue;
+      const r = el.getBoundingClientRect();
+      const d = Math.abs(y - (r.top + r.height / 2));
+      if (d < best) {
+        best = d;
+        nearest = el;
+      }
+    }
+    return best <= 26 ? nearest : null;
+  }
+
+  function setDropTarget(next) {
+    if (!drag || drag.target === next) return;
+    if (drag.target) drag.target.classList.remove('drop-target');
+    drag.target = next;
+    if (next) next.classList.add('drop-target');
+  }
+
+  function tiltFor(dx) {
+    return Math.max(-1.4, Math.min(1.4, dx * 0.018));
+  }
+
+  function moveTo(d, target) {
+    const before = new Map(items().map(el => [el, el.offsetTop]));
+    const next = order.filter(id => id !== d.el.id);
+    const index = next.indexOf(target.id);
+    next.splice(index < 0 ? next.length : index, 0, d.el.id);
+
+    const rot = tiltFor(d.dx);
+    applyOrder(next);
+
+    for (const el of items()) {
+      const delta = (before.get(el) || 0) - el.offsetTop;
+      el.style.transition = 'none';
+      if (el === d.el) {
+        el.style.transform = 'translate(' + d.dx + 'px,' + (d.dy + delta) + 'px) scale(1.02) rotate(' + rot + 'deg)';
+      } else {
+        el.style.transform = 'translate(0,' + delta + 'px)';
+      }
+    }
+    void ul.offsetHeight;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        for (const el of items()) {
+          el.style.transition = 'transform ' + MOTION_MS + 'ms cubic-bezier(.22,.86,.25,1)';
+          el.style.transform = 'translate(0,0)';
+        }
+      });
+    });
+
+    if (settleTimer) clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      for (const el of items()) {
+        el.style.transition = '';
+        el.style.transform = '';
+      }
+      settleTimer = 0;
+    }, MOTION_MS + 110);
+
+    publish('move');
+  }
+
+  function glideBack(d) {
+    d.el.style.transition = 'transform ' + MOTION_MS + 'ms cubic-bezier(.22,.86,.25,1)';
+    requestAnimationFrame(() => {
+      d.el.style.transform = 'translate(0,0)';
+    });
+    if (settleTimer) clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      d.el.style.transition = '';
+      d.el.style.transform = '';
+      settleTimer = 0;
+    }, MOTION_MS + 70);
+  }
+
+  ul.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.target;
+    const el = target && target.closest ? target.closest('li.item') : null;
+    if (!el || el.parentElement !== ul) return;
+    event.preventDefault();
+    stopMotion();
+    drag = {
+      el,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      dx: 0,
+      dy: 0,
+      active: false,
+      target: null
+    };
+  });
+
+  window.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.active) {
+      if (Math.hypot(dx, dy) < 5) return;
+      drag.active = true;
+      const ulRect = ul.getBoundingClientRect();
+      const slot = drag.el.getBoundingClientRect();
+      ul.style.setProperty('--slot-top', (slot.top - ulRect.top) + 'px');
+      ul.style.setProperty('--slot-h', slot.height + 'px');
+      drag.el.classList.add('dragging');
+      ul.classList.add('is-dragging');
+    }
+    event.preventDefault();
+    drag.dx = dx;
+    drag.dy = dy;
+    drag.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.02) rotate(' + tiltFor(dx) + 'deg)';
+    setDropTarget(hitTarget(event.clientX, event.clientY, drag.el));
+  }, { passive: false });
+
+  function finishDrag(event, cancelled) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+
+    if (!d.active) {
+      d.el.classList.remove('dragging', 'drop-target');
+      ul.classList.remove('is-dragging');
+      return;
+    }
+
+    const target = cancelled ? null : (hitTarget(event.clientX, event.clientY, d.el) || d.target);
+    d.el.classList.remove('dragging');
+    ul.classList.remove('is-dragging');
+    for (const el of items()) el.classList.remove('drop-target');
+    setDropTarget(null);
+
+    if (target && target !== d.el) moveTo(d, target);
+    else glideBack(d);
+  }
+
+  window.addEventListener('pointerup', event => finishDrag(event, false));
+  window.addEventListener('pointercancel', event => finishDrag(event, true));
+
+  undoBtn.addEventListener('click', () => {
+    stopMotion();
+    drag = null;
+    for (const el of items()) {
+      el.style.transition = 'none';
+      el.style.transform = 'none';
+    }
+    applyOrder(INITIAL);
+    void ul.offsetHeight;
+    for (const el of items()) {
+      el.style.transition = '';
+      el.style.transform = '';
+    }
+    publish('undo');
+  });
+
+  window.addEventListener('keydown', event => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      undoBtn.click();
+    }
+  });
+
+  publish('initial');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手冲注水教学 · 刻度与闷蒸</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --paper:#EDE2D3;
+    --card:#FFFCF6;
+    --card-2:#FBF4E9;
+    --ink:#2E241C;
+    --ink-soft:#6F6154;
+    --muted:#9A8B79;
+    --line:#E7DAC7;
+    --terra:#C06A43;
+    --terra-deep:#93482A;
+    --terra-soft:#F3DFD1;
+    --sage:#7E8F73;
+    --gold:#D7A05F;
+    --motion:360ms;
+    font-synthesis:none;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 520px at 8% -8%, rgba(255,253,247,.94), rgba(255,253,247,0) 58%),
+      radial-gradient(760px 420px at 108% 10%, rgba(215,160,95,.16), rgba(215,160,95,0) 62%),
+      linear-gradient(160deg,#F3EADD 0%, #EADCCC 52%, #E7D7C4 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans CJK SC","Noto Sans SC","PingFang SC","Hiragino Sans GB","WenQuanYi Micro Hei","Microsoft YaHei",sans-serif;
+    padding:16px 16px 18px;
+    display:flex;
+    justify-content:center;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;pointer-events:none;opacity:.4;
+    background-image:radial-gradient(rgba(96,73,52,.11) .6px, transparent .7px);
+    background-size:7px 7px;
+    mask-image:linear-gradient(to bottom, rgba(0,0,0,.5), transparent 42%);
+    -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.5), transparent 42%);
+  }
+  .app{width:100%;max-width:358px;position:relative;z-index:1;}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    padding:2px 2px 0;
+  }
+  .brandline{
+    display:flex;align-items:center;gap:8px;
+    font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:#8B7763;font-weight:700;
+  }
+  .brandline .bean{
+    width:12px;height:12px;border-radius:50% 50% 48% 52%;
+    background:linear-gradient(135deg,#9C5D3C,#5E3A26);
+    transform:rotate(-24deg);
+    position:relative;flex:0 0 auto;
+  }
+  .brandline .bean::after{
+    content:"";position:absolute;inset:2px 5px;
+    border-left:1.4px solid rgba(255,246,235,.75);
+    border-radius:50%;
+    transform:rotate(8deg);
+  }
+  .brandline .rule{flex:1;height:1px;background:linear-gradient(90deg,rgba(139,119,99,.35),rgba(139,119,99,0));}
+  h1{
+    margin:8px 0 4px;
+    font-size:25px;line-height:1.22;letter-spacing:.01em;
+    font-weight:800;
+    color:#33271E;
+  }
+  h1 em{font-style:normal;color:var(--terra-deep);position:relative;}
+  h1 em::after{
+    content:"";position:absolute;left:1px;right:1px;bottom:1px;height:6px;
+    background:rgba(215,160,95,.24);border-radius:5px;z-index:-1;
+  }
+  .sub{
+    margin:0;color:var(--ink-soft);
+    font-size:12px;letter-spacing:.02em;
+    display:flex;align-items:center;gap:8px;
+  }
+  .sub .sep{width:3px;height:3px;border-radius:50%;background:#BBAA95;}
+
+  /* ---------- scene card = subject ---------- */
+  .scene-card{
+    margin-top:12px;
+    background:
+      radial-gradient(130% 70% at 50% -8%, #FFFDF9 0%, var(--card) 55%, #FCF6EC 100%);
+    border:1px solid rgba(193,166,133,.38);
+    border-radius:26px;
+    padding:14px 16px 14px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 18px 40px -24px rgba(86,58,34,.5),
+      0 3px 10px -6px rgba(86,58,34,.3);
+    position:relative;
+    overflow:hidden;
+  }
+  .scene-card::after{
+    content:"";position:absolute;inset:7px;border-radius:20px;
+    border:1px solid rgba(203,181,152,.22);pointer-events:none;
+  }
+  .scene-head{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;position:relative;z-index:1;
+  }
+  .phase-block{display:flex;flex-direction:column;gap:3px;}
+  .eyebrow{
+    font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:#A39380;font-weight:700;
+  }
+  .phase-row{display:flex;align-items:center;gap:7px;}
+  .phase-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:#C9BBA7;
+    box-shadow:0 0 0 3px rgba(201,187,167,.22);
+    transition:background var(--motion) ease, box-shadow var(--motion) ease;
+  }
+  .is-blooming .phase-dot{
+    background:var(--terra);
+    box-shadow:0 0 0 3px rgba(192,106,67,.18);
+  }
+  #phase{
+    font-size:18px;letter-spacing:.06em;font-weight:800;
+    color:#3E3127;line-height:1.1;
+  }
+  .is-blooming #phase{color:var(--terra-deep);}
+  .cup-badge{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:700;letter-spacing:.05em;
+    color:#8C6A4F;
+    background:linear-gradient(180deg,#FBF1E2,#F5E7D4);
+    border:1px solid #E9D6BD;
+    padding:5px 9px;border-radius:999px;
+    white-space:nowrap;
+  }
+  .cup-badge::before{
+    content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);
+  }
+
+  .metrics{
+    display:grid;grid-template-columns:1fr 1fr 1.06fr;gap:0;
+    margin-top:11px;
+    border:1px solid #EDE1CF;
+    border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,253,248,.8),rgba(249,241,230,.55));
+    overflow:hidden;
+    position:relative;z-index:1;
+  }
+  .metric{
+    padding:7px 10px 8px;
+    position:relative;min-width:0;
+  }
+  .metric + .metric::before{
+    content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;
+    background:#EBDFCC;
+  }
+  .metric .label{
+    display:block;font-size:8.5px;letter-spacing:.14em;
+    color:#A0907C;font-weight:700;margin-bottom:1px;
+  }
+  .metric .value{
+    display:block;font-size:19px;line-height:1.12;font-weight:800;
+    color:#3A2D23;letter-spacing:-.015em;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+    font-family:"DejaVu Sans","Noto Sans CJK SC",sans-serif;
+  }
+  .metric:first-child .value{color:#7B4B31;}
+
+  .stage{
+    margin:9px -2px 0;
+    position:relative;z-index:1;
+  }
+  .stage svg{display:block;width:100%;height:auto;overflow:visible;}
+
+  .hint{
+    margin:7px 0 0;
+    min-height:33px;
+    font-size:11px;line-height:1.5;
+    color:#796A5A;
+    letter-spacing:.01em;
+    white-space:pre-line;
+    display:flex;gap:7px;align-items:flex-start;
+    position:relative;z-index:1;
+  }
+  .hint::before{
+    content:"";flex:0 0 auto;width:4px;height:4px;border-radius:50%;
+    background:var(--gold);margin-top:6px;
+  }
+  .hint strong{color:#5E4633;font-weight:700;}
+
+  /* ---------- controls (outside ROI) ---------- */
+  .panel{
+    margin-top:12px;
+    background:linear-gradient(180deg,#FFFDF8,#FBF3E7);
+    border:1px solid rgba(193,166,133,.4);
+    border-radius:22px;
+    padding:13px 14px 14px;
+    box-shadow:0 14px 30px -22px rgba(86,58,34,.55), 0 2px 6px -4px rgba(86,58,34,.25);
+  }
+  .panel-top{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .cups-block{display:flex;flex-direction:column;gap:5px;}
+  .control-label{
+    font-size:10px;font-weight:800;letter-spacing:.14em;color:#8D7B67;
+  }
+  .stepper{
+    display:inline-flex;align-items:center;
+    background:#FFFDF8;border:1px solid #E6D6C1;border-radius:13px;
+    padding:3px;gap:2px;
+    box-shadow:inset 0 1px 2px rgba(116,83,52,.05);
+  }
+  .step-btn{
+    width:30px;height:30px;border:0;border-radius:10px;
+    background:linear-gradient(180deg,#FBF2E4,#F4E7D4);
+    color:#7D5B40;font-size:17px;line-height:1;font-weight:700;
+    cursor:pointer;display:grid;place-items:center;
+    transition:transform .16s ease, background .16s ease, opacity .16s ease;
+    font-family:inherit;
+  }
+  .step-btn:hover{background:#F6E7D0;}
+  .step-btn:active{transform:scale(.92);}
+  .step-btn:disabled{opacity:.35;cursor:default;}
+  #cups{
+    width:40px;height:30px;border:0;background:transparent;
+    text-align:center;font-size:18px;font-weight:800;color:#3B2E24;
+    font-family:"DejaVu Sans","Noto Sans CJK SC",sans-serif;
+    font-variant-numeric:tabular-nums;
+    -moz-appearance:textfield;appearance:textfield;
+    padding:0;
+  }
+  #cups::-webkit-outer-spin-button,#cups::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  #cups:focus{outline:none;}
+  .cups-unit{font-size:11px;color:#8E7A64;font-weight:700;padding-right:5px;}
+  .ratio-box{
+    text-align:right;display:flex;flex-direction:column;gap:3px;
+    padding-right:2px;
+  }
+  .ratio-box .k{font-size:8.5px;letter-spacing:.15em;color:#A08D78;font-weight:700;}
+  .ratio-box .v{font-size:12.5px;font-weight:800;color:#7C4D33;letter-spacing:.02em;}
+  .ratio-box .v span{color:var(--terra);}
+
+  .btn{
+    width:100%;border:0;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    transition:transform .16s ease, box-shadow .2s ease, background .2s ease, opacity .2s ease;
+  }
+  #pour{
+    margin-top:11px;height:50px;border-radius:15px;
+    background:linear-gradient(180deg,#CB744C,#B45C36 72%,#A95330);
+    color:#FFF8EF;
+    font-size:14.5px;font-weight:800;letter-spacing:.06em;
+    box-shadow:0 10px 18px -10px rgba(147,72,42,.85), 0 1px 0 rgba(255,255,255,.24) inset;
+  }
+  #pour:hover{background:linear-gradient(180deg,#D27D54,#BC6239 72%,#B05732);}
+  #pour:active{transform:translateY(1px) scale(.995);}
+  #pour:disabled{cursor:default;opacity:.82;transform:none;}
+  #pour .target{
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;
+    background:rgba(255,248,239,.18);
+    border:1px solid rgba(255,248,239,.34);
+    padding:3px 8px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  #pour.is-done{
+    background:linear-gradient(180deg,#F6EAD7,#ECD9BC);
+    color:#8A5A36;
+    box-shadow:inset 0 0 0 1px rgba(190,150,103,.45), 0 8px 16px -14px rgba(120,84,48,.45);
+  }
+  #pour.is-done .target{
+    background:rgba(192,106,67,.11);
+    border-color:rgba(160,90,53,.28);
+  }
+  #pour.is-done:disabled{opacity:1;}
+  #brew-reset{
+    margin-top:8px;height:38px;border-radius:12px;
+    background:transparent;border:1px solid #E4D2BB;
+    color:#816A54;font-size:11.5px;font-weight:800;letter-spacing:.08em;
+    gap:6px;
+  }
+  #brew-reset .reset-icon{
+    font-size:14px;line-height:1;color:#A97A53;display:inline-block;
+    transform:translateY(-.5px);
+  }
+  #brew-reset:hover{background:#F9EFE1;border-color:#DCC4A7;}
+  #brew-reset:active{transform:scale(.994);}
+  .btn:focus{outline:none;}
+  .btn:focus-visible{outline:2px solid #C98A62;outline-offset:2px;}
+
+  .foot-note{
+    margin:9px 2px 0;
+    text-align:center;font-size:9px;letter-spacing:.12em;
+    color:#9A8876;font-weight:600;
+    text-transform:uppercase;
+  }
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+
+  @media (max-height:760px){
+    body{padding-top:10px;}
+    h1{font-size:23px;}
+    .scene-card{margin-top:9px;padding-top:12px;}
+    .stage{margin-top:6px;}
+    .metrics{margin-top:8px;}
+    .panel{margin-top:9px;padding-top:11px;padding-bottom:12px;}
+    #pour{margin-top:9px;height:46px;}
+    #brew-reset{height:35px;margin-top:7px;}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="masthead">
+    <div class="brandline">
+      <span class="bean" aria-hidden="true"></span>
+      <span>Drip Journal · 手冲课</span>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <h1>手冲一杯，<em>从刻度</em>开始。</h1>
+    <p class="sub">每杯 15 g 咖啡粉 <span class="sep" aria-hidden="true"></span> 240 mL 水 <span class="sep" aria-hidden="true"></span> 粉水比 1 : 16</p>
+  </header>
+
+  <section id="coffee" class="scene-card" aria-label="手冲备料演示">
+    <div class="scene-head">
+      <div class="phase-block">
+        <span class="eyebrow">Current step · 当前阶段</span>
+        <div class="phase-row">
+          <span class="phase-dot" aria-hidden="true"></span>
+          <strong id="phase">备料</strong>
+        </div>
+      </div>
+      <span class="cup-badge" id="cupMeta">1 杯量</span>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <span class="label">粉量 DOSE</span>
+        <span class="value" id="dose">15 g</span>
+      </div>
+      <div class="metric">
+        <span class="label">总水量 WATER</span>
+        <span class="value" id="water">240 mL</span>
+      </div>
+      <div class="metric">
+        <span class="label">已注水 POURED</span>
+        <span class="value" id="poured">0 mL</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <svg viewBox="0 0 340 272" role="img" aria-label="手冲滤杯、分享壶与带刻度的鹅颈壶。移动壶身刻度可查看目标水量。">
+        <defs>
+          <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFFDF8"/>
+            <stop offset=".55" stop-color="#FBF3E6"/>
+            <stop offset="1" stop-color="#EFE1CE"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#FFFDF9" stop-opacity=".98"/>
+            <stop offset=".6" stop-color="#F7EFE3" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#EADCC9" stop-opacity=".92"/>
+          </linearGradient>
+          <linearGradient id="kettleBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5B4A3F"/>
+            <stop offset=".48" stop-color="#44362D"/>
+            <stop offset="1" stop-color="#30261F"/>
+          </linearGradient>
+          <linearGradient id="copper" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#E6A26C"/>
+            <stop offset="1" stop-color="#B5673C"/>
+          </linearGradient>
+          <linearGradient id="coffeeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#94613F"/>
+            <stop offset="1" stop-color="#5C3925"/>
+          </linearGradient>
+          <linearGradient id="table" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#EADDC9" stop-opacity="0"/>
+            <stop offset=".18" stop-color="#E6D7C1" stop-opacity=".9"/>
+            <stop offset=".82" stop-color="#E6D7C1" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#EADDC9" stop-opacity="0"/>
+          </linearGradient>
+          <clipPath id="kettleClip">
+            <path d="M248 124 C248 112 256 106 266 104 L290 104 C300 106 308 112 308 124 L308 206 C308 224 296 236 282 238 L274 238 C260 236 248 224 248 206 Z"/>
+          </clipPath>
+        </defs>
+
+        <!-- warm halo + table -->
+        <circle cx="112" cy="140" r="88" fill="#F2E7D5" opacity=".62"/>
+        <circle cx="282" cy="172" r="58" fill="#F4E9D7" opacity=".5"/>
+        <path d="M16 248 H324" stroke="url(#table)" stroke-width="1.4" stroke-linecap="round"/>
+
+        <!-- coffee beans on the table -->
+        <g opacity=".92">
+          <g transform="translate(40 244) rotate(-22)">
+            <ellipse cx="0" cy="0" rx="7.2" ry="4.6" fill="#6B472F"/>
+            <path d="M-6 0 C-2 -2.4 2 2.4 6 0" fill="none" stroke="#C79A72" stroke-width="1" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(57 251) rotate(14)">
+            <ellipse cx="0" cy="0" rx="5.8" ry="3.8" fill="#7D573B"/>
+            <path d="M-4.8 0 C-1.6 -2 1.6 2 4.8 0" fill="none" stroke="#D2A67C" stroke-width=".9" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- server / carafe -->
+        <ellipse cx="118" cy="252" rx="60" ry="6.2" fill="#D9C6AC" opacity=".55"/>
+        <path d="M154 186 C177 185 180 223 152 226" fill="none" stroke="#D5C1A8" stroke-width="7" stroke-linecap="round"/>
+        <path d="M154 189 C172 189 174 220 153 222" fill="none" stroke="#FBF3E6" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+        <path d="M82 176 C82 172 86 168 91 168 L145 168 C150 168 154 172 154 176 L147 244 C146 249 142 252 137 252 L99 252 C94 252 90 249 89 244 Z"
+              fill="url(#glass)" stroke="#D7C4AB" stroke-width="1.5"/>
+        <path d="M90 178 L98 243" stroke="#FFFDF8" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+        <path d="M146 214 L137 214 M145 224 L135 224 M144 234 L134 234" stroke="#CDB99F" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+        <path d="M100 196 C99 212 100 228 103 240" stroke="#FFFFFF" stroke-width="1.4" fill="none" opacity=".55"/>
+
+        <!-- dripper -->
+        <path d="M70 100 Q70 94 78 94 L158 94 Q166 94 166 100 L130 168 Q127 173 118 173 Q109 173 106 168 Z"
+              fill="url(#ceramic)" stroke="#D8C5AC" stroke-width="1.5"/>
+        <path d="M88 112 L112 164 M100 107 L118 166 M130 107 L124 166 M148 112 L124 164"
+              stroke="#E9DCC9" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+        <ellipse cx="118" cy="97" rx="49.5" ry="7.8" fill="#FFFDF8" stroke="#D8C5AC" stroke-width="1.4"/>
+        <ellipse cx="118" cy="97" rx="42.5" ry="5.4" fill="#F5EAD9"/>
+        <g id="coffeeBed">
+          <ellipse cx="118" cy="104" rx="36.5" ry="7.4" fill="url(#coffeeGrad)"/>
+          <g fill="#4A2E1E" opacity=".5">
+            <circle cx="102" cy="103" r="1.3"/><circle cx="112" cy="106" r="1.1"/>
+            <circle cx="123" cy="102" r="1.4"/><circle cx="133" cy="105" r="1.2"/>
+            <circle cx="107" cy="100.5" r=".9"/><circle cx="129" cy="108" r=".9"/>
+            <circle cx="119" cy="99.5" r=".8"/><circle cx="138" cy="103" r=".8"/>
+          </g>
+          <ellipse id="bedWet" cx="118" cy="105" rx="33" ry="6.2" fill="#3F2416" opacity="0"/>
+        </g>
+        <ellipse cx="118" cy="171" rx="22" ry="4.4" fill="#EDE1CE" stroke="#D8C5AC" stroke-width="1.2"/>
+
+        <!-- bloom bubbles + drops -->
+        <g id="drops" opacity="0">
+          <circle cx="132" cy="91" r="1.7" fill="#BBD9D1"/>
+          <circle cx="146" cy="95" r="1.3" fill="#BBD9D1"/>
+          <circle cx="121" cy="92" r="1.2" fill="#BBD9D1"/>
+        </g>
+        <g id="bloomBubbles" opacity="0" fill="#8F6849">
+          <circle cx="103" cy="99" r="3.1" opacity=".85"/>
+          <circle cx="114" cy="96.5" r="2.2" opacity=".7"/>
+          <circle cx="127" cy="98" r="3.5" opacity=".8"/>
+          <circle cx="137" cy="101" r="2" opacity=".65"/>
+          <circle cx="121" cy="100" r="1.7" opacity=".8"/>
+          <circle cx="107" cy="106" r="1.5" opacity=".55"/>
+        </g>
+
+        <!-- steam (bloom only) -->
+        <g id="steam" opacity="0" fill="none" stroke="#BFAE99" stroke-width="2.1" stroke-linecap="round">
+          <path d="M103 86 C98 78 106 74 101 66"/>
+          <path d="M119 82 C114 72 124 68 118 58"/>
+          <path d="M135 87 C130 80 138 75 134 68"/>
+        </g>
+
+        <!-- 2x bloom badge -->
+        <g id="bloomBadge" opacity="0">
+          <rect x="15" y="120" width="53" height="19" rx="9.5" fill="#F6E7D6" stroke="#E3CBAE" stroke-width="1"/>
+          <text x="41.5" y="133.2" text-anchor="middle" font-size="9" font-weight="700" fill="#A15A35" font-family="-apple-system,'Noto Sans CJK SC',sans-serif">2× 粉重</text>
+        </g>
+
+        <!-- kettle -->
+        <g id="kettle">
+          <ellipse cx="281" cy="246" rx="53" ry="6" fill="#D7C3A9" opacity=".5"/>
+          <path d="M307 137 C337 141 339 200 307 204" fill="none" stroke="#7C5A3E" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M307 140 C332 144 334 197 307 200" fill="none" stroke="#9E7650" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+          <path d="M252 136 C234 138 218 130 208 112 C194 96 178 82 162 78 C156 76 152 76 149 80" fill="none" stroke="#3D3028" stroke-width="10.5" stroke-linecap="round"/>
+          <path d="M251 131 C235 133 220 126 211 109 C198 94 183 80 166 76 C160 74 155 75 152 78" fill="none" stroke="#6E5B4C" stroke-width="2.8" stroke-linecap="round" opacity=".55"/>
+
+          <path d="M248 124 C248 112 256 106 266 104 L290 104 C300 106 308 112 308 124 L308 206 C308 224 296 236 282 238 L274 238 C260 236 248 224 248 206 Z"
+                fill="url(#kettleBody)" stroke="#2C221C" stroke-width="1.2"/>
+          <rect id="kettleWater" x="249" y="200" width="58" height="36" fill="#D98A5A" opacity=".26" clip-path="url(#kettleClip)"/>
+          <path d="M251 132 C252 122 258 113 269 110" fill="none" stroke="#8A7362" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+
+          <!-- kettle scale ticks -->
+          <g aria-hidden="true" font-family="'DejaVu Sans',sans-serif" font-size="6.4">
+            <g stroke="#EFE1CE" stroke-width="1" opacity=".5">
+              <line x1="252" y1="224" x2="261" y2="224"/>
+              <line x1="252" y1="200" x2="261" y2="200"/>
+              <line x1="252" y1="176" x2="261" y2="176"/>
+              <line x1="252" y1="152" x2="261" y2="152"/>
+              <line x1="252" y1="128" x2="261" y2="128"/>
+            </g>
+            <g fill="#EDDFCB" opacity=".6" text-anchor="end">
+              <text x="302" y="226.2">0</text>
+              <text x="302" y="202.2">240</text>
+              <text x="302" y="178.2">480</text>
+              <text x="302" y="154.2">720</text>
+              <text x="302" y="130.2">960</text>
+            </g>
+          </g>
+
+          <!-- sliding target scale marker -->
+          <g id="scaleMark" transform="translate(0 200)">
+            <line x1="246" y1="0" x2="288" y2="0" stroke="#E8A270" stroke-width="1.5" stroke-linecap="round" opacity=".95"/>
+            <circle cx="250" cy="0" r="2.2" fill="#FFE9D4"/>
+            <rect x="199" y="-10" width="45" height="20" rx="10" fill="#C06A43"/>
+            <text id="scaleValue" x="221.5" y="3.2" text-anchor="middle" font-size="7.6" font-weight="700" fill="#FFF7ED" font-family="'DejaVu Sans','Noto Sans CJK SC',sans-serif">240 mL</text>
+          </g>
+
+          <!-- lid & knob -->
+          <ellipse cx="278" cy="107" rx="26" ry="6.2" fill="url(#copper)" stroke="#9C542F" stroke-width="1"/>
+          <ellipse cx="278" cy="104.5" rx="26" ry="5" fill="#D78A59"/>
+          <rect x="274" y="93" width="8" height="8" rx="3" fill="#A95B36"/>
+          <circle cx="278" cy="92.5" r="4.2" fill="#C9764A"/>
+          <circle cx="276.8" cy="91.2" r="1.2" fill="#F0B88F" opacity=".8"/>
+          <path d="M255 116 C263 110 291 110 300 117" fill="none" stroke="#7B6654" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+
+          <!-- volume target line on body edge -->
+          <path d="M300 218 L300 126" stroke="#EADBC6" stroke-width="1" opacity=".16"/>
+        </g>
+
+        <!-- pouring stream (bloom only) -->
+        <path id="stream" d="M149 86 C148 91 146 96 143 100 C142 102 140 104 139 106"
+              fill="none" stroke="#ADD4CA" stroke-width="3" stroke-linecap="round"
+              pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0"/>
+        <path id="streamShine" d="M149 86 C148 91 146 96 143 100 C142 102 140 104 139 106"
+              fill="none" stroke="#F3FBF8" stroke-width="1.1" stroke-linecap="round"
+              pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0"/>
+        <g id="pourDrops" opacity="0" fill="#CFE8E1">
+          <circle cx="147" cy="92" r="1.5"/>
+          <circle cx="144" cy="98" r="1.2"/>
+          <circle cx="141" cy="103" r="1"/>
+        </g>
+
+        <!-- table-side ratio annotation -->
+        <text x="322" y="260" text-anchor="end" font-size="7.6" letter-spacing="1.2" fill="#A59078" font-weight="700" font-family="'DejaVu Sans',sans-serif">1 : 16</text>
+      </svg>
+    </div>
+
+    <p class="hint" id="hint">每杯 15 g 粉、240 mL 水。
+先移动壶身刻度，再开始闷蒸。</p>
+  </section>
+
+  <section class="panel" aria-label="冲煮控制">
+    <div class="panel-top">
+      <div class="cups-block">
+        <span class="control-label" id="cupsLabel">杯数 · CUPS</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="cupsMinus" aria-label="减少杯数">−</button>
+          <input id="cups" type="number" inputmode="numeric" min="1" max="4" step="1" value="1" aria-labelledby="cupsLabel">
+          <span class="cups-unit" aria-hidden="true">杯</span>
+          <button type="button" class="step-btn" id="cupsPlus" aria-label="增加杯数">+</button>
+        </div>
+      </div>
+      <div class="ratio-box">
+        <span class="k">闷蒸水量 BLOOM</span>
+        <span class="v">粉重 <span>× 2</span></span>
+      </div>
+    </div>
+
+    <button type="button" id="pour" class="btn" aria-describedby="hint">
+      <span id="pourLabel">开始闷蒸</span>
+      <span class="target" id="pourTarget">30 mL</span>
+    </button>
+    <button type="button" id="brew-reset" class="btn">
+      <span class="reset-icon" aria-hidden="true">↺</span>
+      <span>重新备料</span>
+    </button>
+  </section>
+
+  <p class="foot-note">闷蒸 · 2× 粉重的水 · 静置 30 秒</p>
+  <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+</main>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CARD = document.getElementById('coffee');
+  var els = {
+    phase: document.getElementById('phase'),
+    cupMeta: document.getElementById('cupMeta'),
+    dose: document.getElementById('dose'),
+    water: document.getElementById('water'),
+    poured: document.getElementById('poured'),
+    hint: document.getElementById('hint'),
+    cups: document.getElementById('cups'),
+    cupsMinus: document.getElementById('cupsMinus'),
+    cupsPlus: document.getElementById('cupsPlus'),
+    pour: document.getElementById('pour'),
+    pourLabel: document.getElementById('pourLabel'),
+    pourTarget: document.getElementById('pourTarget'),
+    reset: document.getElementById('brew-reset'),
+    scaleMark: document.getElementById('scaleMark'),
+    scaleValue: document.getElementById('scaleValue'),
+    kettleWater: document.getElementById('kettleWater'),
+    stream: document.getElementById('stream'),
+    streamShine: document.getElementById('streamShine'),
+    coffeeBed: document.getElementById('coffeeBed'),
+    bedWet: document.getElementById('bedWet'),
+    bloomBubbles: document.getElementById('bloomBubbles'),
+    steam: document.getElementById('steam'),
+    bloomBadge: document.getElementById('bloomBadge'),
+    drops: document.getElementById('drops'),
+    pourDrops: document.getElementById('pourDrops'),
+    kettle: document.getElementById('kettle'),
+    live: document.getElementById('live')
+  };
+
+  var DURATION = 0.36;
+  var BASE_VOL = 240;
+  var S = { cups: 1, vol: BASE_VOL, bloom: 0, phase: 'prep' };
+  var volTween = null;
+  var bloomTween = null;
+
+  function clamp(n) { return Math.max(1, Math.min(4, n)); }
+
+  // The kettle's printed scale runs from 0 to 960 mL along the body.
+  function scaleY(vol) {
+    var v = Math.max(0, Math.min(960, vol));
+    return 224 - (v / 960) * 96;
+  }
+
+  function renderVolumes() {
+    var vol = S.vol;
+    var dose = vol / 16;
+    els.dose.textContent = Math.round(dose) + ' g';
+    els.water.textContent = Math.round(vol) + ' mL';
+    els.pourTarget.textContent = Math.round(vol / 8) + ' mL';
+
+    var y = scaleY(vol);
+    els.scaleMark.setAttribute('transform', 'translate(0 ' + y.toFixed(3) + ')');
+    els.scaleValue.textContent = Math.round(vol) + ' mL';
+    els.kettleWater.setAttribute('y', y.toFixed(3));
+    els.kettleWater.setAttribute('height', Math.max(0, 236 - y).toFixed(3));
+  }
+
+  function renderBloom() {
+    var b = Math.max(0, Math.min(1, S.bloom));
+    var visible = b > 0.001;
+    var offset = (1 - b).toFixed(3);
+
+    els.stream.setAttribute('opacity', visible ? '1' : '0');
+    els.stream.setAttribute('stroke-dashoffset', offset);
+    els.streamShine.setAttribute('opacity', visible ? '0.9' : '0');
+    els.streamShine.setAttribute('stroke-dashoffset', offset);
+
+    els.coffeeBed.setAttribute('transform',
+      'translate(118 105) scale(' + (1 + 0.14 * b).toFixed(3) + ') translate(-118 -105)');
+    els.bedWet.setAttribute('opacity', (0.62 * b).toFixed(3));
+    els.bloomBubbles.setAttribute('opacity', b.toFixed(3));
+    els.bloomBubbles.setAttribute('transform',
+      'translate(118 101) scale(' + (0.9 + 0.1 * b).toFixed(3) + ') translate(-118 -101)');
+    els.steam.setAttribute('opacity', (0.6 * b).toFixed(3));
+    els.bloomBadge.setAttribute('opacity', b.toFixed(3));
+    els.drops.setAttribute('opacity', b.toFixed(3));
+    els.pourDrops.setAttribute('opacity', (0.9 * b).toFixed(3));
+    els.kettle.setAttribute('transform', 'rotate(' + (-2.1 * b).toFixed(3) + ' 280 232)');
+
+    els.poured.textContent = Math.round(S.cups * 30 * b) + ' mL';
+  }
+
+  function updateHint() {
+    var text;
+    if (S.phase === 'bloom') {
+      text = '闷蒸注入 ' + (S.cups * 30) + ' mL 水。\n水量为粉重的 2 倍，静置 30 秒。';
+    } else if (S.cups === 1) {
+      text = '每杯 15 g 粉、240 mL 水。\n先移动壶身刻度，再开始闷蒸。';
+    } else {
+      text = '共 ' + (S.cups * 15) + ' g 粉、' + (S.cups * 240) + ' mL 水。\n壶身刻度已移到 ' + (S.cups * 240) + '。';
+    }
+    els.hint.textContent = text;
+  }
+
+  function updatePhase() {
+    var blooming = S.phase === 'bloom';
+    els.phase.textContent = blooming ? '闷蒸' : '备料';
+    CARD.classList.toggle('is-blooming', blooming);
+  }
+
+  function updateControls() {
+    var blooming = S.phase === 'bloom';
+    els.pour.disabled = blooming;
+    els.pour.classList.toggle('is-done', blooming);
+    els.pourLabel.textContent = blooming ? '闷蒸中' : '开始闷蒸';
+    els.cupsMinus.disabled = S.cups <= 1;
+    els.cupsPlus.disabled = S.cups >= 4;
+  }
+
+  function announce(text) {
+    els.live.textContent = text;
+  }
+
+  function renderAll() {
+    renderVolumes();
+    renderBloom();
+    updatePhase();
+    updateHint();
+    updateControls();
+    els.cupMeta.textContent = S.cups + ' 杯量';
+    els.cups.value = String(S.cups);
+  }
+
+  function killBloom() {
+    if (bloomTween) { bloomTween.kill(); bloomTween = null; }
+    S.bloom = 0;
+  }
+
+  function setCups(next, animate) {
+    var n = clamp(parseInt(next, 10) || 1);
+    if (n === S.cups) { els.cups.value = String(n); return; }
+    var changed = true;
+    S.cups = n;
+    els.cups.value = String(n);
+    els.cupMeta.textContent = n + ' 杯量';
+
+    // Changing the dose begins a fresh preparation.
+    killBloom();
+    S.phase = 'prep';
+    updatePhase();
+    updateHint();
+    updateControls();
+
+    var target = n * 240;
+    if (volTween) { volTween.kill(); volTween = null; }
+
+    if (!animate || Math.abs(target - S.vol) < 0.5) {
+      S.vol = target;
+      renderVolumes();
+      renderBloom();
+    } else {
+      renderBloom();
+      volTween = gsap.to(S, {
+        vol: target,
+        duration: DURATION,
+        ease: 'power2.out',
+        onUpdate: renderVolumes,
+        onComplete: function () {
+          S.vol = target;
+          renderVolumes();
+          volTween = null;
+        }
+      });
+    }
+
+    if (changed) {
+      announce(n + ' 杯：粉量 ' + (n * 15) + ' 克，总水量 ' + (n * 240) + ' 毫升，壶身刻度已移动。');
+    }
+  }
+
+  function startBloom() {
+    if (S.phase === 'bloom') return;
+    if (volTween) {
+      volTween.kill();
+      volTween = null;
+      S.vol = S.cups * 240;
+      renderVolumes();
+    }
+    S.phase = 'bloom';
+    updatePhase();
+    updateHint();
+    updateControls();
+
+    killBloom();
+    renderBloom();
+    var amount = S.cups * 30;
+    bloomTween = gsap.to(S, {
+      bloom: 1,
+      duration: DURATION,
+      ease: 'power2.out',
+      onUpdate: renderBloom,
+      onComplete: function () {
+        S.bloom = 1;
+        renderBloom();
+        els.poured.textContent = amount + ' mL';
+        bloomTween = null;
+        announce('闷蒸开始：注入 ' + amount + ' 毫升水，水量是粉重的两倍。');
+      }
+    });
+  }
+
+  function resetAll() {
+    gsap.killTweensOf(S);
+    volTween = null;
+    bloomTween = null;
+    S.cups = 1;
+    S.vol = BASE_VOL;
+    S.bloom = 0;
+    S.phase = 'prep';
+    els.cups.value = '1';
+    renderAll();
+    announce('已回到一杯的备料画面：15 克粉，240 毫升水。');
+  }
+
+  els.cups.addEventListener('input', function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (Number.isNaN(v)) return;
+    setCups(v, true);
+  });
+  els.cups.addEventListener('change', function (e) {
+    var v = parseInt(e.target.value, 10);
+    setCups(Number.isNaN(v) ? S.cups : v, false);
+  });
+  els.cups.addEventListener('blur', function () {
+    els.cups.value = String(S.cups);
+  });
+  els.cupsMinus.addEventListener('click', function () { setCups(S.cups - 1, true); });
+  els.cupsPlus.addEventListener('click', function () { setCups(S.cups + 1, true); });
+  els.pour.addEventListener('click', startBloom);
+  els.reset.addEventListener('click', resetAll);
+
+  // Paint the canonical initial state (also used verbatim by reset).
+  renderAll();
+})();
+</script>
+</body>
+</html>

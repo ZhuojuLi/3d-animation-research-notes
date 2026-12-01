@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食材柜 · 素食筛选与价格排序</title>
+<style>
+  :root{
+    --paper:#f5efe3;
+    --paper-deep:#eee5d5;
+    --card:#fffdf8;
+    --ink:#27251f;
+    --ink-soft:#595345;
+    --muted:#8b8372;
+    --line:#e5dbc9;
+    --line-strong:#d8cbb5;
+    --accent:#c45f31;
+    --accent-soft:#f8e3d2;
+    --green:#416c50;
+    --green-soft:#e1eee4;
+    --dur:360ms;
+    --ease:cubic-bezier(.22,.88,.26,1);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-width:1000px;
+    background:
+      radial-gradient(circle at 83% 8%, rgba(227,177,119,.20), transparent 30%),
+      radial-gradient(circle at 8% 94%, rgba(121,157,124,.13), transparent 36%),
+      linear-gradient(135deg,#f8f3e9 0%,#f3ecdf 58%,#f6f0e5 100%);
+    color:var(--ink);
+    font-family:"Noto Sans CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:.38;
+    background-image:
+      linear-gradient(rgba(87,75,55,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(87,75,55,.04) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:linear-gradient(90deg,transparent 3%,#000 36%,#000 70%,transparent 98%);
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    width:580px;
+    height:580px;
+    right:-250px;
+    bottom:-340px;
+    border:1px solid rgba(196,95,49,.15);
+    border-radius:50%;
+    box-shadow:0 0 0 46px rgba(196,95,49,.035),0 0 0 92px rgba(196,95,49,.025);
+    pointer-events:none;
+  }
+
+  button{font:inherit}
+
+  .app{
+    position:relative;
+    width:1120px;
+    height:720px;
+    margin:0 auto;
+    padding:36px 0 40px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:38px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand-mark{
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border-radius:12px;
+    background:var(--ink);
+    color:#f6e5cb;
+    box-shadow:0 6px 14px rgba(39,37,31,.18);
+  }
+  .brand-mark svg{width:20px;height:20px;display:block}
+  .brand-name{
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:.08em;
+    line-height:1.05;
+  }
+  .brand-en{
+    display:block;
+    margin-top:3px;
+    color:var(--muted);
+    font-family:"Noto Sans Mono","SFMono-Regular",Consolas,monospace;
+    font-size:9px;
+    font-weight:500;
+    letter-spacing:.24em;
+  }
+  .top-meta{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.07em;
+  }
+  .live-dot{
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#5e8e69;
+    box-shadow:0 0 0 4px rgba(94,142,105,.13);
+  }
+  .top-divider{
+    width:1px;
+    height:12px;
+    margin:0 8px;
+    background:var(--line-strong);
+  }
+  .top-meta b{
+    color:var(--ink-soft);
+    font-family:"Noto Sans Mono","SFMono-Regular",Consolas,monospace;
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.1em;
+  }
+
+  .stage{
+    flex:1;
+    display:grid;
+    grid-template-columns:440px 600px;
+    gap:80px;
+    align-items:center;
+    min-height:0;
+  }
+
+  .intro{
+    padding-bottom:4px;
+  }
+  .eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 17px;
+    color:var(--accent);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.16em;
+  }
+  .eyebrow-line{
+    width:28px;
+    height:1px;
+    background:linear-gradient(90deg,var(--accent),rgba(196,95,49,.08));
+  }
+  h1{
+    margin:0;
+    font-size:52px;
+    line-height:1.16;
+    font-weight:700;
+    letter-spacing:-.055em;
+    color:var(--ink);
+  }
+  h1 .mark{
+    display:inline-block;
+  }
+  h1 em{
+    position:relative;
+    display:inline-block;
+    padding:0 2px;
+    color:var(--accent);
+    font-style:normal;
+    background:linear-gradient(transparent 66%,#f1d0b7 66%,#f1d0b7 92%,transparent 92%);
+  }
+  .lede{
+    width:408px;
+    margin:18px 0 26px;
+    color:var(--ink-soft);
+    font-size:14px;
+    line-height:1.85;
+    letter-spacing:.015em;
+  }
+
+  .controls{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .control{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:13px;
+    width:100%;
+    min-height:58px;
+    padding:10px 14px 10px 11px;
+    border:1px solid rgba(216,203,181,.92);
+    border-radius:17px;
+    background:rgba(255,253,248,.56);
+    color:var(--ink);
+    text-align:left;
+    cursor:pointer;
+    transition:background 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease;
+  }
+  .control:hover{
+    transform:translateY(-1px);
+    background:rgba(255,253,248,.95);
+    border-color:#cdbda5;
+    box-shadow:0 7px 18px rgba(77,64,43,.075);
+  }
+  .control:active{transform:translateY(0) scale(.994)}
+  .control:focus-visible{
+    outline:2px solid rgba(196,95,49,.55);
+    outline-offset:2px;
+  }
+  .control.is-active{
+    background:#fffaf2;
+    border-color:#d9b799;
+    box-shadow:0 0 0 3px rgba(196,95,49,.075),0 8px 18px rgba(109,72,39,.07);
+  }
+  .control-icon{
+    flex:none;
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    background:#f2ecdf;
+    color:#6d6556;
+    transition:background 180ms ease,color 180ms ease;
+  }
+  .control-icon svg{width:18px;height:18px;display:block}
+  .control:hover .control-icon{background:#eee5d5}
+  #veg .control-icon{background:var(--green-soft);color:var(--green)}
+  #cheap .control-icon{background:#f5e9d8;color:#9d6529}
+  #all-food .control-icon{background:#eeeae1;color:#766e5f}
+  #veg.is-active .control-icon{background:#d3e7d8}
+  #cheap.is-active .control-icon{background:#efdcc1}
+  #cheap.is-active .control-check{background:#a96a2f}
+  .control-copy{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    flex:1;
+  }
+  .control-title{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:.02em;
+    line-height:1.35;
+  }
+  .control-sub{
+    color:var(--muted);
+    font-size:10.5px;
+    letter-spacing:.035em;
+    line-height:1.35;
+  }
+  .control-check{
+    flex:none;
+    width:22px;
+    height:22px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff8ef;
+    opacity:0;
+    transform:scale(.65);
+    transition:opacity 180ms ease,transform 220ms var(--ease);
+  }
+  .control-check svg{width:12px;height:12px;display:block}
+  .control.is-active .control-check{opacity:1;transform:scale(1)}
+  .control-reset .control-check{
+    background:transparent;
+    color:#9a9180;
+  }
+  #all-food:hover .control-check{opacity:1;transform:scale(1)}
+  #all-food .control-check svg{width:15px;height:15px}
+
+  .current-state{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:16px 0 0 4px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.035em;
+  }
+  .current-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 3px rgba(196,95,49,.1);
+  }
+
+  #pantry{
+    position:relative;
+    align-self:center;
+    width:600px;
+    height:458px;
+    padding:27px 27px 22px;
+    display:flex;
+    flex-direction:column;
+    border:1px solid rgba(218,205,184,.95);
+    border-radius:29px;
+    background:
+      radial-gradient(circle at 100% 0,rgba(244,225,201,.65),transparent 33%),
+      linear-gradient(155deg,#fffdf8 0%,#fdfaf3 100%);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.85) inset,
+      0 26px 60px rgba(96,77,45,.13),
+      0 4px 12px rgba(96,77,45,.05);
+    overflow:hidden;
+  }
+  #pantry::before{
+    content:"";
+    position:absolute;
+    width:320px;
+    height:320px;
+    right:-158px;
+    bottom:-196px;
+    border:1px solid rgba(65,108,80,.12);
+    border-radius:50%;
+    box-shadow:0 0 0 36px rgba(65,108,80,.025),0 0 0 72px rgba(65,108,80,.018);
+    pointer-events:none;
+  }
+  #pantry::after{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    right:0;
+    height:3px;
+    background:linear-gradient(90deg,var(--green) 0%,#8ca47f 38%,#e3b989 66%,var(--accent) 100%);
+    opacity:.82;
+  }
+
+  .pantry-head{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    min-height:49px;
+    margin-bottom:17px;
+  }
+  .pantry-kicker{
+    display:block;
+    margin-bottom:5px;
+    color:#9a917f;
+    font-size:9px;
+    font-weight:600;
+    letter-spacing:.37em;
+  }
+  .pantry-head h2{
+    margin:0;
+    font-size:21px;
+    line-height:1;
+    font-weight:700;
+    letter-spacing:.055em;
+  }
+  .count-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    min-width:56px;
+    height:28px;
+    padding:0 11px;
+    justify-content:center;
+    border:1px solid #ddd1bd;
+    border-radius:999px;
+    background:rgba(255,255,255,.58);
+    color:var(--ink-soft);
+    font-family:"Noto Sans Mono","SFMono-Regular",Consolas,monospace;
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.08em;
+    white-space:nowrap;
+  }
+  .count-pill::before{
+    content:"";
+    width:5px;
+    height:5px;
+    flex:none;
+    border-radius:50%;
+    background:var(--green);
+  }
+
+  .list-shell{
+    position:relative;
+    z-index:1;
+    height:284px;
+  }
+  .food-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .food-item{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    height:88px;
+    padding:0 20px;
+    border:1px solid #e7ddcb;
+    border-radius:20px;
+    background:rgba(255,255,255,.77);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 3px 8px rgba(91,73,48,.035);
+    will-change:transform;
+  }
+  .food-item::before{
+    content:attr(data-glyph);
+    flex:none;
+    width:48px;
+    height:48px;
+    display:grid;
+    place-items:center;
+    border-radius:15px;
+    background:var(--tone-bg,#eee8dc);
+    color:var(--tone-fg,#6b6253);
+    font-size:19px;
+    font-weight:700;
+    letter-spacing:.02em;
+    box-shadow:0 1px 0 rgba(255,255,255,.65) inset;
+  }
+  .food-item[data-tone="tofu"]{--tone-bg:#dcecdf;--tone-fg:#376c4d}
+  .food-item[data-tone="fish"]{--tone-bg:#dce9f1;--tone-fg:#37647d}
+  .food-item[data-tone="lotus"]{--tone-bg:#f3e5cc;--tone-fg:#8a5c2d}
+  .food-main{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:14px;
+    width:100%;
+  }
+  .food-body{
+    min-width:0;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .food-name{
+    font-size:18px;
+    font-weight:700;
+    line-height:1.2;
+    letter-spacing:.035em;
+    color:var(--ink);
+  }
+  .food-price{
+    color:#3e3a31;
+    font-family:"Noto Sans Mono","SFMono-Regular",Consolas,monospace;
+    font-size:18px;
+    font-weight:600;
+    line-height:1.2;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-.02em;
+  }
+  .food-price::before{
+    content:"¥";
+    margin-right:2px;
+    color:#a49a86;
+    font-size:10px;
+    font-weight:500;
+    vertical-align:2px;
+  }
+  .food-meta{
+    color:#938a78;
+    font-size:10.5px;
+    line-height:1.25;
+    letter-spacing:.055em;
+  }
+  .food-meta::after{content:attr(data-text)}
+
+  .food-ghost{
+    position:absolute;
+    z-index:5;
+    margin:0;
+    pointer-events:none;
+    box-sizing:border-box;
+    transform-origin:center;
+    will-change:transform,opacity;
+  }
+
+  .pantry-foot{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:22px;
+    margin-top:auto;
+    padding:14px 3px 0;
+    border-top:1px solid rgba(222,211,193,.66);
+    color:#9b9280;
+    font-size:10px;
+    letter-spacing:.11em;
+  }
+  .foot-note{
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .foot-note::before{
+    content:"";
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:#b9ae99;
+  }
+  .foot-unit{
+    font-family:"Noto Sans Mono","SFMono-Regular",Consolas,monospace;
+    font-size:9px;
+    letter-spacing:.08em;
+    color:#aaa08d;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5.5 14.5c0-5 4-9 12-10-1 8-5 12-10 12H4.5"/>
+            <path d="M8 17c1.4-3.2 3.6-5.4 7-7"/>
+          </svg>
+        </span>
+        <span class="brand-name">食材柜<span class="brand-en">PANTRY / KITCHEN 01</span></span>
+      </div>
+      <div class="top-meta">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>离线运行</span>
+        <span class="top-divider" aria-hidden="true"></span>
+        <b>SAT · 12:40</b>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>整理，是下厨的第一步</p>
+        <h1 id="page-title">把食材柜，<br><span class="mark">整理得<em>刚刚好</em>。</span></h1>
+        <p class="lede">筛掉不合口味的选项，再让价格从低到高自动排好。每一次调整，都清楚地发生在食材柜里。</p>
+
+        <div class="controls" role="group" aria-label="食材整理条件">
+          <button id="veg" class="control" type="button" aria-pressed="false">
+            <span class="control-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 13.8C5.5 8.8 9.4 5 15.6 4.4c.5 0 .9.4.8.9-.6 6.2-4.4 10.1-9.4 10.1H5.1"/>
+                <path d="M7.2 17.8c1.3-3.3 3.8-5.8 7.6-7.6"/>
+              </svg>
+            </span>
+            <span class="control-copy">
+              <span class="control-title">素食筛选</span>
+              <span class="control-sub">仅保留植物性食材</span>
+            </span>
+            <span class="control-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.3 3 3.1 6.6-7"/></svg>
+            </span>
+          </button>
+
+          <button id="cheap" class="control" type="button" aria-pressed="false">
+            <span class="control-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 5.5v13"/>
+                <path d="m4.8 8.7 3.2-3.2 3.2 3.2"/>
+                <path d="M16 18.5v-13"/>
+                <path d="m12.8 15.3 3.2 3.2 3.2-3.2"/>
+              </svg>
+            </span>
+            <span class="control-copy">
+              <span class="control-title">价格从低到高</span>
+              <span class="control-sub">按单价重新排列</span>
+            </span>
+            <span class="control-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8.3 3 3.1 6.6-7"/></svg>
+            </span>
+          </button>
+
+          <button id="all-food" class="control control-reset" type="button" aria-label="清除条件，恢复默认顺序">
+            <span class="control-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 8.5A8 8 0 1 1 4 14"/>
+                <path d="M4.2 4.6v4.2h4.2"/>
+              </svg>
+            </span>
+            <span class="control-copy">
+              <span class="control-title">清除条件</span>
+              <span class="control-sub">恢复默认顺序</span>
+            </span>
+            <span class="control-check" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9"/><path d="m9.3 5.2 2.8 2.8-2.8 2.8"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <p class="current-state" id="current-state" aria-live="polite"><span class="current-dot" aria-hidden="true"></span>当前：全部食材 · 原顺序</p>
+      </section>
+
+      <section id="pantry" aria-labelledby="pantry-heading">
+        <header class="pantry-head">
+          <div>
+            <span class="pantry-kicker">今 日 食 材</span>
+            <h2 id="pantry-heading">食材目录</h2>
+          </div>
+          <span class="count-pill" id="pantry-count">3 项</span>
+        </header>
+
+        <div class="list-shell" id="list-shell">
+          <ul class="food-list" id="food-list"></ul>
+        </div>
+
+        <footer class="pantry-foot">
+          <span class="foot-note" id="pantry-note">原顺序陈列</span>
+          <span class="foot-unit">价格 / 元</span>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const LIST = document.getElementById("food-list");
+  const SHELL = document.getElementById("list-shell");
+  const COUNT = document.getElementById("pantry-count");
+  const NOTE = document.getElementById("pantry-note");
+  const STATE_LINE = document.getElementById("current-state");
+  const VEG = document.getElementById("veg");
+  const CHEAP = document.getElementById("cheap");
+  const CLEAR = document.getElementById("all-food");
+
+  const DURATION = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 360;
+  const EASE = "cubic-bezier(.22,.88,.26,1)";
+
+  const FOODS = [
+    { key: "tofu",  name: "豆腐", price: 8,  vegetarian: true,  glyph: "豆", tone: "tofu",  meta: "豆制品 · 素食" },
+    { key: "fish",  name: "鱼",   price: 18, vegetarian: false, glyph: "鱼", tone: "fish",  meta: "水产 · 非素食" },
+    { key: "lotus", name: "藕",   price: 5,  vegetarian: true,  glyph: "藕", tone: "lotus", meta: "根茎 · 素食" }
+  ];
+
+  const state = { vegetarian: false, sort: "default" };
+  const nodes = new Map();
+
+  function buildNode(food) {
+    const li = document.createElement("li");
+    li.className = "food-item";
+    li.dataset.key = food.key;
+    li.dataset.tone = food.tone;
+    li.dataset.glyph = food.glyph;
+    li.innerHTML = '<span class="food-body"><span class="food-main"><span class="food-name">'
+      + food.name
+      + '</span> <span class="food-price">'
+      + food.price
+      + '</span></span><span class="food-meta" data-text="'
+      + food.meta
+      + '"></span></span>';
+    return li;
+  }
+
+  FOODS.forEach(food => {
+    const node = buildNode(food);
+    nodes.set(food.key, node);
+  });
+
+  function visibleFoods() {
+    let items = FOODS.filter(food => !state.vegetarian || food.vegetarian);
+    if (state.sort === "price-asc") {
+      items = items.slice().sort((a, b) => a.price - b.price || FOODS.indexOf(a) - FOODS.indexOf(b));
+    }
+    return items;
+  }
+
+  function captureRects() {
+    const rects = new Map();
+    LIST.querySelectorAll(":scope > li").forEach(node => {
+      rects.set(node.dataset.key, node.getBoundingClientRect());
+    });
+    return rects;
+  }
+
+  function syncList(foods) {
+    const keys = foods.map(food => food.key);
+    keys.forEach(key => {
+      const node = nodes.get(key);
+      if (node) LIST.appendChild(node);
+    });
+    Array.from(LIST.children).forEach(node => {
+      if (!keys.includes(node.dataset.key)) node.remove();
+    });
+  }
+
+  function animateLayout(previousRects) {
+    const items = Array.from(LIST.querySelectorAll(":scope > li"));
+    items.forEach(node => {
+      const next = node.getBoundingClientRect();
+      const previous = previousRects.get(node.dataset.key);
+      if (previous) {
+        const dx = previous.left - next.left;
+        const dy = previous.top - next.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        node.animate(
+          [
+            { transform: "translate(" + dx + "px," + dy + "px)" },
+            { transform: "translate(0,0)" }
+          ],
+          { duration: DURATION, easing: EASE }
+        );
+      } else {
+        node.animate(
+          [
+            { opacity: 0, transform: "translateY(-10px) scale(.985)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" }
+          ],
+          { duration: DURATION, easing: EASE }
+        );
+      }
+    });
+  }
+
+  function fadeGhost(node) {
+    const itemRect = node.getBoundingClientRect();
+    const shellRect = SHELL.getBoundingClientRect();
+    const ghost = document.createElement("div");
+    ghost.className = "food-item food-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.dataset.tone = node.dataset.tone;
+    ghost.dataset.glyph = node.dataset.glyph;
+    ghost.innerHTML = node.innerHTML;
+    ghost.style.left = (itemRect.left - shellRect.left) + "px";
+    ghost.style.top = (itemRect.top - shellRect.top) + "px";
+    ghost.style.width = itemRect.width + "px";
+    ghost.style.height = itemRect.height + "px";
+    SHELL.appendChild(ghost);
+
+    const animation = ghost.animate(
+      [
+        { opacity: 1, transform: "translateX(0) scale(1)" },
+        { opacity: 0, transform: "translateX(28px) scale(.96)" }
+      ],
+      { duration: DURATION, easing: "cubic-bezier(.36,0,.2,1)", fill: "forwards" }
+    );
+    const remove = () => {
+      if (ghost.isConnected) ghost.remove();
+    };
+    animation.onfinish = remove;
+    window.setTimeout(remove, DURATION + 120);
+  }
+
+  function cancelMotion() {
+    if (SHELL.getAnimations) {
+      SHELL.getAnimations({ subtree: true }).forEach(animation => {
+        try { animation.cancel(); } catch (error) { /* animation already settled */ }
+      });
+    }
+    SHELL.querySelectorAll(".food-ghost").forEach(ghost => ghost.remove());
+    LIST.querySelectorAll(":scope > li").forEach(node => {
+      node.style.transform = "";
+      node.style.opacity = "";
+    });
+  }
+
+  function currentLabel() {
+    if (state.vegetarian && state.sort === "price-asc") return "素食 · 价格从低到高";
+    if (state.vegetarian) return "素食 · 原顺序";
+    if (state.sort === "price-asc") return "全部食材 · 价格从低到高";
+    return "全部食材 · 原顺序";
+  }
+
+  function updateUI(foods) {
+    COUNT.textContent = foods.length + " 项";
+    if (state.vegetarian) {
+      const hidden = FOODS.length - foods.length;
+      NOTE.textContent = hidden > 0 ? "已隐藏 " + hidden + " 项非素食" : "仅显示素食";
+    } else if (state.sort === "price-asc") {
+      NOTE.textContent = "价格从低到高";
+    } else {
+      NOTE.textContent = "原顺序陈列";
+    }
+    STATE_LINE.innerHTML = '<span class="current-dot" aria-hidden="true"></span>当前：' + currentLabel();
+    VEG.classList.toggle("is-active", state.vegetarian);
+    VEG.setAttribute("aria-pressed", String(state.vegetarian));
+    CHEAP.classList.toggle("is-active", state.sort === "price-asc");
+    CHEAP.setAttribute("aria-pressed", String(state.sort === "price-asc"));
+
+    window.__2D_STATE__ = {
+      filter: state.vegetarian ? "vegetarian" : "all",
+      sort: state.sort,
+      count: foods.length,
+      order: foods.map(food => food.name),
+      items: foods.map(food => ({
+        name: food.name,
+        price: food.price,
+        vegetarian: food.vegetarian
+      }))
+    };
+  }
+
+  function applyLayout() {
+    const previousRects = captureRects();
+    const foods = visibleFoods();
+    syncList(foods);
+    animateLayout(previousRects);
+    updateUI(foods);
+  }
+
+  function toggleVegetarian() {
+    const previousRects = captureRects();
+    const previousKeys = Array.from(LIST.children).map(node => node.dataset.key);
+
+    state.vegetarian = !state.vegetarian;
+    const foods = visibleFoods();
+    const nextKeys = foods.map(food => food.key);
+    const removedKeys = previousKeys.filter(key => !nextKeys.includes(key));
+
+    removedKeys.forEach(key => {
+      const node = nodes.get(key);
+      if (node && node.isConnected) fadeGhost(node);
+    });
+
+    syncList(foods);
+    animateLayout(previousRects);
+    updateUI(foods);
+  }
+
+  function toggleSort() {
+    const previousRects = captureRects();
+    state.sort = state.sort === "price-asc" ? "default" : "price-asc";
+    const foods = visibleFoods();
+    syncList(foods);
+    animateLayout(previousRects);
+    updateUI(foods);
+  }
+
+  function resetAll() {
+    cancelMotion();
+    state.vegetarian = false;
+    state.sort = "default";
+    const foods = visibleFoods();
+    syncList(foods);
+    updateUI(foods);
+  }
+
+  VEG.addEventListener("click", toggleVegetarian);
+  CHEAP.addEventListener("click", toggleSort);
+  CLEAR.addEventListener("click", resetAll);
+
+  const initialFoods = visibleFoods();
+  syncList(initialFoods);
+  updateUI(initialFoods);
+})();
+</script>
+</body>
+</html>

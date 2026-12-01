@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社区电力简报 · 供电构成</title>
+<style>
+  :root{
+    --ink:#151b26;
+    --ink-soft:#3a4150;
+    --muted:#80796a;
+    --paper:#f2eee4;
+    --card:#fffdf8;
+    --line:#e5ddcd;
+    --line-soft:#efe8d8;
+    --solar:#f0a91f;
+    --solar-bright:#ffd45f;
+    --grid:#2b3958;
+    --grid-bright:#4a5d86;
+    --live:#4f9d78;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    color:var(--ink);
+    font-family:"Noto Sans CJK SC","WenQuanYi Micro Hei","PingFang SC",system-ui,sans-serif;
+    background:
+      radial-gradient(1050px 620px at 6% -12%, #fdf6e2 0%, rgba(253,246,226,0) 62%),
+      radial-gradient(900px 520px at 102% -4%, #e8edf4 0%, rgba(232,237,244,0) 58%),
+      radial-gradient(760px 540px at 88% 108%, #efe6d6 0%, rgba(239,230,214,0) 60%),
+      var(--paper);
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:radial-gradient(rgba(64,52,28,.16) 1px, transparent 1.1px);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 42%, #000 0%, transparent 100%);
+    mask-image:radial-gradient(ellipse 72% 68% at 50% 42%, #000 0%, transparent 100%);
+    opacity:.55;
+    pointer-events:none;
+  }
+  .shell{
+    position:relative;
+    width:1120px;
+    max-width:calc(100vw - 64px);
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:26px;
+  }
+  .brand{display:flex;align-items:center;gap:15px}
+  .mark{
+    width:46px;height:46px;border-radius:14px;
+    display:grid;place-items:center;
+    color:#ffd46a;
+    background:linear-gradient(155deg,#243044 0%,#151c29 100%);
+    box-shadow:0 10px 22px -12px rgba(21,27,38,.8), inset 0 1px 0 rgba(255,255,255,.14);
+    flex:none;
+  }
+  .mark svg{width:24px;height:24px}
+  .eyebrow{
+    margin:0 0 4px;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:#948b78;
+  }
+  h1{
+    margin:0;
+    font-size:33px;
+    line-height:1.12;
+    font-weight:700;
+    letter-spacing:.015em;
+  }
+  .status-pill{
+    display:flex;align-items:center;gap:9px;
+    padding:10px 16px 10px 14px;
+    border-radius:999px;
+    border:1px solid rgba(223,213,194,.9);
+    background:rgba(255,253,248,.66);
+    box-shadow:0 8px 24px -20px rgba(50,40,20,.7), inset 0 1px 0 rgba(255,255,255,.8);
+    backdrop-filter:blur(6px);
+    font-size:12.5px;
+    color:#625c4e;
+    white-space:nowrap;
+  }
+  .status-dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--solar);
+    box-shadow:0 0 0 4px rgba(240,169,31,.16);
+    transition:background .3s ease, box-shadow .3s ease;
+  }
+  .status-pill[data-mood="sun"] .status-dot{
+    background:var(--solar);
+    box-shadow:0 0 0 4px rgba(240,169,31,.16);
+    animation:pulse 2.6s ease-in-out infinite;
+  }
+  .status-pill[data-mood="cloud"] .status-dot{
+    background:#7385a7;
+    box-shadow:0 0 0 4px rgba(115,133,167,.16);
+    animation:none;
+  }
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 3px rgba(240,169,31,.14)}
+    50%{box-shadow:0 0 0 7px rgba(240,169,31,.05)}
+  }
+
+  /* ---------- board ---------- */
+  .board{
+    position:relative;
+    padding:29px 36px 26px;
+    border-radius:28px;
+    border:1px solid rgba(226,217,200,.95);
+    background:linear-gradient(178deg,#fffefa 0%,#fefaf2 58%,#fdf7ec 100%);
+    box-shadow:
+      0 34px 70px -42px rgba(46,36,16,.55),
+      0 2px 0 rgba(255,255,255,.9) inset;
+  }
+  .board::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:28px;
+    pointer-events:none;
+    background:linear-gradient(90deg, rgba(240,169,31,.05), transparent 26%, transparent 74%, rgba(43,57,88,.05));
+  }
+  .board-head{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:21px;
+  }
+  .kicker{
+    margin:0 0 7px;
+    display:flex;align-items:center;gap:9px;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.2em;
+    color:#8b826d;
+    text-transform:uppercase;
+  }
+  .kicker::before{
+    content:"";
+    width:20px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--solar),#f6c65a);
+  }
+  .kicker span{letter-spacing:.16em;color:#aaa18c;font-weight:500}
+  h2{
+    margin:0;
+    font-size:20.5px;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:#202634;
+  }
+  .total{text-align:right;line-height:1}
+  .total>span{
+    display:block;
+    font-size:11.5px;
+    letter-spacing:.13em;
+    color:#9a927f;
+    margin-bottom:7px;
+  }
+  .total strong{
+    display:flex;align-items:baseline;justify-content:flex-end;gap:5px;
+    font-size:31px;
+    font-weight:700;
+    letter-spacing:-.015em;
+    color:#1b2230;
+    font-variant-numeric:tabular-nums;
+  }
+  .total em{
+    font-style:normal;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.02em;
+    color:#8d8573;
+    transform:translateY(-1px);
+  }
+
+  .board-body{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    gap:30px;
+    align-items:stretch;
+  }
+
+  /* ---------- chart ---------- */
+  .chart{min-width:0;display:flex;flex-direction:column;justify-content:flex-start}
+  #mix{
+    display:block;
+    width:100%;
+    height:auto;
+    overflow:visible;
+  }
+  #mix .band-label{
+    font-family:inherit;
+    font-size:6.1px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  #mix .on-solar{fill:#463208}
+  #mix .on-grid{fill:#fdfaf1}
+  #mix .tick-line{stroke:#bbb29f;stroke-width:.55}
+  #mix .tick-line.major{stroke:#a79d87;stroke-width:.75}
+  #mix .tick-label{
+    font-family:inherit;
+    font-size:4.45px;
+    fill:#938b78;
+    font-weight:500;
+    letter-spacing:.02em;
+  }
+  #mix .scale-cap{
+    font-family:inherit;
+    font-size:4.2px;
+    fill:#a99f8b;
+    font-weight:600;
+    letter-spacing:.12em;
+  }
+  .chart-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:10px;
+    font-size:11.5px;
+    color:#9a927f;
+    letter-spacing:.02em;
+  }
+  .chart-foot .dot-sep{display:inline-flex;align-items:center;gap:7px}
+  .chart-foot .dot-sep::before{
+    content:"";width:5px;height:5px;border-radius:50%;
+    background:#c9bfa9;
+  }
+
+  /* ---------- side panel ---------- */
+  .panel{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:16px;
+    padding:20px 22px 17px;
+    border-radius:20px;
+    border:1px solid #efe6d5;
+    background:
+      radial-gradient(220px 140px at 100% 0%, rgba(255,214,111,.16), transparent 70%),
+      linear-gradient(170deg,#faf5e9 0%,#f7f0e2 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .share-label{
+    margin:0;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11.5px;
+    letter-spacing:.13em;
+    color:#918872;
+  }
+  .share-label .tag{
+    font-size:9.5px;
+    letter-spacing:.14em;
+    color:#b2a68c;
+    border:1px solid #e7dcc6;
+    border-radius:999px;
+    padding:3px 8px;
+  }
+  .share-value{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    margin-top:5px;
+    line-height:1;
+  }
+  #share{
+    font-size:52px;
+    font-weight:700;
+    letter-spacing:-.035em;
+    color:#1a2130;
+    font-variant-numeric:tabular-nums;
+    transition:color .3s ease;
+  }
+  .share-value .unit{
+    font-size:13px;
+    font-weight:600;
+    color:#9a907a;
+    letter-spacing:.05em;
+    transform:translateY(-3px);
+  }
+  .share-meter{
+    height:6px;
+    margin-top:13px;
+    border-radius:999px;
+    background:#e9dfcb;
+    overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(60,45,15,.12);
+  }
+  .share-meter i{
+    display:block;
+    height:100%;
+    width:30%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#ffd05a 0%,#efa41a 100%);
+    box-shadow:0 0 10px rgba(240,169,31,.35);
+  }
+  .share-sub{
+    margin:9px 0 0;
+    font-size:11.5px;
+    color:#8f8672;
+    font-variant-numeric:tabular-nums;
+  }
+  .legend{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+  .legend li{
+    display:grid;
+    grid-template-columns:11px 1fr auto 44px;
+    align-items:center;
+    gap:9px;
+    padding:9px 0;
+    border-top:1px solid #ece2cf;
+    font-size:12.5px;
+    color:#5b5547;
+  }
+  .legend li:first-child{border-top:0;padding-top:2px}
+  .legend li:last-child{padding-bottom:0}
+  .swatch{
+    width:11px;height:11px;border-radius:3.5px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);
+  }
+  .solar .swatch{background:linear-gradient(145deg,#ffd35e,#eda319)}
+  .grid .swatch{background:linear-gradient(145deg,#4b5e87,#25324d)}
+  .src-name{font-weight:600;color:#3c3a33;letter-spacing:.04em}
+  .src-kw{
+    font-weight:600;
+    color:#2a2f3a;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.01em;
+  }
+  .src-pct{
+    text-align:right;
+    font-weight:700;
+    font-size:13px;
+    color:#7d7259;
+    font-variant-numeric:tabular-nums;
+  }
+  .solar .src-pct{color:#b57d09}
+
+  /* ---------- footer ---------- */
+  .board-foot{
+    position:relative;
+    z-index:1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    margin-top:21px;
+    padding-top:19px;
+    border-top:1px dashed #e2d8c4;
+  }
+  .hint{
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:12.5px;
+    line-height:1.5;
+    color:#8c8473;
+  }
+  .hint svg{width:16px;height:16px;flex:none;color:#b3a98f}
+  .hint b{color:#5d5748;font-weight:600}
+  .segmented{
+    display:flex;
+    gap:4px;
+    padding:4px;
+    border-radius:14px;
+    background:#f1ebdd;
+    border:1px solid #e9e0ce;
+    box-shadow:inset 0 1px 2px rgba(80,60,20,.06);
+    flex:none;
+  }
+  .segmented button{
+    appearance:none;
+    border:0;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:9px 17px 9px 15px;
+    border-radius:10px;
+    background:transparent;
+    color:#6f6858;
+    font:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    letter-spacing:.06em;
+    cursor:pointer;
+    transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .12s ease;
+  }
+  .segmented button svg{width:16px;height:16px}
+  .segmented button:hover{color:#2c2a21;background:rgba(255,255,255,.55)}
+  .segmented button:active{transform:scale(.985)}
+  .segmented button:focus-visible{outline:2px solid #2a3550;outline-offset:2px}
+  .segmented button.is-active{
+    background:linear-gradient(160deg,#2a3650,#18202e);
+    color:#fff9ec;
+    box-shadow:0 8px 18px -8px rgba(24,32,46,.6), inset 0 1px 0 rgba(255,255,255,.13);
+  }
+  .segmented button.is-active:hover{color:#fff9ec}
+  .segmented button.is-active .icon-sun{color:#ffd15c}
+  .segmented button.is-active .icon-cloud{color:#c6d2e8}
+  .signoff{
+    margin:16px 2px 0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:10.5px;
+    letter-spacing:.14em;
+    color:#a09884;
+    text-transform:uppercase;
+  }
+  .signoff .live{
+    display:inline-flex;align-items:center;gap:6px;
+    color:#8e8a76;
+  }
+  .signoff .live::before{
+    content:"";width:5px;height:5px;border-radius:50%;
+    background:var(--live);
+    box-shadow:0 0 0 3px rgba(79,157,120,.13);
+  }
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.1"/>
+            <path d="M12 2.4v2.1M12 19.5v2.1M2.4 12h2.1M19.5 12h2.1M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Community Power Brief · 实时播报</p>
+          <h1>社区电力简报</h1>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill" data-mood="cloud">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">阴天 · 光伏出力 15 kW</span>
+      </div>
+    </header>
+
+    <section class="board" aria-labelledby="boardTitle">
+      <div class="board-head">
+        <div>
+          <p class="kicker">供电构成 <span>Supply Mix</span></p>
+          <h2 id="boardTitle">光伏与电网的实时分配</h2>
+        </div>
+        <div class="total">
+          <span>总功率固定</span>
+          <strong>50 <em>kW</em></strong>
+        </div>
+      </div>
+
+      <div class="board-body">
+        <div class="chart">
+          <svg id="mix" viewBox="0 0 200 58" role="img" aria-labelledby="mixTitle mixDesc">
+            <title id="mixTitle">供电带</title>
+            <desc id="mixDesc">光伏 15 千瓦，电网 35 千瓦，总功率 50 千瓦</desc>
+            <defs>
+              <linearGradient id="solarFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffd86b"/>
+                <stop offset=".55" stop-color="#f7be3d"/>
+                <stop offset="1" stop-color="#e9a018"/>
+              </linearGradient>
+              <linearGradient id="gridFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4b5e87"/>
+                <stop offset="1" stop-color="#232f49"/>
+              </linearGradient>
+              <linearGradient id="bandSheen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+                <stop offset=".45" stop-color="#ffffff" stop-opacity=".04"/>
+                <stop offset="1" stop-color="#000000" stop-opacity=".05"/>
+              </linearGradient>
+              <clipPath id="bandClip">
+                <rect x="0" y="0" width="200" height="36" rx="9" ry="9"/>
+              </clipPath>
+            </defs>
+
+            <g clip-path="url(#bandClip)">
+              <rect id="solar" x="0" y="0" width="60" height="36" fill="url(#solarFill)"/>
+              <rect id="grid" x="60" y="0" width="140" height="36" fill="url(#gridFill)"/>
+              <rect x="0" y="0" width="200" height="36" fill="url(#bandSheen)" pointer-events="none"/>
+              <text class="band-label on-solar" id="solarTag" x="30" y="18.6" text-anchor="middle" dominant-baseline="middle">15 kW</text>
+              <text class="band-label on-grid" id="gridTag" x="130" y="18.6" text-anchor="middle" dominant-baseline="middle">35 kW</text>
+              <line id="edge" x1="60" y1="0" x2="60" y2="36" stroke="#fffaf0" stroke-width="1.25" stroke-opacity=".9"/>
+            </g>
+            <rect x=".55" y=".55" width="198.9" height="34.9" rx="9" ry="9" fill="none" stroke="#1b2433" stroke-opacity=".16"/>
+
+            <g aria-hidden="true">
+              <line class="tick-line major" x1="0" y1="40.5" x2="0" y2="44"/>
+              <line class="tick-line" x1="40" y1="40.5" x2="40" y2="44"/>
+              <line class="tick-line" x1="80" y1="40.5" x2="80" y2="44"/>
+              <line class="tick-line" x1="120" y1="40.5" x2="120" y2="44"/>
+              <line class="tick-line" x1="160" y1="40.5" x2="160" y2="44"/>
+              <line class="tick-line major" x1="200" y1="40.5" x2="200" y2="44"/>
+              <text class="tick-label" x="0" y="52.4" text-anchor="start">0</text>
+              <text class="tick-label" x="40" y="52.4" text-anchor="middle">10</text>
+              <text class="tick-label" x="80" y="52.4" text-anchor="middle">20</text>
+              <text class="tick-label" x="120" y="52.4" text-anchor="middle">30</text>
+              <text class="tick-label" x="160" y="52.4" text-anchor="middle">40</text>
+              <text class="tick-label" x="200" y="52.4" text-anchor="end">50 kW</text>
+            </g>
+          </svg>
+          <div class="chart-foot">
+            <span class="dot-sep">带宽 4 px / kW，两色边界随调度平滑移动</span>
+            <span>量程 0 → 50 kW</span>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="占比与图例">
+          <div>
+            <p class="share-label"><span>光伏占比</span><span class="tag">实时</span></p>
+            <div class="share-value">
+              <strong id="share">30%</strong>
+              <span class="unit">SHARE</span>
+            </div>
+            <div class="share-meter" aria-hidden="true"><i id="shareMeter"></i></div>
+            <p class="share-sub" id="shareSub">光伏 15 kW · 电网 35 kW</p>
+          </div>
+          <ul class="legend">
+            <li class="solar">
+              <span class="swatch" aria-hidden="true"></span>
+              <span class="src-name">光伏</span>
+              <span class="src-kw" id="solarKw">15 kW</span>
+              <span class="src-pct" id="solarPct">30%</span>
+            </li>
+            <li class="grid">
+              <span class="swatch" aria-hidden="true"></span>
+              <span class="src-name">电网</span>
+              <span class="src-kw" id="gridKw">35 kW</span>
+              <span class="src-pct" id="gridPct">70%</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="board-foot">
+        <p class="hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.6"/>
+            <path d="M12 10.8v5.4M12 7.8h.01"/>
+          </svg>
+          <span>总功率固定 <b>50 kW</b>，光伏升高时电网自动补足剩余部分。</span>
+        </p>
+        <div class="segmented" role="group" aria-label="光照条件">
+          <button id="sunny" type="button" aria-pressed="false">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>
+            </svg>
+            <span>晴</span>
+          </button>
+          <button id="cloudy" type="button" class="is-active" aria-pressed="true">
+            <svg class="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.7 18.2h10.6a3.6 3.6 0 0 0 .4-7.18 5.6 5.6 0 0 0-10.7-1.9 4.55 4.55 0 0 0-.3 9.08Z"/>
+            </svg>
+            <span>阴</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="signoff" aria-hidden="true">
+      <span class="live">实时调度 · 离线演示</span>
+      <span>每 15 分钟刷新 · 单位 kW</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TOTAL = 50;          // kW, fixed
+      var PX_PER_KW = 4;       // 4 px per kW in SVG user units
+      var BAND = TOTAL * PX_PER_KW; // 200 user units
+      var DURATION = 360;      // ms, primary motion
+      var LOW = 15;            // cloudy / initial solar kW
+      var HIGH = 35;           // sunny solar kW
+
+      var solar = document.getElementById("solar");
+      var grid = document.getElementById("grid");
+      var edge = document.getElementById("edge");
+      var solarTag = document.getElementById("solarTag");
+      var gridTag = document.getElementById("gridTag");
+      var mixDesc = document.getElementById("mixDesc");
+      var share = document.getElementById("share");
+      var shareMeter = document.getElementById("shareMeter");
+      var shareSub = document.getElementById("shareSub");
+      var solarKwEl = document.getElementById("solarKw");
+      var gridKwEl = document.getElementById("gridKw");
+      var solarPctEl = document.getElementById("solarPct");
+      var gridPctEl = document.getElementById("gridPct");
+      var statusPill = document.getElementById("statusPill");
+      var statusText = document.getElementById("statusText");
+      var sunnyBtn = document.getElementById("sunny");
+      var cloudyBtn = document.getElementById("cloudy");
+
+      var currentKw = LOW;
+      var rafId = 0;
+      var mood = "cloud";
+
+      function num(v) {
+        // Stable, compact number: 60 -> "60", 66.93 -> "66.93"
+        return String(Math.round(v * 100) / 100);
+      }
+
+      function paint(kw) {
+        var w = Math.max(0, Math.min(BAND, kw * PX_PER_KW));
+        var gw = BAND - w;
+
+        solar.setAttribute("width", num(w));
+        grid.setAttribute("x", num(w));
+        grid.setAttribute("width", num(gw));
+        edge.setAttribute("x1", num(w));
+        edge.setAttribute("x2", num(w));
+        solarTag.setAttribute("x", num(w / 2));
+        gridTag.setAttribute("x", num(w + gw / 2));
+
+        var solarRounded = Math.round(kw);
+        var gridRounded = TOTAL - solarRounded;
+        var solarPct = Math.round((kw / TOTAL) * 100);
+        var gridPct = 100 - solarPct;
+
+        solarTag.textContent = solarRounded + " kW";
+        gridTag.textContent = gridRounded + " kW";
+        share.textContent = solarPct + "%";
+        shareMeter.style.width = ((kw / TOTAL) * 100) + "%";
+        shareSub.textContent = "光伏 " + solarRounded + " kW · 电网 " + gridRounded + " kW";
+        solarKwEl.textContent = solarRounded + " kW";
+        gridKwEl.textContent = gridRounded + " kW";
+        solarPctEl.textContent = solarPct + "%";
+        gridPctEl.textContent = gridPct + "%";
+        mixDesc.textContent = "光伏 " + solarRounded + " 千瓦，电网 " + gridRounded + " 千瓦，总功率 50 千瓦";
+        statusText.textContent = (mood === "sun" ? "晴天" : "阴天") + " · 光伏出力 " + solarRounded + " kW";
+      }
+
+      function paintMood(next) {
+        mood = next;
+        var sunny = mood === "sun";
+        sunnyBtn.classList.toggle("is-active", sunny);
+        cloudyBtn.classList.toggle("is-active", !sunny);
+        sunnyBtn.setAttribute("aria-pressed", sunny ? "true" : "false");
+        cloudyBtn.setAttribute("aria-pressed", sunny ? "false" : "true");
+        statusPill.setAttribute("data-mood", mood);
+      }
+
+      function animateTo(targetKw) {
+        if (rafId) cancelAnimationFrame(rafId);
+        var fromKw = currentKw;
+        var delta = targetKw - fromKw;
+        if (!delta) {
+          currentKw = targetKw;
+          paint(targetKw);
+          return;
+        }
+        var start = 0;
+        function frame(now) {
+          if (!start) start = now;
+          var t = Math.min(1, (now - start) / DURATION);
+          var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          currentKw = fromKw + delta * eased;
+          paint(currentKw);
+          if (t < 1) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            rafId = 0;
+            currentKw = targetKw;
+            paint(targetKw);
+          }
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function goSunny() {
+        paintMood("sun");
+        animateTo(HIGH);
+      }
+
+      function goCloudy() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        paintMood("cloud");
+        currentKw = LOW;
+        paint(LOW);
+      }
+
+      sunnyBtn.addEventListener("click", goSunny);
+      cloudyBtn.addEventListener("click", goCloudy);
+
+      // Settled initial state (matches static markup exactly).
+      paintMood("cloud");
+      paint(LOW);
+
+      window.__2D_STATE__ = {
+        get solarKw() { return Math.round(currentKw * 100) / 100; },
+        get gridKw() { return Math.round((TOTAL - currentKw) * 100) / 100; },
+        get solarShare() { return Math.round((currentKw / TOTAL) * 100); }
+      };
+    })();
+  </script>
+</body>
+</html>

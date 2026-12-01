@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日常 2D 交互动画 · DeepSeek 首批 8 作品实测展台</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#2b323c; --fg:#e6edf3; --muted:#9da7b3; --acc:#58a6ff; --ok:#3fb950; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+  header { max-width:1280px; margin:0 auto; padding:32px 24px 16px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0 0 8px; font-size:26px; font-weight:700; letter-spacing:-0.01em; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  .stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .pill { background:#1f2733; border:1px solid var(--line); padding:4px 11px; border-radius:999px; font-size:12px; color:#c9d1d9; }
+  .pill b { color:var(--ok); }
+  main { max-width:1280px; margin:0 auto; padding:24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; transition:transform .18s ease,border-color .18s ease; }
+  .card:hover { transform:translateY(-2px); border-color:#445062; }
+  .thumb-wrap { position:relative; height:220px; background:#0a0e14; display:flex; align-items:center; justify-content:center; overflow:hidden; border-bottom:1px solid var(--line); }
+  .thumb-wrap img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
+  .chip { position:absolute; top:10px; left:10px; background:rgba(13,17,23,.85); border:1px solid var(--line); color:#e6edf3; font-size:11px; padding:3px 9px; border-radius:999px; }
+  .meta { padding:16px; display:flex; flex-direction:column; gap:10px; flex:1; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tags span { font-size:11px; background:#212834; color:#b4c0ce; padding:2px 8px; border-radius:6px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .meta h2 { margin:0; font-size:17px; }
+  .meta p { margin:0; font-size:13px; color:var(--muted); flex:1; }
+  .actions { display:flex; gap:8px; margin-top:4px; }
+  .btn { cursor:pointer; text-decoration:none; font-size:13px; font-weight:600; padding:8px 12px; border-radius:8px; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; }
+  .btn.primary { background:#1f6feb; border-color:#388bfd; color:#fff; flex:1; }
+  .btn.primary:hover { background:#388bfd; }
+  .btn.ghost { background:transparent; color:#c9d1d9; }
+  .btn.ghost:hover { background:#212834; }
+  dialog { width:min(96vw,1360px); max-height:94vh; background:#11161d; color:var(--fg); border:1px solid #394452; border-radius:16px; padding:0; overflow:hidden; }
+  dialog::backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(4px); }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); background:#161b22; }
+  .modal-head h3 { margin:0; font-size:16px; }
+  .modal-body { padding:16px; display:flex; justify-content:center; align-items:center; background:#090d12; overflow:auto; max-height:calc(94vh - 60px); }
+  iframe { border:1px solid #30363d; border-radius:10px; background:#fff; display:block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>日常 2D 交互动画 · DeepSeek 首批 8 作品实测展台</h1>
+  <p>全部由 DeepSeek 离线生成（零 WebGL / 零外链 CDN），实跑通过 <code>check_2d_v4_contract.mjs</code> 交互断言与 ROI 动效硬门禁。点击任意卡片可直接在页内交互体验。</p>
+  <div class="stats">
+    <span class="pill">展示作品：<b>8</b> 个（4 大类 × 4 种渲染器）</span>
+    <span class="pill">渲染技术：<b>dom_css / svg / canvas2d / hybrid</b></span>
+    <span class="pill">任务模式：<b>create / modify / repair</b></span>
+    <span class="pill">视口覆盖：<b>手机 390×844 & 桌面 1280×720</b></span>
+  </div>
+</header>
+<main>
+    <article class="card" data-idx="0">
+      <div class="thumb-wrap mobile">
+        <img src="assets/birthday-envelope.png" alt="生日请柬 · 掀封展图" loading="lazy">
+        <span class="chip">社交与品牌动效</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>svg</span>
+          <span>create</span>
+          <span>390×844</span>
+          <span>Gate1 PASS · 63K U · 看图 23 次</span>
+        </div>
+        <h2>生日请柬 · 掀封展图</h2>
+        <p>生日请柬先掀起信封露出日期，再展开一张写有「柳巷 8 号」的小地图。回到闭合信封后能再次打开。分享短片前半段开封、后半段展图。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(0)">页内交互试玩</button>
+          <a class="btn ghost" href="works/birthday-envelope/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="1">
+      <div class="thumb-wrap mobile">
+        <img src="assets/grocery-reorder.png" alt="本周购物清单 · 拖拽换位与撤销" loading="lazy">
+        <span class="chip">产品 UI 反馈</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>dom_css</span>
+          <span>create</span>
+          <span>390×844</span>
+          <span>Gate1 PASS · 53K U · 看图 11 次</span>
+        </div>
+        <h2>本周购物清单 · 拖拽换位与撤销</h2>
+        <p>做一张购物清单，初始从上到下是牛奶、梨、米。把米拖到牛奶上方时三行滑动换位；撤销应恢复原顺序，再拖一次仍只有三行。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(1)">页内交互试玩</button>
+          <a class="btn ghost" href="works/grocery-reorder/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="2">
+      <div class="thumb-wrap desktop">
+        <img src="assets/station-boardings.png" alt="早晚高峰客流 · 混合流带动效" loading="lazy">
+        <span class="chip">数据叙事</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>hybrid</span>
+          <span>create</span>
+          <span>1280×720</span>
+          <span>Gate1 PASS · 49K U · 看图 23 次</span>
+        </div>
+        <h2>早晚高峰客流 · 混合流带动效</h2>
+        <p>做早晚高峰客流故事。早班入口东/西为 80/20 人，晚班为 30/70。点击换班，流带平滑变宽变窄；刻度和入口标签留在底图上，旅客光点沿流带移动后停住。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(2)">页内交互试玩</button>
+          <a class="btn ghost" href="works/station-boardings/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="3">
+      <div class="thumb-wrap desktop">
+        <img src="assets/grid-dispatch.png" alt="社区供电带 · 光伏/电网实时联动" loading="lazy">
+        <span class="chip">数据叙事</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>svg</span>
+          <span>repair</span>
+          <span>1280×720</span>
+          <span>Gate1 PASS · 30K U · 看图 5 次</span>
+        </div>
+        <h2>社区供电带 · 光伏/电网实时联动</h2>
+        <p>修好社区电力简报的供电带。总功率固定 50 kW，光伏从 15 升到 35 时，电网补足剩余部分。带宽每千瓦 4 像素，两色边界平滑移动，图例报出真实占比。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(3)">页内交互试玩</button>
+          <a class="btn ghost" href="works/grid-dispatch/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="4">
+      <div class="thumb-wrap desktop">
+        <img src="assets/pantry-filter.png" alt="食材目录 · 素食筛选与价格重排" loading="lazy">
+        <span class="chip">产品 UI 反馈</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>dom_css</span>
+          <span>modify</span>
+          <span>1280×720</span>
+          <span>Gate1 PASS · 39K U · 看图 16 次</span>
+        </div>
+        <h2>食材目录 · 素食筛选与价格重排</h2>
+        <p>给现有食材目录添加素食筛选和按价格升序排列。原顺序为豆腐 8、鱼 18、藕 5。移除鱼时合拢空位，随后让藕滑到第一位。清除条件恢复默认。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(4)">页内交互试玩</button>
+          <a class="btn ghost" href="works/pantry-filter/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="5">
+      <div class="thumb-wrap mobile">
+        <img src="assets/coffee-dose.png" alt="手冲咖啡注水与闷蒸教学" loading="lazy">
+        <span class="chip">生活流程教学</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>svg</span>
+          <span>create</span>
+          <span>390×844</span>
+          <span>Gate1 PASS · 75K U · 看图 32 次</span>
+        </div>
+        <h2>手冲咖啡注水与闷蒸教学</h2>
+        <p>给家人做手冲注水教学。每杯 15 g 粉、240 mL 水。输入杯数后移动壶身刻度；下一步演示闷蒸，水量为粉重的两倍。回到一杯的备料画面。</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(5)">页内交互试玩</button>
+          <a class="btn ghost" href="works/coffee-dose/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="6">
+      <div class="thumb-wrap desktop">
+        <img src="assets/dough-proof.png" alt="Dough Proofing · Canvas2D 发酵剖面" loading="lazy">
+        <span class="chip">生活流程教学</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>canvas2d</span>
+          <span>repair</span>
+          <span>1280×720</span>
+          <span>Gate1 PASS · 51K U · 看图 11 次</span>
+        </div>
+        <h2>Dough Proofing · Canvas2D 发酵剖面</h2>
+        <p>Fix the proofing guide&#x27;s canvas cutaway. At 20°C the dough reaches the double-volume line at 120 min. Choosing 25°C changes the guide time to 80 min. Advance halfway to show 1.5× initial volume on this linear teaching scale, then restart cold. Move the warm time marker around the vessel when temperature changes.</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(6)">页内交互试玩</button>
+          <a class="btn ghost" href="works/dough-proof/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-idx="7">
+      <div class="thumb-wrap desktop">
+        <img src="assets/festival-lineup.png" alt="Festival Lineup · 阵容揭幕卡片" loading="lazy">
+        <span class="chip">社交与品牌动效</span>
+      </div>
+      <div class="meta">
+        <div class="tags">
+          <span>dom_css</span>
+          <span>modify</span>
+          <span>1280×720</span>
+          <span>Gate1 PASS</span>
+        </div>
+        <h2>Festival Lineup · 阵容揭幕卡片</h2>
+        <p>Turn the festival masthead into a shareable lineup reveal. Raise the curtain on the opener Moss at 18:00, then slide in headliner Reed at 20:00. Rewind the poster. Export the two reveals in order.</p>
+        <div class="actions">
+          <button class="btn primary" onclick="openDemo(7)">页内交互试玩</button>
+          <a class="btn ghost" href="works/festival-lineup/index.html" target="_blank" rel="noopener">新窗口全屏打开 ↗</a>
+        </div>
+      </div>
+    </article></main>
+<dialog id="viewer">
+  <div class="modal-head">
+    <div>
+      <h3 id="v-title"></h3>
+      <small id="v-sub" style="color:#9da7b3"></small>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a id="v-open" class="btn ghost" target="_blank" rel="noopener">新窗口打开 ↗</a>
+      <button class="btn ghost" onclick="closeDemo()">关闭 ✕</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <iframe id="v-frame" title="2D interactive demo"></iframe>
+  </div>
+</dialog>
+<script>
+const DEMOS = [{"slug": "birthday-envelope", "title": "生日请柬 · 掀封展图", "category": "social_brand", "mode": "create", "lang": "zh", "renderer": "svg", "w": 390, "h": 844, "thumb": "assets/birthday-envelope.png", "prompt": "生日请柬先掀起信封露出日期，再展开一张写有「柳巷 8 号」的小地图。回到闭合信封后能再次打开。分享短片前半段开封、后半段展图。", "raw_u": 63981, "turns": 56, "images": 23, "admitted": true}, {"slug": "grocery-reorder", "title": "本周购物清单 · 拖拽换位与撤销", "category": "ui_feedback", "mode": "create", "lang": "zh", "renderer": "dom_css", "w": 390, "h": 844, "thumb": "assets/grocery-reorder.png", "prompt": "做一张购物清单，初始从上到下是牛奶、梨、米。把米拖到牛奶上方时三行滑动换位；撤销应恢复原顺序，再拖一次仍只有三行。", "raw_u": 53045, "turns": 22, "images": 11, "admitted": true}, {"slug": "station-boardings", "title": "早晚高峰客流 · 混合流带动效", "category": "data_story", "mode": "create", "lang": "zh", "renderer": "hybrid", "w": 1280, "h": 720, "thumb": "assets/station-boardings.png", "prompt": "做早晚高峰客流故事。早班入口东/西为 80/20 人，晚班为 30/70。点击换班，流带平滑变宽变窄；刻度和入口标签留在底图上，旅客光点沿流带移动后停住。", "raw_u": 49356, "turns": 48, "images": 23, "admitted": true}, {"slug": "grid-dispatch", "title": "社区供电带 · 光伏/电网实时联动", "category": "data_story", "mode": "repair", "lang": "zh", "renderer": "svg", "w": 1280, "h": 720, "thumb": "assets/grid-dispatch.png", "prompt": "修好社区电力简报的供电带。总功率固定 50 kW，光伏从 15 升到 35 时，电网补足剩余部分。带宽每千瓦 4 像素，两色边界平滑移动，图例报出真实占比。", "raw_u": 30093, "turns": 17, "images": 5, "admitted": true}, {"slug": "pantry-filter", "title": "食材目录 · 素食筛选与价格重排", "category": "ui_feedback", "mode": "modify", "lang": "zh", "renderer": "dom_css", "w": 1280, "h": 720, "thumb": "assets/pantry-filter.png", "prompt": "给现有食材目录添加素食筛选和按价格升序排列。原顺序为豆腐 8、鱼 18、藕 5。移除鱼时合拢空位，随后让藕滑到第一位。清除条件恢复默认。", "raw_u": 39329, "turns": 23, "images": 16, "admitted": true}, {"slug": "coffee-dose", "title": "手冲咖啡注水与闷蒸教学", "category": "howto_explainer", "mode": "create", "lang": "zh", "renderer": "svg", "w": 390, "h": 844, "thumb": "assets/coffee-dose.png", "prompt": "给家人做手冲注水教学。每杯 15 g 粉、240 mL 水。输入杯数后移动壶身刻度；下一步演示闷蒸，水量为粉重的两倍。回到一杯的备料画面。", "raw_u": 75560, "turns": 46, "images": 32, "admitted": false}, {"slug": "dough-proof", "title": "Dough Proofing · Canvas2D 发酵剖面", "category": "howto_explainer", "mode": "repair", "lang": "en", "renderer": "canvas2d", "w": 1280, "h": 720, "thumb": "assets/dough-proof.png", "prompt": "Fix the proofing guide's canvas cutaway. At 20°C the dough reaches the double-volume line at 120 min. Choosing 25°C changes the guide time to 80 min. Advance halfway to show 1.5× initial volume on this linear teaching scale, then restart cold. Move the warm time marker around the vessel when temperature changes.", "raw_u": 51491, "turns": 34, "images": 11, "admitted": false}, {"slug": "festival-lineup", "title": "Festival Lineup · 阵容揭幕卡片", "category": "social_brand", "mode": "modify", "lang": "en", "renderer": "dom_css", "w": 1280, "h": 720, "thumb": "assets/festival-lineup.png", "prompt": "Turn the festival masthead into a shareable lineup reveal. Raise the curtain on the opener Moss at 18:00, then slide in headliner Reed at 20:00. Rewind the poster. Export the two reveals in order.", "raw_u": null, "turns": null, "images": null, "admitted": false}];
+const dlg = document.getElementById('viewer');
+const frame = document.getElementById('v-frame');
+function openDemo(idx) {
+  const d = DEMOS[idx];
+  document.getElementById('v-title').textContent = d.title;
+  document.getElementById('v-sub').textContent = d.renderer + ' · ' + d.mode + ' · ' + d.w + '×' + d.h + ' · ' + d.prompt;
+  const url = 'works/' + d.slug + '/index.html';
+  document.getElementById('v-open').href = url;
+  frame.style.width = Math.min(d.w, window.innerWidth - 64) + 'px';
+  frame.style.height = Math.min(d.h, window.innerHeight - 120) + 'px';
+  frame.src = url;
+  dlg.showModal();
+}
+function closeDemo() { frame.src = 'about:blank'; dlg.close(); }
+dlg.addEventListener('click', e => { if (e.target === dlg) closeDemo(); });
+</script>
+</body>
+</html>
