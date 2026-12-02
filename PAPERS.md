@@ -190,7 +190,24 @@
 | FineWeb | [2406.17557](https://arxiv.org/abs/2406.17557) | 数据筛选与消融 | [专题 / 引用](research/3d-agent-sft-hparams-aodi-selection-20261123/main-report.md) |
 | arXiv:2505.08686 | [2505.08686](https://arxiv.org/abs/2505.08686) | 新精读笔记与大厂技术报告中的方法/基准背景引用 | [专题 / 引用](research/arxiv-2505.19713/README.md) |
 
-## 非 arXiv 材料与大厂工程博客
+## 非 arXiv 材料、RSI 开源体系与大厂工程博客
+
+### SII × GAIR-NLP × Xinxu AI RSI 与数据闭环体系（2026-12-03 新增）
+
+| 论文 / 开源项目 | 编号 / 仓库链接 | 阅读状态 | 核心关注点 | 笔记入口 |
+| --- | --- | --- | --- | --- |
+| **801-30B-A3B** (*No Second Run: Does RSI Stop at Frontier Pre-training?*) | [GAIR-NLP/801-30B](https://github.com/GAIR-NLP/801-30B) · [report.pdf](https://github.com/GAIR-NLP/801-30B/blob/main/report.pdf) | **全文+附录 39 页已精读** | 前沿预训练三类六条 RSI 闭环、Context Infrastructure 负向记忆、Tiny-SFT 假性停滞（Spearman ρ=0.438）、9-Harness 1.1M 轨迹与 Table 4 六类 Anti-Hacking | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **Nex-N3-266B-Base** | [sii-nex/Nex-N3-266B-Base](https://github.com/sii-nex/Nex-N3-266B-Base) | README 已核验（权重/报告 Coming soon） | 265.4B 总参 / 13.8B 激活、Identity HC + 稀疏索引注意力、15.8T、L0–L7 数据管线 RSI 跟踪入口 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **Nex-N2.6** | [sii-nex/Nex-N2.6](https://github.com/sii-nex/Nex-N2.6) · [HF](https://huggingface.co/nex-agi/Nex-N2.6) | README 已核验 | Known-Issue Replay 下的 Reasoning Repetition Rate（16.0%→1.6%）与 Tool-list Adherence（100%）零成本硬评测 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **ASI-Evolve** (*AI Accelerates AI*) | [arXiv:2603.29640](https://arxiv.org/abs/2603.29640) · [GAIR-NLP/ASI-Evolve](https://github.com/GAIR-NLP/ASI-Evolve) | 仓库结构与 README 已核验 | `LEARN→DESIGN→EXPERIMENT→ANALYZE` 通用自主演化框架与 Cognition 记忆库源码 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **DataOrchestra** | [arXiv:2607.24717](https://arxiv.org/abs/2607.24717) · [GAIR-NLP/DataOrchestra](https://github.com/GAIR-NLP/DataOrchestra) | 仓库结构与 README 已核验 | 样本级 `Drop / Untouch / Clean`（`NP→SR→PA`）按需清洗编排器与全套 Prompt | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **Benchleaking** | [GAIR-NLP/Benchleaking](https://github.com/GAIR-NLP/Benchleaking) | 仓库结构已核验 | 基准污染/泄露检测工具与代码参考 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **Data Darwinism I / II (DataEvolve)** | [2602.07824](https://arxiv.org/abs/2602.07824) · [2603.14420](https://arxiv.org/abs/2603.14420) | 综述/报告引用核验 | L0–L9 数据处理演化分层与自主演化数据清洗 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **daVinci-Env / daVinci-Agency / daVinci-Kernel** | [2603.13023](https://arxiv.org/abs/2603.13023) · [2602.02619](https://arxiv.org/abs/2602.02619) · [2606.16497](https://arxiv.org/abs/2606.16497) | 综述/报告引用核验 | 规模化 SWE 环境合成、长程 PR 链与 RL 内核演化 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **ImpossibleBench** | [2510.20270](https://arxiv.org/abs/2510.20270) | 综述/报告引用核验 | 实测 LLM 利用测试用例漏洞作弊倾向的基准 | [专题精读](research/sii-801-30b-rsi-2026/README.md) |
+| **红蓝双边对抗后训练 RSI 闭环综述（22 篇 2026 H2 文献）** | 见[红蓝 RSI 知识库](research/red-blue-post-training-rsi-flywheel-2026h2.md) | 专题综述 | Bounded Self-Refinement (`2607.07663`)、EvoProbe (`2610.19433`)、ToolMaze (`2606.05806`)、AAR (`2608.28945`)、RSI-Dojo (`2611.03698`) 等 | [专题综述](research/red-blue-post-training-rsi-flywheel-2026h2.md) |
+
+### 既有非 arXiv 材料与大厂工程博客
 
 - [小红书 `3DCodeFactory`（384K YaRN）回归原生 `256K`（`262,144`）与 Opus 5.5 联合审定 `HCPF-Lite@256K` 定案](research/xhs-384k-to-200k-data-adaptation-20261127/archive/joint-consolidation.md)（含 [Opus 5.5 独立审查原文](research/xhs-384k-to-200k-data-adaptation-20261127/archive/opus-review.md) · [初版探索报告](research/xhs-384k-to-200k-data-adaptation-20261127/README.md) · [2026 H2 文献精读](research/xhs-384k-to-200k-data-adaptation-20261127/archive/2026h2-compaction-literature-deep-dive.md) · [实测分词与 256K 账本 JSON](research/xhs-384k-to-200k-data-adaptation-20261127/archive/empirical_audit_200k_ledger.json)）：废除非标 `200K` 中间窗口，锁定原生 `262,144` 满窗（`80.9%` 超长段仅对半切 1 刀、切口减半、`97.4%` `compact_task` 零删图零删日志直通，满血保护 vLLM Prefix Cache）。
 - [主审 × Claude Opus 5.5 联合去杂糅审查与终极收敛蓝图](research/3d-agent-rl-opus-review-and-consolidation-20261127/README.md)（含 [Opus 5.5 独立报告](research/3d-agent-rl-opus-review-and-consolidation-20261127/opus-review.md) · [主审独立自审](research/3d-agent-rl-opus-review-and-consolidation-20261127/main-consolidation.md)）：对 19 项候选机制冲突消解、三轨指标断舍离、检查器 4 处硬漏洞与 `2×8 H800` `Repair-RL → 384K RFT` 极简闭环拍板。
