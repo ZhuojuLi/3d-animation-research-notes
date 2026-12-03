@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Stage 2 Controlled LoRA SFT Trainer supporting Slot-Weighted SFT, Think-Zero, and DFT.
 
-Records per-step gradient norm, clipping and loss by supervision slot.
+Training stack: torch 2.10, transformers 5.20 and PEFT 0.21.
+Tracks per-step `grad_norm`, `clip_rate`, `think_loss`, and `action_loss` for ACL Figure 3 diagnostics.
 """
 
 from __future__ import annotations
@@ -11,13 +12,23 @@ import hashlib
 import json
 import math
 import random
+import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
+from thought_proj.adaptive_policy import NSPRegimeConfig, resolve_regime_from_inputs
 from thought_proj.multifamily_templates import render_family_trajectory
 from thought_proj.schema import Trajectory, load_trajectories
 from thought_proj.template import render_qwen38_with_spans, render_trajectory
+
+
+def action_stream(groups):
+    """Keep the trajectory and turn boundaries when checking actual supervised actions."""
+    return [
+        [[token for token, slot in zip(ids[1:], slots[1:]) if slot == 2] for ids, _, slots in group]
+        for group in groups
+    ]
 
 
 def compute_slot_matched_scales(
@@ -216,7 +227,30 @@ def build_token_weights(
     return input_ids, weights, slot_ids
 
 
-def build_turn_separated_samples(
+def sample_turn_history_modes(
+    num_turns: int,
+    *,
+    history_strip_prob: float = 0.0,
+    history_aug_mode: str = "strip",
+    rng: Optional[random.Random] = None,
+) -> List[Tuple[bool, str]]:
+    """Sample deterministic `(do_aug, history_think_mode)` decisions for `num_turns` assistant turns."""
+    modes: List[Tuple[bool, str]] = []
+    for seen_prior_asst in range(num_turns):
+        r_draw = rng.random() if rng is not None else random.random()
+        do_aug = history_strip_prob > 0.0 and seen_prior_asst > 0 and (r_draw < history_strip_prob)
+        if not do_aug:
+            h_mode = "preserve"
+        elif history_aug_mode == "mixed":
+            r_mode = rng.random() if rng is not None else random.random()
+            h_mode = "strip" if r_mode < 0.5 else "empty"
+        else:
+            h_mode = "strip"
+        modes.append((do_aug, h_mode))
+    return modes
+
+
+def _build_turn_separated_samples_with_indices(
     target_traj: Trajectory,
     history_traj: Trajectory,
     tokenizer,
@@ -232,17 +266,30 @@ def build_turn_separated_samples(
     history_strip_prob: float = 0.0,
     history_aug_mode: str = "strip",
     rng: Optional[random.Random] = None,
-) -> List[Tuple[List[int], List[float], List[int]]]:
-    """Construct per-turn samples separating history thoughts (`history_traj`) from current-turn supervision (`target_traj`).
-
-    When `history_strip_prob > 0`, prior assistant turns (`loss_mask=True`) on post-turn-0 samples
-    are randomly rendered with `history_think_mode='strip'` (if `history_aug_mode='strip'`) or
-    equally split between `'strip'` and `'empty'` (if `history_aug_mode='mixed'`), leaving
-    current-turn `<think>` and all action tokens completely untouched.
-    """
+    history_modes: Optional[Sequence[Tuple[bool, str]]] = None,
+) -> List[Tuple[int, Tuple[List[int], List[float], List[int]]]]:
     if len(target_traj.messages) != len(history_traj.messages):
-        raise ValueError(f"Message count mismatch for {target_traj.id}: {len(target_traj.messages)} vs {len(history_traj.messages)}")
-    out: List[Tuple[List[int], List[float], List[int]]] = []
+        raise ValueError(
+            f"Message count mismatch for {target_traj.id}: {len(target_traj.messages)} vs {len(history_traj.messages)}"
+        )
+    unmasked_turns = sum(
+        1 for m in target_traj.messages if m.role == "assistant" and m.loss_mask is not True
+    )
+    if history_modes is None:
+        eff_modes = sample_turn_history_modes(
+            unmasked_turns,
+            history_strip_prob=history_strip_prob,
+            history_aug_mode=history_aug_mode,
+            rng=rng,
+        )
+    else:
+        if len(history_modes) != unmasked_turns:
+            raise ValueError(
+                f"history_modes length ({len(history_modes)}) != unmasked assistant turns ({unmasked_turns}) for {target_traj.id}"
+            )
+        eff_modes = list(history_modes)
+
+    out: List[Tuple[int, Tuple[List[int], List[float], List[int]]]] = []
     seen_prior_asst = 0
     for msg_idx, tgt_msg in enumerate(target_traj.messages):
         if tgt_msg.role != "assistant" or tgt_msg.loss_mask is True:
@@ -266,15 +313,7 @@ def build_turn_separated_samples(
             messages=msgs,
             metadata=dict(target_traj.metadata),
         )
-        r_draw = rng.random() if rng is not None else random.random()
-        do_aug = history_strip_prob > 0.0 and seen_prior_asst > 0 and (r_draw < history_strip_prob)
-        if not do_aug:
-            h_mode = "preserve"
-        elif history_aug_mode == "mixed":
-            r_mode = rng.random() if rng is not None else random.random()
-            h_mode = "strip" if r_mode < 0.5 else "empty"
-        else:
-            h_mode = "strip"
+        do_aug, h_mode = eff_modes[seen_prior_asst]
         enc = build_token_weights(
             sub,
             tokenizer,
@@ -289,13 +328,221 @@ def build_turn_separated_samples(
             history_think_mode=h_mode,
             strip_masked_only=do_aug,
         )
+        turn_idx = seen_prior_asst
         seen_prior_asst += 1
         if sum(1 for w in enc[1][1:] if w > 0) > 0:
-            out.append(enc)
+            out.append((turn_idx, enc))
     return out
 
 
-def main(*, train_group_encoder=None) -> None:
+def build_turn_separated_samples(
+    target_traj: Trajectory,
+    history_traj: Trajectory,
+    tokenizer,
+    *,
+    max_length: int,
+    think_weight: float,
+    content_weight: float,
+    tool_weight: float,
+    reasoning_effort: str = "medium",
+    template_family: str = "qwen38",
+    supervise_end_tokens: bool = True,
+    end_token_weight: float = 1.0,
+    history_strip_prob: float = 0.0,
+    history_aug_mode: str = "strip",
+    rng: Optional[random.Random] = None,
+    history_modes: Optional[Sequence[Tuple[bool, str]]] = None,
+) -> List[Tuple[List[int], List[float], List[int]]]:
+    """Construct per-turn samples separating history thoughts (`history_traj`) from current-turn supervision (`target_traj`).
+
+    When `history_strip_prob > 0`, prior assistant turns (`loss_mask=True`) on post-turn-0 samples
+    are randomly rendered with `history_think_mode='strip'` (if `history_aug_mode='strip'`) or
+    equally split between `'strip'` and `'empty'` (if `history_aug_mode='mixed'`), leaving
+    current-turn `<think>` and all action tokens completely untouched.
+    """
+    return [
+        enc
+        for _, enc in _build_turn_separated_samples_with_indices(
+            target_traj,
+            history_traj,
+            tokenizer,
+            max_length=max_length,
+            think_weight=think_weight,
+            content_weight=content_weight,
+            tool_weight=tool_weight,
+            reasoning_effort=reasoning_effort,
+            template_family=template_family,
+            supervise_end_tokens=supervise_end_tokens,
+            end_token_weight=end_token_weight,
+            history_strip_prob=history_strip_prob,
+            history_aug_mode=history_aug_mode,
+            rng=rng,
+            history_modes=history_modes,
+        )
+    ]
+
+
+def encode_aligned_train_and_ref_groups(
+    train_trajs: Sequence[Trajectory],
+    tokenizer,
+    *,
+    ref_by_id: Optional[Dict[str, Trajectory]] = None,
+    hist_by_id: Optional[Dict[str, Trajectory]] = None,
+    max_length: int,
+    think_weight: float,
+    content_weight: float,
+    tool_weight: float,
+    reasoning_effort: str = "medium",
+    template_family: str = "qwen38",
+    supervise_end_tokens: bool = True,
+    end_token_weight: float = 1.0,
+    history_strip_prob: float = 0.0,
+    history_aug_mode: str = "strip",
+    rng: Optional[random.Random] = None,
+    ref_jsonl_name: Optional[str] = None,
+    hist_jsonl_name: Optional[str] = None,
+) -> Tuple[
+    List[List[Tuple[List[int], List[float], List[int]]]],
+    Optional[List[List[Tuple[List[int], List[float], List[int]]]]],
+]:
+    """Encode train groups and, when `ref_by_id` is given, turn-aligned reference groups.
+
+    - When `history_strip_prob == 0.0` and `hist_by_id is None`, preserves exact full-sequence
+      `build_token_weights(...)` encoding for both train and ref groups.
+    - When turn-separated encoding is active (`history_strip_prob > 0.0` or `hist_by_id is not None`),
+      `ref_groups` uses identical turn-separated expansion, identical per-turn `history_modes`,
+      and identical common non-empty turn indices so `len(ref_grp) == len(tgt_grp)` strictly.
+    """
+    use_turn_separated = (hist_by_id is not None) or (history_strip_prob > 0.0)
+    train_groups: List[List[Tuple[List[int], List[float], List[int]]]] = []
+    ref_groups: Optional[List[List[Tuple[List[int], List[float], List[int]]]]] = (
+        [] if ref_by_id is not None else None
+    )
+
+    if not use_turn_separated:
+        for t in train_trajs:
+            enc = build_token_weights(
+                t,
+                tokenizer,
+                max_length=max_length,
+                think_weight=think_weight,
+                content_weight=content_weight,
+                tool_weight=tool_weight,
+                reasoning_effort=reasoning_effort,
+                template_family=template_family,
+                supervise_end_tokens=supervise_end_tokens,
+                end_token_weight=end_token_weight,
+            )
+            if sum(1 for w in enc[1] if w > 0) > 0:
+                train_groups.append([enc])
+                if ref_by_id is not None and ref_groups is not None:
+                    rt = ref_by_id.get(t.id)
+                    if rt is None:
+                        raise KeyError(f"Trajectory {t.id} missing from --ref-train-jsonl {ref_jsonl_name}")
+                    enc_r = build_token_weights(
+                        rt,
+                        tokenizer,
+                        max_length=max_length,
+                        think_weight=think_weight,
+                        content_weight=content_weight,
+                        tool_weight=tool_weight,
+                        reasoning_effort=reasoning_effort,
+                        template_family=template_family,
+                        supervise_end_tokens=supervise_end_tokens,
+                        end_token_weight=end_token_weight,
+                    )
+                    ref_groups.append([enc_r])
+        return train_groups, ref_groups
+
+    for t in train_trajs:
+        h = hist_by_id.get(t.id) if hist_by_id is not None else t
+        if h is None:
+            raise KeyError(f"Trajectory {t.id} missing from --history-jsonl {hist_jsonl_name}")
+        unmasked_turns = sum(
+            1 for m in t.messages if m.role == "assistant" and m.loss_mask is not True
+        )
+        modes = sample_turn_history_modes(
+            unmasked_turns,
+            history_strip_prob=history_strip_prob,
+            history_aug_mode=history_aug_mode,
+            rng=rng,
+        )
+        tgt_items = _build_turn_separated_samples_with_indices(
+            t,
+            h,
+            tokenizer,
+            max_length=max_length,
+            think_weight=think_weight,
+            content_weight=content_weight,
+            tool_weight=tool_weight,
+            reasoning_effort=reasoning_effort,
+            template_family=template_family,
+            supervise_end_tokens=supervise_end_tokens,
+            end_token_weight=end_token_weight,
+            history_strip_prob=history_strip_prob,
+            history_aug_mode=history_aug_mode,
+            history_modes=modes,
+        )
+        if not tgt_items:
+            continue
+        if ref_by_id is not None and ref_groups is not None:
+            rt = ref_by_id.get(t.id)
+            if rt is None:
+                raise KeyError(f"Trajectory {t.id} missing from --ref-train-jsonl {ref_jsonl_name}")
+            ref_items = _build_turn_separated_samples_with_indices(
+                rt,
+                rt,
+                tokenizer,
+                max_length=max_length,
+                think_weight=think_weight,
+                content_weight=content_weight,
+                tool_weight=tool_weight,
+                reasoning_effort=reasoning_effort,
+                template_family=template_family,
+                supervise_end_tokens=supervise_end_tokens,
+                end_token_weight=end_token_weight,
+                history_strip_prob=history_strip_prob,
+                history_aug_mode=history_aug_mode,
+                history_modes=modes,
+            )
+            ref_map = dict(ref_items)
+            aligned_tgt = [enc for k, enc in tgt_items if k in ref_map]
+            aligned_ref = [ref_map[k] for k, _ in tgt_items if k in ref_map]
+            if aligned_tgt and aligned_ref:
+                train_groups.append(aligned_tgt)
+                ref_groups.append(aligned_ref)
+        else:
+            train_groups.append([enc for _, enc in tgt_items])
+
+    if ref_groups is not None:
+        assert len(ref_groups) == len(train_groups)
+        assert all(len(rg) == len(tg) for rg, tg in zip(ref_groups, train_groups))
+    return train_groups, ref_groups
+
+
+def _add_sft_policy_args(parser: argparse.ArgumentParser, *, include_existing_overrides: bool = False) -> None:
+    parser.add_argument(
+        "--apply-adaptive-policy",
+        action="store_true",
+        help="Resolve Stage-2 SFT defaults from Adaptive NSP policy.",
+    )
+    parser.add_argument("--policy-json", default=None, help="Pre-resolved NSPRegimeConfig JSON path.")
+    parser.add_argument("--pilot-stats-json", default=None, help="Pilot probe report/stats JSON for S2.")
+    parser.add_argument("--config-yaml", default=None, help="Experiment YAML config path.")
+    parser.add_argument("--routing-budget", type=float, default=None)
+    parser.add_argument("--eval-effort", choices=["low", "medium", "xhigh"], default=None)
+    parser.add_argument("--supports-reasoning-effort", action="store_true", default=None)
+    parser.add_argument("--max-turns", type=int, default=None)
+    parser.add_argument("--num-opt-steps", type=int, default=None)
+    parser.add_argument("--require-action-drift", action="store_true", default=None)
+    if include_existing_overrides:
+        parser.add_argument("--template-family", choices=["qwen38", "phi4", "deepseek_llama"], default=None)
+        parser.add_argument("--train-jsonl", default=None)
+        parser.add_argument("--epochs", type=int, default=2)
+        parser.add_argument("--grad-accum", type=int, default=8)
+
+
+def build_sft_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Controlled LoRA SFT trainer for ACL ablations.")
     parser.add_argument("--train-jsonl", required=True)
     parser.add_argument(
@@ -380,7 +627,87 @@ def main(*, train_group_encoder=None) -> None:
     parser.add_argument("--reasoning-effort", choices=["low", "medium", "xhigh"], default="medium")
     parser.add_argument("--save-adapter", action="store_true", default=True)
     parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
+    _add_sft_policy_args(parser, include_existing_overrides=False)
+    return parser
+
+
+def parse_and_resolve_sft_args(
+    argv: Optional[Sequence[str]] = None,
+) -> Tuple[argparse.Namespace, Optional[NSPRegimeConfig]]:
+    arg_list = list(sys.argv[1:] if argv is None else argv)
+    parser = build_sft_parser()
+    if "-h" in arg_list or "--help" in arg_list:
+        return parser.parse_args(arg_list), None
+
+    pre_parser = argparse.ArgumentParser(add_help=False)
+    _add_sft_policy_args(pre_parser, include_existing_overrides=True)
+    pre_args, _ = pre_parser.parse_known_args(arg_list)
+
+    policy: Optional[NSPRegimeConfig] = None
+    if (
+        pre_args.apply_adaptive_policy
+        or pre_args.policy_json
+        or pre_args.config_yaml
+        or pre_args.pilot_stats_json
+    ):
+        inferred_max_turns = pre_args.max_turns
+        inferred_steps = pre_args.num_opt_steps
+        if (
+            pre_args.train_jsonl
+            and Path(pre_args.train_jsonl).is_file()
+            and not pre_args.policy_json
+            and (inferred_max_turns is None or inferred_steps is None)
+        ):
+            trajs = load_trajectories(pre_args.train_jsonl)
+            if inferred_steps is None:
+                inferred_steps = max(
+                    1, math.ceil((len(trajs) * int(pre_args.epochs)) / max(1, int(pre_args.grad_accum)))
+                )
+            if inferred_max_turns is None:
+                pilot_has_turns = False
+                if pre_args.pilot_stats_json and Path(pre_args.pilot_stats_json).is_file():
+                    pdata = json.loads(Path(pre_args.pilot_stats_json).read_text(encoding="utf-8"))
+                    if isinstance(pdata, dict) and (
+                        pdata.get("max_turns") is not None or pdata.get("trajectories")
+                    ):
+                        pilot_has_turns = True
+                if not pilot_has_turns:
+                    inferred_max_turns = max(
+                        1, max((len(t.assistant_message_indices()) for t in trajs), default=1)
+                    )
+
+        policy = resolve_regime_from_inputs(
+            policy_json=pre_args.policy_json,
+            config_yaml=pre_args.config_yaml,
+            pilot_stats_json=pre_args.pilot_stats_json,
+            template_family=pre_args.template_family,
+            max_turns=inferred_max_turns,
+            num_opt_steps=inferred_steps,
+            supports_reasoning_effort=pre_args.supports_reasoning_effort,
+            eval_effort=pre_args.eval_effort,
+            routing_budget=pre_args.routing_budget,
+            require_action_drift=pre_args.require_action_drift,
+        )
+        parser.set_defaults(
+            template_family=policy.template_family,
+            reasoning_effort=policy.effort_mode,
+            loss_mode=policy.loss_mode,
+            loss_norm=policy.loss_norm,
+            mask_threshold=policy.residual_mask_threshold,
+            think_weight=policy.think_weight,
+            content_weight=policy.content_weight,
+            tool_weight=policy.tool_weight,
+            history_aug_mode=policy.history_aug_mode,
+            history_strip_prob=policy.history_strip_prob,
+            end_token_weight=policy.end_token_weight,
+        )
+
+    args = parser.parse_args(arg_list)
+    return args, policy
+
+
+def main(*, train_group_encoder=None) -> None:
+    args, policy = parse_and_resolve_sft_args()
 
     import torch  # type: ignore
     import torch.nn.functional as F  # type: ignore
@@ -399,94 +726,98 @@ def main(*, train_group_encoder=None) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     tok_src = args.tokenizer_path or args.model_path
-    tokenizer = AutoTokenizer.from_pretrained(tok_src, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(tok_src, trust_remote_code=True)
     train_trajs = load_trajectories(args.train_jsonl)
     hist_by_id = None
     if args.history_jsonl:
         hist_trajs = load_trajectories(args.history_jsonl)
         hist_by_id = {t.id: t for t in hist_trajs}
 
-    def _encode_train_groups(epoch_rng: Optional[random.Random] = None) -> List[List[Tuple[List[int], List[float], List[int]]]]:
-        if train_group_encoder is not None:
-            return train_group_encoder(train_trajs, tokenizer, args)
-        groups: List[List[Tuple[List[int], List[float], List[int]]]] = []
-        if hist_by_id is not None or args.history_strip_prob > 0.0:
-            for t in train_trajs:
-                h = hist_by_id.get(t.id) if hist_by_id is not None else t
-                if h is None:
-                    raise KeyError(f"Trajectory {t.id} missing from --history-jsonl {args.history_jsonl}")
-                grp = build_turn_separated_samples(
-                    t,
-                    h,
-                    tokenizer,
-                    max_length=args.max_length,
-                    think_weight=args.think_weight,
-                    content_weight=args.content_weight,
-                    tool_weight=args.tool_weight,
-                    reasoning_effort=args.reasoning_effort,
-                    template_family=args.template_family,
-                    supervise_end_tokens=args.supervise_end_tokens,
-                    end_token_weight=args.end_token_weight,
-                    history_strip_prob=args.history_strip_prob,
-                    history_aug_mode=args.history_aug_mode,
-                    rng=epoch_rng,
-                )
-                if grp:
-                    groups.append(grp)
-        else:
-            for t in train_trajs:
-                enc = build_token_weights(
-                    t,
-                    tokenizer,
-                    max_length=args.max_length,
-                    think_weight=args.think_weight,
-                    content_weight=args.content_weight,
-                    tool_weight=args.tool_weight,
-                    reasoning_effort=args.reasoning_effort,
-                    template_family=args.template_family,
-                    supervise_end_tokens=args.supervise_end_tokens,
-                    end_token_weight=args.end_token_weight,
-                )
-                if sum(1 for w in enc[1] if w > 0) > 0:
-                    groups.append([enc])
-        return groups
-
-    encoded_train_groups = _encode_train_groups(random.Random(args.seed + 1009))
-    if not encoded_train_groups:
-        raise RuntimeError("No supervised tokens found in training set.")
-
-    encoded_ref_groups: Optional[List[List[Tuple[List[int], List[float], List[int]]]]] = None
-    global_matched_mults: Optional[Tuple[float, float, float]] = None
-    global_matched_info: Dict[str, float] = {}
+    ref_by_id = None
     if args.loss_norm in ("slot_matched", "global_matched"):
         if not args.ref_train_jsonl:
             raise ValueError(f"--ref-train-jsonl is required when --loss-norm {args.loss_norm}")
         ref_trajs = load_trajectories(args.ref_train_jsonl)
         ref_by_id = {t.id: t for t in ref_trajs}
-        encoded_ref_groups = []
-        for t in train_trajs:
-            rt = ref_by_id.get(t.id)
-            if rt is None:
-                raise KeyError(f"Trajectory {t.id} missing from --ref-train-jsonl {args.ref_train_jsonl}")
-            enc_r = build_token_weights(
-                rt,
-                tokenizer,
-                max_length=args.max_length,
-                think_weight=args.think_weight,
-                content_weight=args.content_weight,
-                tool_weight=args.tool_weight,
-                reasoning_effort=args.reasoning_effort,
-                template_family=args.template_family,
-                supervise_end_tokens=args.supervise_end_tokens,
-                end_token_weight=args.end_token_weight,
-            )
-            encoded_ref_groups.append([enc_r])
-        assert len(encoded_ref_groups) == len(encoded_train_groups)
-        if args.loss_norm == "global_matched":
-            global_matched_mults, global_matched_info = compute_global_matched_multipliers(
-                encoded_ref_groups, encoded_train_groups
-            )
-            print(f"[train] global_matched constant multipliers: {global_matched_info}", flush=True)
+
+    def _encode_train_groups(epoch_rng: Optional[random.Random] = None) -> List[List[Tuple[List[int], List[float], List[int]]]]:
+        if train_group_encoder is not None:
+            return train_group_encoder(train_trajs, tokenizer, args)
+        groups, _ = encode_aligned_train_and_ref_groups(
+            train_trajs,
+            tokenizer,
+            ref_by_id=None,
+            hist_by_id=hist_by_id,
+            max_length=args.max_length,
+            think_weight=args.think_weight,
+            content_weight=args.content_weight,
+            tool_weight=args.tool_weight,
+            reasoning_effort=args.reasoning_effort,
+            template_family=args.template_family,
+            supervise_end_tokens=args.supervise_end_tokens,
+            end_token_weight=args.end_token_weight,
+            history_strip_prob=args.history_strip_prob,
+            history_aug_mode=args.history_aug_mode,
+            rng=epoch_rng,
+            hist_jsonl_name=args.history_jsonl,
+        )
+        return groups
+
+    encoded_ref_groups: Optional[List[List[Tuple[List[int], List[float], List[int]]]]] = None
+    global_matched_mults: Optional[Tuple[float, float, float]] = None
+    global_matched_info: Dict[str, float] = {}
+    if train_group_encoder is not None:
+        encoded_train_groups = _encode_train_groups(random.Random(args.seed + 1009))
+        if not encoded_train_groups:
+            raise RuntimeError("No supervised tokens found in training set.")
+        if ref_by_id is not None:
+            encoded_ref_groups = []
+            for t in train_trajs:
+                rt = ref_by_id.get(t.id)
+                if rt is None:
+                    raise KeyError(f"Trajectory {t.id} missing from --ref-train-jsonl {args.ref_train_jsonl}")
+                enc_r = build_token_weights(
+                    rt,
+                    tokenizer,
+                    max_length=args.max_length,
+                    think_weight=args.think_weight,
+                    content_weight=args.content_weight,
+                    tool_weight=args.tool_weight,
+                    reasoning_effort=args.reasoning_effort,
+                    template_family=args.template_family,
+                    supervise_end_tokens=args.supervise_end_tokens,
+                    end_token_weight=args.end_token_weight,
+                )
+                encoded_ref_groups.append([enc_r])
+            assert len(encoded_ref_groups) == len(encoded_train_groups)
+    else:
+        encoded_train_groups, encoded_ref_groups = encode_aligned_train_and_ref_groups(
+            train_trajs,
+            tokenizer,
+            ref_by_id=ref_by_id,
+            hist_by_id=hist_by_id,
+            max_length=args.max_length,
+            think_weight=args.think_weight,
+            content_weight=args.content_weight,
+            tool_weight=args.tool_weight,
+            reasoning_effort=args.reasoning_effort,
+            template_family=args.template_family,
+            supervise_end_tokens=args.supervise_end_tokens,
+            end_token_weight=args.end_token_weight,
+            history_strip_prob=args.history_strip_prob,
+            history_aug_mode=args.history_aug_mode,
+            rng=random.Random(args.seed + 1009),
+            ref_jsonl_name=args.ref_train_jsonl,
+            hist_jsonl_name=args.history_jsonl,
+        )
+        if not encoded_train_groups:
+            raise RuntimeError("No supervised tokens found in training set.")
+
+    if args.loss_norm == "global_matched" and encoded_ref_groups is not None:
+        global_matched_mults, global_matched_info = compute_global_matched_multipliers(
+            encoded_ref_groups, encoded_train_groups
+        )
+        print(f"[train] global_matched constant multipliers: {global_matched_info}", flush=True)
 
     encoded_val = []
     if args.val_jsonl:
@@ -507,7 +838,7 @@ def main(*, train_group_encoder=None) -> None:
         ]
         encoded_val = [e for e in encoded_val if sum(1 for w in e[1] if w > 0) > 0]
 
-    cfg = AutoConfig.from_pretrained(args.model_path, trust_remote_code=False)
+    cfg = AutoConfig.from_pretrained(args.model_path, trust_remote_code=True)
     loader_cls = AutoModelForCausalLM
     if getattr(cfg, "model_type", "") in ("qwen3_5", "qwen2_5_vl", "qwen3_vl") or any(
         "ConditionalGeneration" in a for a in (getattr(cfg, "architectures", None) or [])
@@ -520,7 +851,7 @@ def main(*, train_group_encoder=None) -> None:
         args.model_path,
         dtype=torch.bfloat16,
         device_map={"": 0},
-        trust_remote_code=False,
+        trust_remote_code=True,
     )
     if hasattr(model, "config") and hasattr(model.config, "use_cache"):
         model.config.use_cache = False
@@ -716,22 +1047,46 @@ def main(*, train_group_encoder=None) -> None:
     model.train()
     action_audits = []
     for epoch in range(args.epochs):
-        if args.history_strip_prob > 0.0:
-            encoded_train_groups = _encode_train_groups(random.Random(args.seed + 1009 * (epoch + 1)))
-        if encoded_ref_groups is not None:
-            def actions(group):
-                return [token for ids, _, slots in group
-                        for token, slot in zip(ids[1:], slots[1:]) if slot == 2]
-            reference = [actions(group) for group in encoded_ref_groups]
-            observed = [actions(group) for group in encoded_train_groups]
-            if observed != reference:
-                raise ValueError(f"Supervised action token IDs differ from raw reference at epoch {epoch + 1}")
-            action_audits.append({
-                "epoch": epoch + 1, "tokens": sum(map(len, observed)),
-                "ordered_per_trajectory_sha256": hashlib.sha256(
-                    json.dumps(observed, separators=(",", ":")).encode()
-                ).hexdigest(),
-            })
+        if args.history_strip_prob > 0.0 and epoch >= 1:
+            if train_group_encoder is not None:
+                encoded_train_groups = _encode_train_groups(random.Random(args.seed + 1009 * (epoch + 1)))
+            else:
+                encoded_train_groups, maybe_ref_groups = encode_aligned_train_and_ref_groups(
+                    train_trajs,
+                    tokenizer,
+                    ref_by_id=ref_by_id,
+                    hist_by_id=hist_by_id,
+                    max_length=args.max_length,
+                    think_weight=args.think_weight,
+                    content_weight=args.content_weight,
+                    tool_weight=args.tool_weight,
+                    reasoning_effort=args.reasoning_effort,
+                    template_family=args.template_family,
+                    supervise_end_tokens=args.supervise_end_tokens,
+                    end_token_weight=args.end_token_weight,
+                    history_strip_prob=args.history_strip_prob,
+                    history_aug_mode=args.history_aug_mode,
+                    rng=random.Random(args.seed + 1009 * (epoch + 1)),
+                    ref_jsonl_name=args.ref_train_jsonl,
+                    hist_jsonl_name=args.history_jsonl,
+                )
+                if maybe_ref_groups is not None:
+                    encoded_ref_groups = maybe_ref_groups
+                    if args.loss_norm == "global_matched":
+                        global_matched_mults, global_matched_info = compute_global_matched_multipliers(
+                            encoded_ref_groups, encoded_train_groups
+                        )
+        if encoded_ref_groups is None:
+            raise ValueError("Matched confirmation training requires raw reference groups")
+        actions = action_stream(encoded_train_groups)
+        if actions != action_stream(encoded_ref_groups):
+            raise ValueError("Ordered action token IDs differ from raw on this epoch")
+        action_audits.append({
+            "epoch": epoch + 1,
+            "tokens": sum(len(turn) for group in actions for turn in group),
+            "turns": sum(len(group) for group in actions),
+            "sha256": hashlib.sha256(json.dumps(actions, separators=(",", ":")).encode()).hexdigest(),
+        })
         indices = list(range(len(encoded_train_groups)))
         random.shuffle(indices)
         optimizer.zero_grad()
@@ -844,13 +1199,14 @@ def main(*, train_group_encoder=None) -> None:
     tokenizer.save_pretrained(out_dir / "adapter")
     summary = {
         "args": vars(args),
+        "epoch_action_audits": action_audits,
+        "adaptive_policy": policy.to_dict() if policy is not None else None,
         "num_train_samples": len(encoded_train_groups),
         "total_opt_steps": opt_step,
         "clip_rate": round(clipped_steps / max(1, opt_step), 4),
         "elapsed_s": round(time.time() - t0, 1),
         "val_logs": val_logs,
         "logs": step_logs,
-        "action_audits": action_audits,
     }
     (out_dir / "train_diagnostics.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

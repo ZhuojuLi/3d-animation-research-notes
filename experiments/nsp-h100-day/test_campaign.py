@@ -45,20 +45,20 @@ class CampaignTest(unittest.TestCase):
                     w.writerows(data)
 
             save()
-            panel.freeze(dataset, sheet, out, exclusions, 2, 1, 2)
+            panel.freeze(dataset, sheet, out, exclusions, 2, 2)
             manifest = json.loads(out.read_text())
             self.assertNotIn("hidden", out.read_text())
             self.assertEqual(
                 [
                     len(list(campaign.cells(manifest, grid)))
-                    for grid in ("dev", "primary", "mixed")
+                    for grid in ("dev", "primary", "repeat")
                 ],
-                [18, 72, 24],
+                [16, 96, 32],
             )
             data[1]["repo_family"] = data[0]["repo_family"]
             save()
             with self.assertRaises(ValueError):
-                panel.freeze(dataset, sheet, root / "bad", exclusions, 2, 1, 2)
+                panel.freeze(dataset, sheet, root / "bad", exclusions, 2, 2)
 
     def test_completed_cell_resumes_without_any_regeneration(self):
         from contextlib import nullcontext
@@ -70,7 +70,7 @@ class CampaignTest(unittest.TestCase):
                 repo_family="up/r",
                 problem_statement="Correct formatting",
             ),
-            "raw_edits",
+            "raw_teacher",
             42,
             "strip",
         )
@@ -85,7 +85,7 @@ class CampaignTest(unittest.TestCase):
             campaign.collect(job, "http://127.0.0.1:8100/v1", Path(tmp))
             campaign.collect(job, "http://127.0.0.1:8100/v1", Path(tmp))
             self.assertEqual(gen.call_count, 1)
-            path = campaign.row_path(Path(tmp), "up__r-3", "raw_edits", 42, "strip")
+            path = campaign.row_path(Path(tmp), "up__r-3", "raw_teacher", 42, "strip")
             saved = json.loads(path.read_text())
             saved["patch"] = "altered"
             campaign.atomic_json(path, saved)

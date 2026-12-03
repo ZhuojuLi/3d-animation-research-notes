@@ -20,8 +20,8 @@ import time
 import numpy as np
 
 from live_backend import NOOP_PATCH, grade_batch
-from panel import digest, read_rows
-from statistics_paired import evaluate_closed_loop_matrix, exact_rational_sign_flip
+from panel import DESIGN, digest, read_rows
+from statistics_paired import evaluate_closed_loop_matrix, exact_rational_sign_flip, holm_adjust
 
 
 def read(path):
@@ -272,12 +272,26 @@ def history_interactions(rows, contrasts):
 
 
 def summarize(rows, grid):
-    contrast = (
-        [("nsp_mixedaug_edits", "raw_mixedaug_edits")]
-        if grid == "mixed"
-        else [("weighted_nsp_edits", "short_edits"), ("weighted_nsp_edits", "raw_edits")]
-    )
-    report = evaluate_closed_loop_matrix(rows, contrasts=contrast)
+    spec = DESIGN["primary"]
+    contrasts = [(spec["arm_ids"][0], arm) for arm in spec["arm_ids"][1:]]
+    report = evaluate_closed_loop_matrix(rows, primary_history="both", contrasts=contrasts)
+    # Per-history Holm in the general helper is not the registered four-test family.
+    primary_tests = []
+    for history in spec["test_histories"]:
+        for item in report["by_history"][history]["contrasts"]:
+            item.pop("p_holm")
+            if grid == "primary" and item["right"] in spec["confirmatory_comparators"]:
+                primary_tests.append(item)
+    if grid == "primary":
+        if len(primary_tests) != 4:
+            raise ValueError("Incomplete four-test confirmatory family")
+        for item, adjusted in zip(primary_tests, holm_adjust([r["p_exact"] for r in primary_tests])):
+            item["p_holm_four"] = adjusted
+        report["superiority_by_history"] = {
+            h: all(r["diff_pp"] > 0 and r["p_holm_four"] < 0.05
+                   for r in report["by_history"][h]["contrasts"] if "p_holm_four" in r)
+            for h in spec["test_histories"]
+        }
     for history, block in report["by_history"].items():
         for arm, values in block["arms"].items():
             arm_rows = [r for r in rows if r["arm"] == arm and r["history_mode"] == history]
@@ -301,12 +315,7 @@ def summarize(rows, grid):
     report["episodes"] = len(rows)
     report["issues"] = len({r["instance_id"] for r in rows})
     report["repository_families"] = len({r["repo_family"] for r in rows})
-    report["secondary_strip_minus_preserve_interactions"] = history_interactions(rows, contrast)
-    if grid == "primary":
-        tests = report["by_history"]["strip"]["contrasts"]
-        report["two_primary_comparisons_pass"] = len(tests) == 2 and all(
-            r["diff_pp"] > 0 and r["p_holm"] < 0.05 for r in tests
-        )
+    report["secondary_strip_minus_preserve_interactions"] = history_interactions(rows, contrasts)
     return report
 
 
@@ -317,6 +326,8 @@ def score(args):
         receipt = out / "grades" / "identity.json"
         if args.command == "grade":
             identity = grader_identity(args.manifest, args.dataset, args.harness, args.harness_revision)
+            if any(run["preflight"].get(k) != v for k, v in identity.items()):
+                raise ValueError("Grader identity differs from the verified preflight")
             freeze(receipt, {**identity, "grid": run["grid"], "run_sha256": digest(out / "run.json")})
         identity = read(receipt)
         if (
@@ -329,6 +340,38 @@ def score(args):
         report = summarize(rows, run["grid"])
         freeze(out / "summary.json", {**report, "identity": identity})
         print(f"Verified {len(rows)} graded episodes; summary: {out / 'summary.json'}")
+
+
+def compare_repeat(manifest, primary, repeat):
+    runs = []
+    records = []
+    for directory, grid in ((primary, "primary"), (repeat, "repeat")):
+        run, groups = load_grid(manifest, directory)
+        if run["grid"] != grid:
+            raise ValueError(f"Expected {grid} run")
+        identity = read(directory / "grades/identity.json")
+        if identity["run_sha256"] != digest(directory / "run.json"):
+            raise ValueError("Run identity mismatch")
+        if records and (identity["harness_commit"], identity["dataset_sha256"]) != grader:
+            raise ValueError("Repeat must use the same grader and dataset")
+        grader = (identity["harness_commit"], identity["dataset_sha256"])
+        runs.append(run)
+        records.append({(r["arm"], r["seed"], r["history_mode"], r["instance_id"]): r
+                        for r in collect_verdicts(directory, groups)})
+    if (runs[0]["service"] != runs[1]["service"] or
+            runs[0]["source_sha256"] != runs[1]["source_sha256"] or
+            any(runs[0]["weights"].get(k) != v for k, v in runs[1]["weights"].items())):
+        raise ValueError("Replayed code or adapter weights differ")
+    counts = defaultdict(Counter)
+    for key, second in records[1].items():
+        first = records[0][key]
+        block = counts[(key[0], key[1], key[2])]
+        block[f"{int(first['resolved'])}_to_{int(second['resolved'])}"] += 1
+        block["n"] += 1
+    rows = [dict(arm=a, seed=seed, history=h, transitions=dict(c),
+                 flips=c["0_to_1"] + c["1_to_0"]) for (a, seed, h), c in sorted(counts.items())]
+    freeze(repeat / "rerun_stability.json", {"primary_run_sha256": digest(primary / "run.json"),
+                                            "repeat_run_sha256": digest(repeat / "run.json"), "cells": rows})
 
 
 def main():
@@ -350,14 +393,22 @@ def main():
             p.add_argument(
                 "--harness", type=Path, required=True, help="local official SWE-bench-Live checkout"
             )
-            p.add_argument("--harness-revision", help="require this full official Git SHA")
+            p.add_argument("--harness-revision", choices=[DESIGN["dataset"]["official_harness_commit"]],
+                           default=DESIGN["dataset"]["official_harness_commit"])
             p.add_argument("--workers", type=int, default=4)
             p.add_argument(
                 "--python", default=sys.executable, help="official evaluation environment interpreter"
             )
         if name == "preflight":
             p.add_argument("--panel", choices=["dev", "all"], default="dev")
+    repeat = sub.add_parser("compare-repeat")
+    repeat.add_argument("--manifest", type=Path, required=True)
+    repeat.add_argument("--primary", type=Path, required=True)
+    repeat.add_argument("--repeat", type=Path, required=True)
     args = parser.parse_args()
+    if args.command == "compare-repeat":
+        compare_repeat(args.manifest, args.primary, args.repeat)
+        return
     if getattr(args, "workers", 1) < 1:
         parser.error("--workers must be positive")
     if args.command == "preflight":

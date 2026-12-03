@@ -26,14 +26,7 @@ BASE_ALIAS = "Qwen3-8B"
 
 def selected_fits(grid):
     arms = DESIGN["primary"]["arm_ids"]
-    mixed = DESIGN["mixed_history_control"]["arm_ids"]
-    seeds = DESIGN["paired_training_seeds"]
-    if grid == "dev":
-        seeds = seeds[:3]
-    elif grid == "mixed":
-        arms = mixed
-    elif grid == "all":
-        arms = arms + mixed
+    seeds = DESIGN["calibration"]["dev_seeds"] if grid == "dev" else DESIGN["paired_training_seeds"]
     return [(arm, s) for arm in arms for s in seeds]
 
 
@@ -179,7 +172,10 @@ def supervise(commands, grid, log_root, startup_timeout):
             if pending:
                 pending -= {p for p in pending if wanted <= model_ids(opener, p)}
                 if not pending:
-                    (run_dir / "endpoints.json").write_text(json.dumps(endpoints, indent=2) + "\n")
+                    version = subprocess.check_output([commands[0][2][0], "--version"], text=True).strip()
+                    spec = {"endpoints": endpoints, "devices": [d for d, _, _ in commands],
+                            "vllm_version": version, "replica_arguments": commands[0][2][3:]}
+                    (run_dir / "endpoints.json").write_text(json.dumps(spec, indent=2) + "\n")
                     print("READY " + ",".join(endpoints), flush=True)
                 elif time.monotonic() > deadline:
                     raise TimeoutError(
@@ -197,9 +193,9 @@ def main():
     p.add_argument("--bundle", type=Path, required=True)
     p.add_argument(
         "--grid",
-        choices=["dev", "primary", "mixed", "all"],
-        default="all",
-        help="dev serves the three primary arms at the first three training seeds",
+        choices=["dev", "primary"],
+        default="primary",
+        help="dev serves all four arms at the two calibration seeds",
     )
     p.add_argument("--gpus", default="0,1,2,3,4,5,6,7", help="comma-separated CUDA_VISIBLE_DEVICES IDs")
     p.add_argument("--port", type=int, default=8100, help="first of consecutive local replica ports")

@@ -12,6 +12,9 @@ from collections import defaultdict
 from pathlib import Path
 
 
+DESIGN = json.loads(Path(__file__).with_name("design.json").read_text())
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -35,7 +38,7 @@ def read_rows(path):
 
 def balanced(rows, n):
     def rank(value):
-        return hashlib.sha256(("20261201:" + value).encode()).digest()
+        return hashlib.sha256((DESIGN["id"] + ":" + value).encode()).digest()
 
     groups = defaultdict(list)
     for row in sorted(rows, key=lambda r: rank(r["instance_id"])):
@@ -128,20 +131,22 @@ def freeze(
     output,
     exclusions,
     primary_count,
-    control_count,
     min_families,
     dev_only=False,
 ):
     if not dev_only and (
-        not 0 < min_families <= primary_count or not 0 < control_count <= primary_count
+        not 0 < min_families <= primary_count
     ):
-        raise ValueError("Invalid primary, control or minimum family counts")
+        raise ValueError("Invalid primary or minimum family counts")
     official = {}
     for r in read_rows(dataset):
         if r["instance_id"] in official:
             raise ValueError(f"Duplicate dataset instance {r['instance_id']}")
         official[r["instance_id"]] = r
-    blocked = set(json.loads(exclusions.read_text())["repository_families"])
+    historical = json.loads(exclusions.read_text())
+    blocked = set(historical["repository_families"])
+    prior_ids = set(historical.get("historical_instance_ids", []))
+    prior_texts = set(historical.get("historical_user_text_sha256", []))
     pools = {"dev": [], "test": []}
     seen_ids, seen_text, seen_patches = set(), set(), set()
     with sheet.open(encoding="utf8", newline="") as f:
@@ -167,6 +172,8 @@ def freeze(
             if (
                 not text_key
                 or not patch_key
+                or iid.lower() in prior_ids
+                or hashlib.sha256(text_key.encode()).hexdigest() in prior_texts
                 or iid in seen_ids
                 or text_key in seen_text
                 or patch_key in seen_patches
@@ -198,16 +205,15 @@ def freeze(
             "Need a separate development panel and sufficient unseen test families"
         )
     test = [] if dev_only else balanced(pools["test"], primary_count)
+    experiment = DESIGN["id"]
+    repeat_count = min(len(test), DESIGN["repeat"]["issues"])
+    repeat_ids = [r["instance_id"] for r in balanced(test, repeat_count)] if test else []
     result = dict(
-        version=1,
-        dataset_sha256=digest(dataset),
-        exclusions_sha256=digest(exclusions),
-        review_sha256=digest(sheet),
-        dev=balanced(pools["dev"], len(pools["dev"])),
-        primary=test,
-        mixed_ids=[]
-        if dev_only
-        else [r["instance_id"] for r in balanced(test, control_count)],
+        version=2, experiment=experiment,
+        dataset_sha256=digest(dataset), exclusions_sha256=digest(exclusions),
+        review_sha256=digest(sheet), design_sha256=digest(Path(__file__).with_name("design.json")),
+        eligible_test_issues=len(pools["test"]), eligible_test_families=len(test_families),
+        dev=balanced(pools["dev"], len(pools["dev"])), primary=test, repeat_ids=repeat_ids,
     )
     write_new(output, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
 
@@ -233,9 +239,8 @@ def main():
     fr.add_argument(
         "--exclusions", type=Path, default=Path(__file__).with_name("exclusions.json")
     )
-    fr.add_argument("--primary-count", type=int, default=160)
-    fr.add_argument("--control-count", type=int, default=40)
-    fr.add_argument("--min-families", type=int, default=20)
+    fr.add_argument("--capacity", type=Path, help="campaign calibrate output for this dev manifest")
+    fr.add_argument("--dev-manifest", type=Path, help="development manifest frozen before calibration")
     fr.add_argument("--dev-only", action="store_true")
     a = p.parse_args()
     if a.command == "fetch":
@@ -243,6 +248,8 @@ def main():
 
         if not re.fullmatch(r"[a-fA-F0-9]{40}", a.revision):
             p.error("Pass a full dataset commit")
+        if a.revision != DESIGN["dataset"]["revision"] or a.split != DESIGN["dataset"]["split"] or a.config:
+            p.error("Use the registered dataset revision, default configuration and Python test split")
         ds = load_dataset(
             "SWE-bench-Live/SWE-bench-Live",
             name=a.config,
@@ -274,14 +281,35 @@ def main():
     elif a.command == "pin-images":
         pin_images(a.sheet, a.out)
     else:
+        provenance = json.loads(a.dataset.with_suffix(a.dataset.suffix + ".source.json").read_text())
+        if (provenance.get("revision") != DESIGN["dataset"]["revision"] or
+                provenance.get("split") != DESIGN["dataset"]["split"] or
+                provenance.get("sha256") != digest(a.dataset)):
+            p.error("Official dataset does not match its frozen revision, split and content receipt")
+        spec = DESIGN["primary"]
+        count = 0
+        if not a.dev_only:
+            if a.capacity is None or a.dev_manifest is None:
+                p.error("The test freeze requires --capacity and --dev-manifest")
+            dev = json.loads(a.dev_manifest.read_text())
+            cap = json.loads(a.capacity.read_text())
+            if (dev["experiment"] != DESIGN["id"] or dev["primary"] or
+                    dev["design_sha256"] != digest(Path(__file__).with_name("design.json")) or
+                    dev["review_sha256"] != digest(a.sheet) or dev["dataset_sha256"] != digest(a.dataset) or
+                    dev["exclusions_sha256"] != digest(a.exclusions) or
+                    cap["dev_manifest_sha256"] != digest(a.dev_manifest)):
+                p.error("Candidate pool, design or calibrated development manifest changed")
+            count = cap["primary_count"]
+            if (not cap["eligible_for_confirmation"] or not spec["min_issues"] <= count <= spec["target_issues"]
+                    or count % spec["block"]):
+                p.error("Measured capacity is below the registered confirmation range")
         freeze(
             a.dataset,
             a.sheet,
             a.out,
             a.exclusions,
-            a.primary_count,
-            a.control_count,
-            a.min_families,
+            count,
+            DESIGN["primary"]["min_families"],
             a.dev_only,
         )
 

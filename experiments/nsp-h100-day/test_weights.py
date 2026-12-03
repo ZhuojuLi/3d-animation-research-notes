@@ -1,47 +1,26 @@
-"""Public weights-only snapshots and private training bundles share one adapter layout."""
-
-import hashlib
-import json
-from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
-
-import serve
+from pathlib import Path
 from training import weights
+from serve import selected_fits
 
 
-class WeightsOnlyTest(unittest.TestCase):
-    def test_inference_and_fit_resume_need_no_private_diagnostics_for_pinned_adapters(self):
-        with tempfile.TemporaryDirectory() as td:
-            bundle = Path(td)
-            (bundle / "base").mkdir()
-            base_config = bundle / "base/config.json"
-            base_config.write_text("{}")
-            recipe = {"base_model_name_or_path": "Qwen/Qwen3-8B", "r": 16, "target_modules": ["k_proj", "q_proj"]}
-            recipe_hash = hashlib.sha256(json.dumps(recipe, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-            reusable = {}
-            for arm, seed in serve.selected_fits("dev"):
-                dest = weights.model_dir(bundle, arm, seed)
-                (dest / "adapter").mkdir(parents=True)
-                tensor = dest / "adapter/adapter_model.safetensors"
-                tensor.write_bytes(f"{arm}_{seed}".encode())
-                (dest / "adapter/adapter_config.json").write_text(json.dumps(dict(recipe, target_modules=["q_proj", "k_proj"])))
-                reusable[dest.name] = {"sha256": {"adapter/adapter_model.safetensors": weights.sha(tensor)}}
-            with patch.dict(weights.ASSETS, {"base_sha256": {"config.json": weights.sha(base_config)},
-                                            "portable_adapter_config_sha256": recipe_hash, "reusable": reusable}):
-                serve.verify_models(bundle, "dev")
-                todo = weights.missing(bundle)
-                self.assertEqual(len(todo), 21)
-                with patch.object(weights.subprocess, "run", side_effect=AssertionError("unwanted refit")):
-                    weights.fit_one(bundle, "raw_edits", 123)
-                dest = weights.model_dir(bundle, "raw_edits", 123)
-                (dest / "adapter/adapter_config.json").write_text(json.dumps(dict(recipe, r=64)))
-                with self.assertRaisesRegex(ValueError, "portable adapter config"):
-                    weights.check_one(dest, "raw_edits", 123)
-                with self.assertRaisesRegex(ValueError, "training receipt"):
-                    weights.check_one(dest, "raw_edits", 8191)
+class MatchedFitsTest(unittest.TestCase):
+    def test_all_twenty_four_fresh_fits_use_the_same_recipe_within_seed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            jobs = weights.missing(Path(folder))
+            self.assertEqual(len(jobs), 24)
+            self.assertEqual(set(jobs), set(selected_fits("primary")))
+            for seed in weights.SEEDS:
+                recipes = [weights.params(arm, seed) for arm in weights.ARM_CORPUS]
+                self.assertTrue(all(recipe == recipes[0] for recipe in recipes))
+                self.assertEqual(recipes[0]["epochs"], 3)
+                self.assertEqual(recipes[0]["tool_weight"], 1.5)
+                self.assertEqual(recipes[0]["history_strip_prob"], 0.5)
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_no_legacy_checkpoint_or_weights_only_shortcut(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = weights.model_dir(Path(folder), "v2_projection", 42)
+            path.mkdir(parents=True)
+            with self.assertRaisesRegex(ValueError, "training receipt"):
+                weights.missing(Path(folder))

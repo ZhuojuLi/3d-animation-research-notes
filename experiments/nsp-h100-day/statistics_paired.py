@@ -47,11 +47,8 @@ def holm_adjust(p_values: Sequence[float]) -> List[float]:
 def evaluate_closed_loop_matrix(
     records: Sequence[Dict[str, Any]],
     *,
-    primary_history: str = "strip",
-    contrasts: Sequence[Tuple[str, str]] = (
-        ("weighted_nsp_edits", "short_edits"),
-        ("weighted_nsp_edits", "raw_edits"),
-    ),
+    primary_history: str,
+    contrasts: Sequence[Tuple[str, str]],
     n_bootstrap: int = 20000,
     rng_seed: int = 42,
 ) -> Dict[str, Any]:

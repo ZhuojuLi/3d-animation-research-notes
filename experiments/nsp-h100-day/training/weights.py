@@ -16,20 +16,13 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 DESIGN = json.loads((HERE.parent / "design.json").read_text())
 ASSETS = json.loads((HERE / "assets.json").read_text())
-ARM_CORPUS = {
-    "weighted_nsp_edits": "nsp",
-    "short_edits": "short",
-    "raw_edits": "raw",
-    "nsp_mixedaug_edits": "nsp",
-    "raw_mixedaug_edits": "raw",
-}
+ARM_CORPUS = DESIGN["primary"]["arm_ids"]
 SEEDS = DESIGN["paired_training_seeds"]
-MIXED = DESIGN["mixed_history_control"]["arm_ids"]
 CHECKPOINT_FILES = ("adapter/adapter_model.safetensors", "adapter/adapter_config.json", "train_diagnostics.json")
 COMMON = {
     "loss_mode": "standard", "loss_norm": "slot_matched", "template_family": "qwen38",
-    "think_weight": 0.5, "content_weight": 1.0, "tool_weight": 1.0, "end_token_weight": 1.0,
-    "epochs": 2, "grad_accum": 4, "lr": 0.00015, "lora_r": 16, "lora_alpha": 32,
+    "think_weight": 0.5, "content_weight": 1.0, "tool_weight": 1.5, "end_token_weight": 1.5,
+    "epochs": 3, "grad_accum": 4, "lr": 0.00015, "lora_r": 16, "lora_alpha": 32,
     "max_length": 10240, "max_grad_norm": 1.0, "ce_chunk_size": 256, "reasoning_effort": "medium",
 }
 
@@ -56,16 +49,38 @@ def model_dir(bundle, arm, seed):
 
 
 def params(arm, seed):
-    mixed = arm in MIXED
-    return dict(COMMON, seed=seed, history_strip_prob=0.5 if mixed else 0.0,
-                history_aug_mode="mixed" if mixed else "strip", supervise_end_tokens=True)
+    if arm not in ARM_CORPUS or seed not in SEEDS:
+        raise ValueError("Unknown treatment or seed")
+    return dict(COMMON, seed=seed, history_strip_prob=0.5, history_aug_mode="mixed",
+                supervise_end_tokens=True)
+
+
+def check_corpora(bundle):
+    rows = {}
+    for name, spec in ASSETS["corpora"].items():
+        path = bundle / "corpora" / f"{name}.jsonl"
+        checked(path, spec["sha256"])
+        if name != "validation":
+            rows[name] = [json.loads(line) for line in path.read_text().splitlines()]
+    gold = rows["raw_teacher"]
+    if len(gold) != 68 or len({r["id"] for r in gold}) != 68:
+        raise ValueError("Expected 68 distinct reference trajectories")
+    def anchors(row):
+        messages = [{k: v for k, v in m.items() if k != "reasoning_content" or m["role"] != "assistant"}
+                    for m in row["messages"]]
+        return row["id"], row["tools"], row["images"], messages
+    for arm in ARM_CORPUS:
+        group = rows[arm]
+        if list(map(anchors, group)) != list(map(anchors, gold)):
+            raise ValueError(f"{arm}: ordered actions or observations differ from the teacher")
+        if [r["messages"] for r in group[40:]] != [r["messages"] for r in gold[40:]]:
+            raise ValueError(f"{arm}: the 28 shared late edit demonstrations differ")
 
 
 def check_inputs(bundle):
     for file, digest in ASSETS["base_sha256"].items():
         checked(bundle / "base" / file, digest)
-    for name, desc in ASSETS["corpora"].items():
-        checked(bundle / "corpora" / f"{name}.jsonl", desc["sha256"])
+    check_corpora(bundle)
 
 
 def check_recipe(dest, arm, seed):
@@ -76,55 +91,53 @@ def check_recipe(dest, arm, seed):
     for key, value in expected.items():
         if args.get(key) != value:
             raise ValueError(f"{dest}: training argument {key} differs from {value}")
-    if (diag["num_train_samples"], diag["total_opt_steps"], cfg["r"], cfg["lora_alpha"]) != (68, 34, 16, 32):
+    if (diag["num_train_samples"], diag["total_opt_steps"], cfg["r"], cfg["lora_alpha"]) != (68, 51, 16, 32):
         raise ValueError(f"{dest}: invalid fit dimensions")
+    if args.get("apply_adaptive_policy") is not False or diag.get("adaptive_policy") is not None:
+        raise ValueError(f"{dest}: this experiment uses a fixed recipe")
+    audits = diag["epoch_action_audits"]
+    if (len(audits) != 3 or any(r["epoch"] != i or r["turns"] != 268 or r["tokens"] != 23794
+                                for i, r in enumerate(audits, 1))):
+        raise ValueError(f"{dest}: incorrect action exposure across epochs")
+    if any(row["sha256"] != ASSETS["action_stream_sha256"] for row in audits):
+        raise ValueError(f"{dest}: ordered per-turn action token IDs changed")
     if cfg["peft_type"] != "LORA" or cfg["task_type"] != "CAUSAL_LM":
         raise ValueError(f"{dest}: invalid adapter type")
 
 
-def make_receipt(dest, arm, seed, source):
+def training_identity():
+    files = [HERE / "train_lora_sft.py", HERE / "weights.py", HERE / "assets.json", HERE.parent / "design.json"]
+    files.extend(sorted((HERE / "thought_proj").glob("*.py")))
+    return {str(path.relative_to(HERE.parent)): sha(path) for path in files}
+
+
+def make_receipt(dest, arm, seed):
     check_recipe(dest, arm, seed)
-    receipt = {
-        "arm": arm, "seed": seed, "source": source, "base": ASSETS["base_id"],
-        "corpus_sha256": ASSETS["corpora"][ARM_CORPUS[arm]]["sha256"],
-        "ref_sha256": ASSETS["corpora"]["raw"]["sha256"],
-        "sha256": {f: sha(dest / f) for f in CHECKPOINT_FILES},
-    }
-    write_json(dest / "receipt.json", receipt)
+    write_json(dest / "receipt.json", {
+        "experiment": DESIGN["id"], "arm": arm, "seed": seed, "source": "fresh_fit",
+        "training_identity": training_identity(), "base": ASSETS["base_id"],
+        "corpus_sha256": ASSETS["corpora"][arm]["sha256"],
+        "sha256": {name: sha(dest / name) for name in CHECKPOINT_FILES},
+    })
 
 
 def check_one(dest, arm, seed):
-    if not (dest / "receipt.json").exists():
-        archived = ASSETS["reusable"].get(f"{arm}_s{seed}")
-        if archived is None:
-            raise ValueError(f"{dest}: a new fit requires its training receipt")
-        # Public weights-only snapshots carry a portable PEFT config. Pin all config fields
-        # as well as the LoRA bytes; the order of the target module names has no meaning.
-        checked(dest / "adapter/adapter_model.safetensors", archived["sha256"]["adapter/adapter_model.safetensors"])
-        config = json.loads((dest / "adapter/adapter_config.json").read_text())
-        config["target_modules"] = sorted(config["target_modules"])
-        canonical = json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
-        if hashlib.sha256(canonical).hexdigest() != ASSETS["portable_adapter_config_sha256"]:
-            raise ValueError(f"{dest}: portable adapter config differs from the frozen recipe")
-        return
+    if not (dest / "receipt.json").is_file():
+        raise ValueError(f"{dest}: a new fit requires its training receipt")
     r = json.loads((dest / "receipt.json").read_text())
-    if (r["arm"], r["seed"], r["base"], r["corpus_sha256"], r["ref_sha256"]) != (
-        arm, seed, ASSETS["base_id"], ASSETS["corpora"][ARM_CORPUS[arm]]["sha256"], ASSETS["corpora"]["raw"]["sha256"],
+    if (r["experiment"], r["source"], r["arm"], r["seed"], r["base"], r["corpus_sha256"], r["training_identity"]) != (
+        DESIGN["id"], "fresh_fit", arm, seed, ASSETS["base_id"], ASSETS["corpora"][arm]["sha256"], training_identity()
     ):
-        raise ValueError(f"{dest}: invalid model receipt")
-    for key in CHECKPOINT_FILES:
-        checked(dest / key, r["sha256"][key])
-    if r["source"] == "archived":
-        pinned = ASSETS["reusable"][f"{arm}_s{seed}"]["sha256"]
-        if r["sha256"] != pinned:
-            raise ValueError(f"{dest}: archived weight disagrees with the pinned fit")
+        raise ValueError(f"{dest}: invalid fit identity")
+    for name in CHECKPOINT_FILES:
+        checked(dest / name, r["sha256"][name])
     check_recipe(dest, arm, seed)
 
 
 def missing(bundle):
     todo = []
-    for arm in ARM_CORPUS:
-        for seed in SEEDS:
+    for seed in SEEDS:
+        for arm in ARM_CORPUS:
             dest = model_dir(bundle, arm, seed)
             if dest.exists():
                 check_one(dest, arm, seed)
@@ -150,22 +163,15 @@ def export(args):
     with tempfile.TemporaryDirectory(dir=bundle.parent) as td:
         staged = Path(td) / "payload"
         proj = workspace / "adaptive-nsp"
-        for name in [*ASSETS["base_sha256"], "LICENSE"]:
-            transfer(workspace / "models/Qwen3-8B" / name, staged / "base" / name, args.hardlink)
-        for name, d in ASSETS["corpora"].items():
-            transfer(proj / d["source"], staged / "corpora" / f"{name}.jsonl", args.hardlink)
-        check_inputs(staged)
-        if not args.skip_adapters:
-            for arm in ARM_CORPUS:
-                for seed in SEEDS:
-                    ref = ASSETS["reusable"].get(f"{arm}_s{seed}")
-                    if ref is None:
-                        continue
-                    dest = model_dir(staged, arm, seed)
-                    for f, digest in ref["sha256"].items():
-                        transfer(proj / ref["source"] / f, dest / f, args.hardlink)
-                        checked(dest / f, digest)
-                    make_receipt(dest, arm, seed, "archived")
+        if not args.corpora_only:
+            for name in [*ASSETS["base_sha256"], "LICENSE"]:
+                transfer(workspace / "models/Qwen3-8B" / name, staged / "base" / name, args.hardlink)
+        for name, spec in ASSETS["corpora"].items():
+            transfer(proj / spec["source"], staged / "corpora" / f"{name}.jsonl", args.hardlink)
+        if args.corpora_only:
+            check_corpora(staged)
+        else:
+            check_inputs(staged)
         staged.rename(bundle)
     print(f"Staged {bundle}")
 
@@ -183,8 +189,8 @@ def fit_one(bundle, arm, seed, env=None):
             stage = Path(td) / "fit"
             cmd = [
                 sys.executable, str(HERE / "train_lora_sft.py"), "--model-path", str(bundle / "base"),
-                "--train-jsonl", str(bundle / "corpora" / (ARM_CORPUS[arm] + ".jsonl")),
-                "--ref-train-jsonl", str(bundle / "corpora/raw.jsonl"),
+                "--train-jsonl", str(bundle / "corpora" / (arm + ".jsonl")),
+                "--ref-train-jsonl", str(bundle / "corpora/raw_teacher.jsonl"),
                 "--val-jsonl", str(bundle / "corpora/validation.jsonl"), "--out-dir", str(stage),
             ]
             for key, value in params(arm, seed).items():
@@ -195,7 +201,7 @@ def fit_one(bundle, arm, seed, env=None):
             logs.mkdir(exist_ok=True)
             with (logs / f"{dest.name}.log").open("a") as log:
                 subprocess.run(cmd, check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
-            make_receipt(stage, arm, seed, "trained")
+            make_receipt(stage, arm, seed)
             stage.rename(dest)
             print(f"Complete: {dest.name}", flush=True)
 
@@ -230,9 +236,9 @@ def main():
     exp = sub.add_parser("export", help="stage private inputs from the source machine for transfer")
     exp.add_argument("--workspace", required=True, type=Path, help="parent containing adaptive-nsp and models")
     exp.add_argument("--hardlink", action="store_true", help="same-filesystem staging of read-only sources")
-    exp.add_argument("--skip-adapters", action="store_true", help="stage just corpora and base, fit all 30 afresh")
+    exp.add_argument("--corpora-only", action="store_true", help="stage just the five private JSONLs")
     check = sub.add_parser("check", help="verify the base, frozen corpora, and all present adapters")
-    check.add_argument("--complete", action="store_true", help="return nonzero unless all 30 adapters are present")
+    check.add_argument("--complete", action="store_true", help="return nonzero unless all 24 adapters are present")
     fit = sub.add_parser("fit")
     fit.add_argument("--arm", required=True, choices=ARM_CORPUS)
     fit.add_argument("--seed", required=True, type=int, choices=SEEDS)
@@ -252,7 +258,7 @@ def main():
         fit_all(bundle, a.devices)
     else:
         todo = missing(bundle)
-        print(f"Verified input files and {len(SEEDS) * len(ARM_CORPUS) - len(todo)} / 30 adapters")
+        print(f"Verified input files and {len(SEEDS) * len(ARM_CORPUS) - len(todo)} / {len(SEEDS) * len(ARM_CORPUS)} adapters")
         for arm, seed in todo:
             print(f"missing {arm}_s{seed}")
         if a.complete and todo:
