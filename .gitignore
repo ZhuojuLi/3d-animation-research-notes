@@ -13,4 +13,5 @@ node_modules/
 *.pt
 *.pth
 *.tar.gz
+!/experiments/nsp-exp/h100-round3-corpora.tar.gz
 *.zip
