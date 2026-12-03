@@ -1,5 +1,5 @@
 {
-  "id": "adaptive-nsp-v2-matched-live-20261203",
+  "id": "adaptive-nsp-v2-live-shared-turn0-r3-20261204",
   "status": "planned_no_h100_results",
   "hardware": {
     "accelerator": "H100 80GB",
@@ -26,24 +26,61 @@
       "v2_projection",
       "raw_teacher",
       "redist_projection",
-      "legacy_projection"
+      "legacy_raw"
     ],
     "test_histories": [
       "preserve",
       "strip"
     ],
-    "confirmatory_comparators": [
-      "raw_teacher",
-      "redist_projection"
-    ],
     "unit": "upstream repository family",
-    "endpoint": "official resolved on the single submitted patch",
-    "adjustment": "two-sided Holm across both histories and both comparators (four tests)",
+    "adjustment": "two-sided sign flips over upstream families; Holm across the two named primary tests",
+    "sign_flip": {
+      "statistic": "absolute sum of paired family differences; ties count as extreme",
+      "zero_observed_p": 1,
+      "integer_weights": "clear common denominators of nonzero rational differences, then divide by their greatest common divisor",
+      "exact_subset_sum_max_total_absolute_integer_weight": 50000,
+      "exact_enumeration_max_nonzero_families_when_above_span": 16,
+      "otherwise": "Monte Carlo sign flips, (extreme_draws + 1) / (draws + 1)",
+      "monte_carlo_draws": 200000,
+      "monte_carlo_generator": "PCG64",
+      "monte_carlo_seed": 42
+    },
+    "intervals": {
+      "type": "pointwise percentile intervals, family-only and crossed family x paired training seed; token ratio uses crossed resampling",
+      "quantiles": [0.025, 0.975],
+      "draws": 20000,
+      "seed": 42
+    },
     "target_issues": 192,
     "min_issues": 96,
     "min_families": 32,
     "block": 16,
-    "episodes_at_target": 9216
+    "episodes_at_target": 9216,
+    "confirmatory_tests": [
+      {
+        "id": "preserve_successful_submit_vs_legacy_raw",
+        "metric": "successful_submit",
+        "history": "preserve",
+        "left": "v2_projection",
+        "right": "legacy_raw",
+        "direction": "higher"
+      },
+      {
+        "id": "preserve_generated_tokens_vs_redist",
+        "metric": "generated_tokens",
+        "history": "preserve",
+        "left": "v2_projection",
+        "right": "redist_projection",
+        "direction": "lower"
+      }
+    ],
+    "outcome_definitions": {
+      "working_tree": "official hidden-test verdict on the single final patch regardless of stop reason",
+      "successful_submit": "working_tree passes AND valid terminal submit tool call",
+      "generated_tokens": "mean generated tokens across all launched, completed episodes, including failures and early stops; count shared first turn once per branch"
+    },
+    "uncertainty": "report family and crossed family x paired training seed intervals and per-seed estimates; no equivalence or noninferiority claim",
+    "interaction": "(v2 PRESERVE - comparator PRESERVE) - (v2 STRIP - comparator STRIP); secondary"
   },
   "calibration": {
     "dev_seeds": [
@@ -52,7 +89,8 @@
     ],
     "throughput_discount": 0.85,
     "metric": "officially graded development episodes per allocated GPU-hour",
-    "recommended_dev_issues": 8
+    "recommended_dev_issues": 8,
+    "interface_checks": "report first-turn tool rejection, effective view, actual edit and terminal causes per arm before test freeze; use development issues for interface changes, then refreeze and recalibrate any changed protocol"
   },
   "repeat": {
     "issues": 32,
@@ -61,7 +99,7 @@
       2027
     ],
     "episodes": 512,
-    "endpoint": "paired resolved-status flips on a fixed subset, independent replay of identical fits and prompts"
+    "endpoint": "independent clean shared-first-turn pairs; compare working-tree and successful-submit flips on identical fits and issues"
   },
   "per_episode": {
     "rollouts": 1,
@@ -69,7 +107,8 @@
     "generated_token_cap_across_turns": 8192,
     "max_turn_tokens": 2048,
     "tool_call_cap": 8,
-    "final_patches": 1
+    "final_patches": 1,
+    "fork": "generate and execute Turn 0 once per issue/arm/seed; isolate two equivalent post-action states with an identical model-visible repository path; balance branch order and interleave arms"
   },
   "training": {
     "model": "Qwen/Qwen3-8B",
@@ -88,7 +127,23 @@
     "loss_norm": "slot_matched",
     "loss_mode": "standard",
     "policy": "fixed by design",
-    "selection": "final checkpoint"
+    "selection": "final checkpoint",
+    "matched_arms": [
+      "v2_projection",
+      "raw_teacher",
+      "redist_projection"
+    ],
+    "legacy_raw_override": {
+      "corpus": "raw_teacher",
+      "epochs": 2,
+      "steps": 34,
+      "history_strip_prob": 0.0,
+      "history_aug_mode": "strip",
+      "tool_weight": 1.0,
+      "end_token_weight": 1.0,
+      "reference_run": "late_raw_edit",
+      "encoding": "whole-trajectory, no history augmentation"
+    }
   },
   "dataset": {
     "name": "SWE-bench-Live/SWE-bench-Live",
@@ -102,5 +157,15 @@
     "swe60/swe60_head_to_head.json": "297a44284e0692daeef7cf994747f14079e01d682faaa04908851fa247d888fc",
     "closed_loop/closed_loop_audit.json": "9b6832369dbcadc5d6920c491370461d48b0e4e910e1048136d3b4b1ad1760e0",
     "repair96/repair96_head_to_head.json": "a5bc4be443ab3210c241583dfa5740ff19234c8c7ec1cc8e985704aaf49ba74f"
+  },
+  "supersedes": "adaptive-nsp-v2-matched-live-20261203",
+  "round3_sources_sha256": {
+    "results/method_variants/matched_recipe_v2/fresh_cl_4arm_fork/fresh_cl48_interleaved_fork_audit.json": "1992b513e0958a2be3ec62a8242515c4084b23c804368f6126bc0ee3bb9aad4c",
+    "results/method_variants/matched_recipe_v2/fresh_cl_4arm_fork/episodes.jsonl": "a4604bffa601fef47e2175bd9d9edbf7cd2c1850c9ca36a03c32cd7b1cd32429",
+    "results/method_variants/matched_recipe_v2/combo68/fresh_closed_loop_audit.json": "3df46309c284be968196be772ffd8ba66ddd1657877277b8effec26e9d7fcfc5",
+    "results/method_variants/matched_recipe_v2/combo68/orig_cl48_matched_audit.json": "d47a89c36a0ae0a3e9ee783113d837ed737a2f3b167c95cace6d88e144c2a47a",
+    "results/method_variants/matched_recipe_v2/swe40/fresh_swe_matched_head_to_head.json": "318f898176dca47e9b8a6f9eb8ed705d74e157746070f075d8b9167932c71ef9",
+    "results/method_variants/matched_recipe_v2/combo68/sft_parity_audit.json": "5772c6bda4d5b7c64848a668b90707ecc713d11322aa685b0101e1a3a8afa82b",
+    "data/benchmarks/fresh_frozen_eval/overlap_audit.json": "351db1c877aec7140df701884f6a433aab7c5544a626d3aad9928941380dc17f"
   }
 }

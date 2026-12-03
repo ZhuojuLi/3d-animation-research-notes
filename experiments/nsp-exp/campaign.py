@@ -42,16 +42,26 @@ def cells(manifest, grid):
     ids = [r["instance_id"] for r in rows]
     if not rows or len(set(ids)) != len(ids):
         raise ValueError("Empty panel or duplicate instance IDs")
-    for seed in seeds:
-        for arm in spec["arm_ids"]:
-            for history in spec["test_histories"]:
-                for row in rows:
+    # Keep branch order reproducible in the independent repeat, including its seed subset.
+    panel = manifest["dev"] if grid == "dev" else manifest["primary"]
+    index = {r["instance_id"]: i for i, r in enumerate(panel)}
+    arms = spec["arm_ids"]
+    for row in rows:
+        issue_idx = index[row["instance_id"]]
+        for seed in seeds:
+            seed_idx = DESIGN["paired_training_seeds"].index(seed)
+            offset = (issue_idx + seed_idx) % len(arms)
+            for arm in arms[offset:] + arms[:offset]:
+                order = list(spec["test_histories"])
+                if (issue_idx + seed_idx + arms.index(arm)) % 2:
+                    order.reverse()
+                for history in order:
                     yield row, arm, seed, history
 
 
 def row_path(output, instance_id, arm, seed, history):
     key = hashlib.sha256(instance_id.encode()).hexdigest()
-    return output / "episodes" / f"{arm}_s{seed}" / history / f"{key}.json"
+    return output / "episodes" / f"{arm}_s{seed}" / key / f"{history}.json"
 
 
 def atomic_json(path, obj):
@@ -99,7 +109,7 @@ def precheck(manifest_path, bundle, grid, jobs, endpoints, out, preflight, servi
             raise ValueError(f"{url} is missing {sorted(missing)}")
     sources = [
         HERE / name
-        for name in ("design.json", "campaign.py", "live_backend.py", "rollout.py", "serve.py", "campaign_score.py", "statistics_paired.py", "panel.py")
+        for name in ("design.json", "campaign.py", "live_backend.py", "rollout.py", "inspection_files.py", "serve.py", "campaign_score.py", "statistics_paired.py", "panel.py")
     ]
     sources.extend((HERE / "training/thought_proj").glob("*.py"))
     metadata = dict(
@@ -123,47 +133,56 @@ def precheck(manifest_path, bundle, grid, jobs, endpoints, out, preflight, servi
             atomic_json(path, metadata)
 
 
-def collect(job, endpoint, output):
-    from live_backend import LiveRepository
-    from rollout import VLLMGenerator, run_episode
+def verify_pair(rows, issue_id, arm, seed, order):
+    from rollout import trace_digest
 
-    issue, arm, seed, history = job
+    shared = ("shared_turn0_sha256", "post_turn0_patch_sha256", "logical_repo_path", "branch_order")
+    reference = rows[order[0]]
+    for history in order:
+        r = rows[history]
+        if ((r["instance_id"], r["arm"], r["seed"], r["history_mode"]) != (issue_id, arm, seed, history)
+                or r["branch_order"] != list(order)
+                or not isinstance(r["logical_repo_path"], str) or not r["logical_repo_path"].startswith("/testbed")
+                or r["patch_sha256"] != hashlib.sha256(r["patch"].encode()).hexdigest()
+                or r["shared_turn0_sha256"] != trace_digest(r["turns"][0] if r["turns"] else None)
+                or any(r[k] != reference[k] for k in shared)):
+            raise ValueError(f"Invalid forked record for {issue_id}/{arm}/{seed}/{history}")
+
+
+def collect(pair, endpoint, output):
+    from live_backend import LiveRepository
+    from rollout import VLLMGenerator, run_fork_pair
+
+    issue, arm, seed, order = pair
     iid = issue["instance_id"]
-    key = dict(instance_id=iid, arm=arm, seed=seed, history_mode=history)
-    path = row_path(output, iid, arm, seed, history)
-    with output_lock(path.with_suffix(".lock")):
-        if path.exists():
-            result = json.loads(path.read_text())
-            if (
-                any(result[k] != v for k, v in key.items())
-                or result["patch_sha256"]
-                != hashlib.sha256(result["patch"].encode()).hexdigest()
-            ):
-                raise ValueError(f"Invalid completed cell at {path}")
+    directory = row_path(output, iid, arm, seed, order[0]).parent
+    error_path = directory.with_suffix(".error.json")
+    key = dict(instance_id=iid, arm=arm, seed=seed)
+    decode_seed = int.from_bytes(hashlib.sha256(f"{seed}:{iid}".encode()).digest()[:4], "big") % (2**31)
+    with output_lock(directory.with_suffix(".lock")):
+        if directory.exists():
+            records = {h: json.loads((directory / f"{h}.json").read_text()) for h in order}
+            verify_pair(records, iid, arm, seed, order)
             return
-        # Same decoding seed across arms and histories on each paired issue and fit.
-        decode_seed = int.from_bytes(
-            hashlib.sha256(f"{seed}:{iid}".encode()).digest()[:4], "big"
-        ) % (2**31)
         started = time.monotonic()
         try:
             with LiveRepository(issue) as box:
-                result = run_episode(
-                    issue["problem_statement"],
-                    history,
-                    box,
-                    VLLMGenerator(endpoint, f"{arm}_s{seed}", decode_seed),
-                )
-            result.update(
-                key,
-                repo_family=issue["repo_family"],
-                decode_seed=decode_seed,
-                elapsed_seconds=round(time.monotonic() - started, 3),
-            )
-            atomic_json(path, result)
-            path.with_suffix(".error.json").unlink(missing_ok=True)
+                records = run_fork_pair(issue["problem_statement"], box,
+                                        VLLMGenerator(endpoint, f"{arm}_s{seed}", decode_seed), order)
+            for record in records.values():
+                record.update(key, repo_family=issue["repo_family"], decode_seed=decode_seed,
+                              pair_elapsed_seconds=round(time.monotonic() - started, 3))
+            verify_pair(records, iid, arm, seed, order)
+            # Publishing the directory exposes both histories at once. A failed attempt
+            # never mixes a saved branch with a freshly sampled first turn on resume.
+            with tempfile.TemporaryDirectory(dir=directory.parent) as tmp:
+                stage = Path(tmp) / "pair"
+                for history in order:
+                    atomic_json(stage / f"{history}.json", records[history])
+                os.replace(stage, directory)
+            error_path.unlink(missing_ok=True)
         except Exception as exc:
-            atomic_json(path.with_suffix(".error.json"), {**key, "error": str(exc)})
+            atomic_json(error_path, {**key, "branch_order": order, "error": str(exc)})
             raise
 
 
@@ -203,9 +222,14 @@ def run(a, jobs):
             all_ids = sorted(r["instance_id"] for r in json.loads(a.manifest.read_text())["primary"])
             devices = {iid: i % len(urls) for i, iid in enumerate(all_ids)}
         tasks = []
-        for job in jobs:
-            gpu = devices[job[0]["instance_id"]]
-            tasks.append(pools[gpu].submit(collect, job, urls[gpu], a.out))
+        for j in range(0, len(jobs), 2):
+            first, second = jobs[j:j + 2]
+            if first[:3] != second[:3] or {first[3], second[3]} != {"preserve", "strip"}:
+                raise ValueError("Each scheduling unit must include both histories of one task, fit and seed")
+            issue, arm, seed, history = first
+            gpu = devices[issue["instance_id"]]
+            pair = (issue, arm, seed, (history, second[3]))
+            tasks.append(pools[gpu].submit(collect, pair, urls[gpu], a.out))
         for i, task in enumerate(concurrent.futures.as_completed(tasks), start=1):
             try:
                 task.result()
@@ -213,9 +237,9 @@ def run(a, jobs):
                 errors += 1
                 if errors <= 4:
                     print(f"infrastructure error: {exc}", file=sys.stderr)
-            if i % 100 == 0 or i == len(jobs):
+            if i % 50 == 0 or i == len(tasks):
                 print(
-                    f"{i}/{len(jobs)} processed, {errors} infrastructure errors",
+                    f"{i}/{len(tasks)} shared-turn pairs processed, {errors} infrastructure errors",
                     flush=True,
                 )
     if errors:
@@ -274,7 +298,7 @@ def main():
             json.dumps(
                 dict(
                     grid=a.grid,
-                    episodes=len(jobs),
+                    episodes=len(jobs), shared_turn0_pairs=len(jobs) // 2,
                     issues=len({r[0]["instance_id"] for r in jobs}),
                     aliases=sorted({f"{a}_s{s}" for _, a, s, _ in jobs}),
                 )

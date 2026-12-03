@@ -1,12 +1,13 @@
 """CPU regression tests for the episode budget, schema gate and both history modes."""
 
+from contextlib import contextmanager
 import io
 import json
 import unittest
 import urllib.error
 from unittest.mock import Mock
 
-from rollout import ContextLimit, VLLMGenerator, run_episode
+from rollout import ContextLimit, VLLMGenerator, run_episode, run_fork_pair, trace_digest
 
 
 def schema(name, fields, required=()):
@@ -117,6 +118,49 @@ class RolloutTest(unittest.TestCase):
                 tools=TOOLS,
                 max_tokens=4,
             )
+
+    def test_real_shared_first_action_and_branch_isolation(self):
+        class Forkable:
+            repo = "/testbed/project"
+            def __init__(self, text="before"):
+                self.text = text
+            def execute_tool(self, action):
+                if action["name"] == "submit":
+                    return "Submitted", True
+                self.text += action["arguments"]["path"]
+                return "Edited " + self.repo + "/" + action["arguments"]["path"], False
+            def final_patch(self):
+                return self.text
+            @contextmanager
+            def fork(self, patch):
+                yield Forkable(self.text)
+        edits = [VIEW.replace("view\n", "create\n").replace("hello.py", p)
+                 for p in ("one.py", "two.py")]
+        g = Mock(side_effect=[(edits[0], 50, 8, "stop"), (edits[1], 60, 3, "stop"),
+                              (SUBMIT, 50, 2, "stop"), (SUBMIT, 50, 2, "stop")])
+        rows = run_fork_pair("fix", Forkable(), g, ("strip", "preserve"), tools=TOOLS)
+        a, b = rows["strip"], rows["preserve"]
+        self.assertEqual(a["patch"], "beforeone.pytwo.py")
+        self.assertEqual(b["patch"], "beforeone.py")
+        self.assertEqual(g.call_count, a["total_turns"] + b["total_turns"] - 1)
+        self.assertEqual(a["turns"][0], b["turns"][0])
+        self.assertTrue(a["turns"][0]["edit_changed"])
+        self.assertEqual(a["shared_turn0_sha256"], trace_digest(b["turns"][0]))
+        self.assertEqual(a["logical_repo_path"], b["logical_repo_path"])
+        self.assertNotIn("decision one", g.call_args_list[1].args[0])
+        self.assertIn("decision one", g.call_args_list[3].args[0])
+        self.assertIn("/testbed/project/one.py", g.call_args_list[1].args[0])
+        self.assertIn("/testbed/project/one.py", g.call_args_list[3].args[0])
+
+    def test_terminal_first_turn_is_only_sampled_once(self):
+        repo = FakeRepository()
+        repo.repo = "/testbed"
+        for reply, reason in [(ContextLimit(), "context_limit"), ((SUBMIT, 10, 2, "stop"), "submitted")]:
+            g = Mock(side_effect=[reply])
+            rows = run_fork_pair("fix", repo, g, ["preserve", "strip"], tools=TOOLS)
+            self.assertEqual(g.call_count, 1)
+            self.assertEqual(rows["strip"]["stop_reason"], reason)
+            self.assertEqual(rows["preserve"]["turns"], rows["strip"]["turns"])
 
     def test_service_model_alias_and_token_usage(self):
         generator = VLLMGenerator("http://localhost:8000/v1", "adapter_s42", seed=317)

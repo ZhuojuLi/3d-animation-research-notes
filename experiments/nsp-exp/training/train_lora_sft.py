@@ -24,7 +24,7 @@ from thought_proj.template import render_qwen38_with_spans, render_trajectory
 
 
 def action_stream(groups):
-    """Keep the trajectory and turn boundaries when checking actual supervised actions."""
+    """Keep trajectory and encoded-sequence boundaries for the supervised action IDs."""
     return [
         [[token for token, slot in zip(ids[1:], slots[1:]) if slot == 2] for ids, _, slots in group]
         for group in groups
@@ -1084,7 +1084,7 @@ def main(*, train_group_encoder=None) -> None:
         action_audits.append({
             "epoch": epoch + 1,
             "tokens": sum(len(turn) for group in actions for turn in group),
-            "turns": sum(len(group) for group in actions),
+            "encoded_sequences": sum(len(group) for group in actions),
             "sha256": hashlib.sha256(json.dumps(actions, separators=(",", ":")).encode()).hexdigest(),
         })
         indices = list(range(len(encoded_train_groups)))

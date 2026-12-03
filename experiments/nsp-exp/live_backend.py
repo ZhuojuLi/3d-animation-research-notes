@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import inspect
 import json
 import re
@@ -12,6 +13,8 @@ import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
+
+from inspection_files import decode_file_listing, file_listing_program, list_project_files
 
 
 NOOP_PATCH = """diff --git a/.nsp-preflight-marker b/.nsp-preflight-marker
@@ -33,9 +36,9 @@ def public_tools() -> list[dict]:
 
     string = {"type": "string"}
     return [
-        tool("bash", "Inspect the project using one operation: pwd, ls [path], cat FILE, "
+        tool("bash", "Inspect the project using one operation: pwd, ls [path], ls -R [path] for a list of files, cat FILE, "
              "rg 'literal' [path], git status, git diff or pytest [test_file.py::test]. "
-             "No shell pipelines or substitutions. Paths are relative to the repository.",
+             "For listing Python files, find PATH -type f -name '*.py' with optional cache filtering and sort is supported. Other pipelines and substitutions are unavailable. Paths are relative to the repository.",
              {"command": string}, ["command"]),
         tool("str_replace_editor", "View a file or directory, uniquely replace text, or create a new "
              "file. view_range is inclusive, 1-based; -1 denotes the end.",
@@ -53,13 +56,16 @@ def _decode_inspection(command: str, visible_tests: list[str]) -> dict:
         parts = shlex.split(command)
     except ValueError as exc:
         raise ValueError("malformed tool command") from exc
+    listing = decode_file_listing(parts)
+    if listing is not None:
+        return listing
     if parts == ["pwd"]:
         return {"command": "pwd"}
     if not parts:
         raise ValueError("empty command")
     if parts[0] == "ls":
         args = [p for p in parts[1:] if p not in ("-a", "-l", "-la", "-al", "-1")]
-        if len(args) <= 1:
+        if len(args) <= 1 and not any(arg.startswith("-") for arg in args):
             return {"command": "list", "path": args[0] if args else "."}
     if parts[0] == "cat" and len(parts) == 2:
         return {"command": "view", "path": parts[1]}
@@ -83,6 +89,22 @@ def _decode_inspection(command: str, visible_tests: list[str]) -> dict:
                 return {"command": "test", "targets": targets}
             raise ValueError("choose an existing Python test file (optional ::test_name)")
     raise ValueError("unsupported operation; use ls, cat, rg, git status/diff, or pytest FILE")
+
+
+def operation_kind(action, visible_tests):
+    """Classify a tool attempt with the same dispatch rules used by the live container."""
+    name, args = action["name"], action["arguments"]
+    if name == "submit":
+        return "submit"
+    if name == "str_replace_editor":
+        return {"view": "inspect", "create": "edit", "str_replace": "edit"}.get(args.get("command"), "unsupported")
+    if name == "bash":
+        try:
+            command = _decode_inspection(args.get("command", ""), visible_tests)["command"]
+        except (TypeError, ValueError):
+            return "unsupported"
+        return "test" if command == "test" else "inspect"
+    return "unsupported"
 
 
 def _repo_operation(request):
@@ -153,6 +175,8 @@ def _repo_operation(request):
             targets.append("./" + rel + (sep + node if sep else ""))
         return run(["python", "-m", "pytest", "-q", "--", *targets])
     path = relative(request.get("path", "."))
+    if command == "list_files":
+        return list_project_files(root, path, request, limit)
     if command == "list" or (command == "view" and path.is_dir()):
         if not path.is_dir():
             raise ValueError("expected a directory")
@@ -227,11 +251,29 @@ def _repo_operation(request):
     raise ValueError("unsupported editor operation")
 
 
-_TOOL_PROGRAM = "import json,sys\n" + inspect.getsource(_repo_operation) + """
+_TOOL_PROGRAM = "import json,sys\n" + file_listing_program() + "\n" + inspect.getsource(_repo_operation) + """
 try:
     print(_repo_operation(json.load(sys.stdin)))
 except (OSError, ValueError, TypeError, KeyError) as e:
     print('Tool error:', e)
+"""
+
+_CLEAR_VOLUME = """
+from pathlib import Path
+import shutil
+import sys
+mounts = {Path(m) for m in sys.argv[2:]}
+def clear(directory):
+    for item in directory.iterdir():
+        if item in mounts:
+            continue
+        if item.is_symlink() or not item.is_dir():
+            item.unlink()
+        elif any(item in m.parents for m in mounts):
+            clear(item)
+        else:
+            shutil.rmtree(item)
+clear(Path(sys.argv[1]))
 """
 
 _LOCATE = """
@@ -272,6 +314,7 @@ class LiveRepository:
         self.visible_tests = instance.get("visible_tests") or []
         if not isinstance(self.visible_tests, list) or not all(isinstance(x, str) for x in self.visible_tests):
             raise ValueError("visible_tests must be a list of repository-visible pytest paths")
+        self.instance = instance
         self.name = "nsp-live-" + uuid.uuid4().hex
         self.docker, self.timeout, self.repo = docker, timeout, None
 
@@ -282,26 +325,76 @@ class LiveRepository:
             raise RuntimeError("Docker operation failed: " + cp.stderr.decode("utf-8", "replace")[-3000:])
         return cp.stdout.decode("utf-8", "strict")
 
+    def _start(self, image):
+        self._docker(["run", "--detach", "--pull", "never", "--name", self.name,
+                      "--hostname", "nsp-task", "--network", "none", "--cap-drop", "ALL",
+                      "--security-opt", "no-new-privileges:true", "--pids-limit", "256",
+                      "--cpus", "2", "--memory", "8g", "--init", "--entrypoint", "/bin/sleep",
+                      image, "infinity"])
+
+    def _locate(self):
+        self.repo = self._docker(["exec", self.name, "python3", "-I", "-c", _LOCATE]).strip()
+        head = self._exec(["git", "rev-parse", "HEAD"]).strip()
+        if head.lower() != self.base_commit.lower():
+            raise ValueError("image checkout mismatch: expected %s, got %s" % (self.base_commit, head))
+
     def __enter__(self):
         try:
             if self.image_id:
                 actual = self._docker(["image", "inspect", "--format", "{{.Id}}", self.image]).strip()
                 if actual != self.image_id:
                     raise ValueError("local image ID differs from frozen ID")
-            self._docker(["run", "--detach", "--pull", "never", "--name", self.name, "--network", "none",
-                          "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "256",
-                          "--cpus", "2", "--memory", "8g", "--init", "--entrypoint", "/bin/sleep",
-                          self.image, "infinity"])
-            self.repo = self._docker(["exec", self.name, "python3", "-I", "-c", _LOCATE]).strip()
-            head = self._exec(["git", "rev-parse", "HEAD"]).strip()
-            if head.lower() != self.base_commit.lower():
-                raise ValueError("image checkout mismatch: expected %s, got %s" % (self.base_commit, head))
+            self._start(self.image)
+            self._locate()
             if self.final_patch():
                 raise ValueError("task image has tracked changes before the rollout")
         except BaseException:
-            self.__exit__(None, None, None)
+            self.__exit__(*sys.exc_info())
             raise
         return self
+
+    def _copy_volumes_to(self, clone):
+        # A Docker commit omits volumes declared by the task image. Copy those volumes
+        # into the clone's own anonymous mounts; ordinary writable image layers are already cloned.
+        def volumes(box):
+            mounts = json.loads(box._docker(["inspect", "--format", "{{json .Mounts}}", box.name])) or []
+            if any(m["Type"] != "volume" for m in mounts):
+                raise ValueError("Rollouts require private task containers without host bind mounts")
+            return {m["Destination"]: m["Name"] for m in mounts}
+
+        original, copied = volumes(self), volumes(clone)
+        if original.keys() != copied.keys() or set(original.values()) & set(copied.values()):
+            raise ValueError("The fork does not own its own image volumes")
+        for mount in sorted(original, key=lambda p: len(Path(p).parts)):
+            nested = [x for x in original if Path(mount) in Path(x).parents]
+            clone._docker(["exec", clone.name, "python3", "-I", "-c", _CLEAR_VOLUME, mount, *nested])
+            with tempfile.TemporaryFile() as archive:
+                subprocess.run([self.docker, "cp", "-a", self.name + ":" + mount.rstrip("/") + "/.", "-"],
+                               check=True, stdout=archive, timeout=300)
+                archive.seek(0)
+                subprocess.run([self.docker, "cp", "-a", "-", clone.name + ":" + mount],
+                               check=True, stdin=archive, timeout=300)
+
+    @contextlib.contextmanager
+    def fork(self, expected_patch):
+        """Clone the post-turn-0 root filesystem into a separate offline container at the same path."""
+        if not self.repo:
+            raise RuntimeError("Fork requires a running task container")
+        clone = LiveRepository(self.instance, docker=self.docker, timeout=self.timeout)
+        snapshot = "nsp-fork-" + uuid.uuid4().hex
+        self._docker(["commit", self.name, snapshot], timeout=300)
+        try:
+            try:
+                clone._start(snapshot)
+                self._copy_volumes_to(clone)
+                clone._locate()
+                if clone.repo != self.repo or clone.final_patch() != expected_patch:
+                    raise ValueError("Snapshot path or working tree differs before fork")
+                yield clone
+            finally:
+                clone.__exit__(*sys.exc_info())
+        finally:
+            self._docker(["image", "rm", snapshot], timeout=120)
 
     def __exit__(self, kind, value, tb):
         # Docker's CLI can time out while a child is active. Deleting its private container ends it.

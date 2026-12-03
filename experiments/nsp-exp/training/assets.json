@@ -23,10 +23,6 @@
       "source": "data/corpora/swe_redist_40/combo_redist_edit.jsonl",
       "sha256": "f0975ac476c27cb987dc2fea7a41e1c04e97f4fc53f0d15f2fabd1f9a1ba8590"
     },
-    "legacy_projection": {
-      "source": "data/corpora/swe_edit_combo/combo_nsp_edit.jsonl",
-      "sha256": "ff2d577689aca323187542744bc48ae90149c293ed8a68bbad83dc8ecfa296a3"
-    },
     "raw_teacher": {
       "source": "data/corpora/swe_late_edit_windows/edit_raw.jsonl",
       "sha256": "1d64c36df17524097f92e8bda602312255afed7a8190f32e4c22d30e20f8c25d"
@@ -36,5 +32,16 @@
       "sha256": "3fb47fd3c237edd04a7ea8ad393a8be4a77b47b17b889eb9700a9fe321013b9c"
     }
   },
-  "action_stream_sha256": "eec7cdbf012fc15fcce71928760c7e10c6490cac5efb9be2ec70771d3242066e"
+  "epoch_action_streams": {
+    "aligned_turn_samples": {
+      "encoded_sequences": 268,
+      "tokens": 23794,
+      "sha256": "eec7cdbf012fc15fcce71928760c7e10c6490cac5efb9be2ec70771d3242066e"
+    },
+    "whole_trajectories": {
+      "encoded_sequences": 68,
+      "tokens": 23794,
+      "sha256": "4bb3e324bc2fe3365278dbbd33f32aabc7d8cf10e4899c356f5eeac48df97487"
+    }
+  }
 }

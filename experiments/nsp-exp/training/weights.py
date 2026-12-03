@@ -48,11 +48,19 @@ def model_dir(bundle, arm, seed):
     return bundle / "adapters" / f"{arm}_s{seed}"
 
 
+def corpus_name(arm):
+    return "raw_teacher" if arm == "legacy_raw" else arm
+
+
 def params(arm, seed):
     if arm not in ARM_CORPUS or seed not in SEEDS:
         raise ValueError("Unknown treatment or seed")
-    return dict(COMMON, seed=seed, history_strip_prob=0.5, history_aug_mode="mixed",
-                supervise_end_tokens=True)
+    recipe = dict(COMMON, seed=seed, history_strip_prob=0.5, history_aug_mode="mixed",
+                  supervise_end_tokens=True)
+    if arm == "legacy_raw":
+        recipe.update(epochs=2, history_strip_prob=0.0, history_aug_mode="strip",
+                      tool_weight=1.0, end_token_weight=1.0)
+    return recipe
 
 
 def check_corpora(bundle):
@@ -69,8 +77,7 @@ def check_corpora(bundle):
         messages = [{k: v for k, v in m.items() if k != "reasoning_content" or m["role"] != "assistant"}
                     for m in row["messages"]]
         return row["id"], row["tools"], row["images"], messages
-    for arm in ARM_CORPUS:
-        group = rows[arm]
+    for arm, group in rows.items():
         if list(map(anchors, group)) != list(map(anchors, gold)):
             raise ValueError(f"{arm}: ordered actions or observations differ from the teacher")
         if [r["messages"] for r in group[40:]] != [r["messages"] for r in gold[40:]]:
@@ -91,18 +98,28 @@ def check_recipe(dest, arm, seed):
     for key, value in expected.items():
         if args.get(key) != value:
             raise ValueError(f"{dest}: training argument {key} differs from {value}")
-    if (diag["num_train_samples"], diag["total_opt_steps"], cfg["r"], cfg["lora_alpha"]) != (68, 51, 16, 32):
+    for key, name in (("train_jsonl", corpus_name(arm)), ("ref_train_jsonl", "raw_teacher"),
+                      ("val_jsonl", "validation")):
+        if Path(args[key]).name != f"{name}.jsonl":
+            raise ValueError(f"{dest}: wrong {key} for {arm}")
+    epochs = expected["epochs"]
+    if (diag["num_train_samples"], diag["total_opt_steps"], cfg["r"], cfg["lora_alpha"]) != (68, 17 * epochs, 16, 32):
         raise ValueError(f"{dest}: invalid fit dimensions")
     if args.get("apply_adaptive_policy") is not False or diag.get("adaptive_policy") is not None:
         raise ValueError(f"{dest}: this experiment uses a fixed recipe")
-    audits = diag["epoch_action_audits"]
-    if (len(audits) != 3 or any(r["epoch"] != i or r["turns"] != 268 or r["tokens"] != 23794
-                                for i, r in enumerate(audits, 1))):
-        raise ValueError(f"{dest}: incorrect action exposure across epochs")
-    if any(row["sha256"] != ASSETS["action_stream_sha256"] for row in audits):
-        raise ValueError(f"{dest}: ordered per-turn action token IDs changed")
+    encoding = "whole_trajectories" if arm == "legacy_raw" else "aligned_turn_samples"
+    expected_audit = ASSETS["epoch_action_streams"][encoding]
+    if diag["epoch_action_audits"] != [dict(expected_audit, epoch=i) for i in range(1, epochs + 1)]:
+        raise ValueError(f"{dest}: wrong action-token exposure or ordered token IDs for {encoding}")
     if cfg["peft_type"] != "LORA" or cfg["task_type"] != "CAUSAL_LM":
         raise ValueError(f"{dest}: invalid adapter type")
+    logs = diag["logs"]
+    if [row["step"] for row in logs] != list(range(1, 17 * epochs + 1)):
+        raise ValueError(f"{dest}: incomplete optimizer-step log")
+    scales = [row["slot_alphas"] for row in logs]
+    if any(set(scale) != {"alpha_think", "alpha_action", "alpha_end"} for scale in scales):
+        raise ValueError(f"{dest}: incomplete slot-matched loss weights")
+    return scales
 
 
 def training_identity():
@@ -116,7 +133,7 @@ def make_receipt(dest, arm, seed):
     write_json(dest / "receipt.json", {
         "experiment": DESIGN["id"], "arm": arm, "seed": seed, "source": "fresh_fit",
         "training_identity": training_identity(), "base": ASSETS["base_id"],
-        "corpus_sha256": ASSETS["corpora"][arm]["sha256"],
+        "corpus_sha256": ASSETS["corpora"][corpus_name(arm)]["sha256"],
         "sha256": {name: sha(dest / name) for name in CHECKPOINT_FILES},
     })
 
@@ -126,21 +143,26 @@ def check_one(dest, arm, seed):
         raise ValueError(f"{dest}: a new fit requires its training receipt")
     r = json.loads((dest / "receipt.json").read_text())
     if (r["experiment"], r["source"], r["arm"], r["seed"], r["base"], r["corpus_sha256"], r["training_identity"]) != (
-        DESIGN["id"], "fresh_fit", arm, seed, ASSETS["base_id"], ASSETS["corpora"][arm]["sha256"], training_identity()
+        DESIGN["id"], "fresh_fit", arm, seed, ASSETS["base_id"], ASSETS["corpora"][corpus_name(arm)]["sha256"], training_identity()
     ):
         raise ValueError(f"{dest}: invalid fit identity")
     for name in CHECKPOINT_FILES:
         checked(dest / name, r["sha256"][name])
-    check_recipe(dest, arm, seed)
+    return check_recipe(dest, arm, seed)
 
 
 def missing(bundle):
     todo = []
     for seed in SEEDS:
+        matched_scales = None
         for arm in ARM_CORPUS:
             dest = model_dir(bundle, arm, seed)
             if dest.exists():
-                check_one(dest, arm, seed)
+                scales = check_one(dest, arm, seed)
+                if arm != "legacy_raw":
+                    if matched_scales is not None and matched_scales != scales:
+                        raise ValueError(f"{dest}: paired Stage 2 slot weights differ at the same seed")
+                    matched_scales = scales
             else:
                 todo.append((arm, seed))
     return todo
@@ -189,7 +211,7 @@ def fit_one(bundle, arm, seed, env=None):
             stage = Path(td) / "fit"
             cmd = [
                 sys.executable, str(HERE / "train_lora_sft.py"), "--model-path", str(bundle / "base"),
-                "--train-jsonl", str(bundle / "corpora" / (arm + ".jsonl")),
+                "--train-jsonl", str(bundle / "corpora" / (corpus_name(arm) + ".jsonl")),
                 "--ref-train-jsonl", str(bundle / "corpora/raw_teacher.jsonl"),
                 "--val-jsonl", str(bundle / "corpora/validation.jsonl"), "--out-dir", str(stage),
             ]
@@ -236,7 +258,7 @@ def main():
     exp = sub.add_parser("export", help="stage private inputs from the source machine for transfer")
     exp.add_argument("--workspace", required=True, type=Path, help="parent containing adaptive-nsp and models")
     exp.add_argument("--hardlink", action="store_true", help="same-filesystem staging of read-only sources")
-    exp.add_argument("--corpora-only", action="store_true", help="stage just the five private JSONLs")
+    exp.add_argument("--corpora-only", action="store_true", help="stage the private training and validation JSONLs")
     check = sub.add_parser("check", help="verify the base, frozen corpora, and all present adapters")
     check.add_argument("--complete", action="store_true", help="return nonzero unless all 24 adapters are present")
     fit = sub.add_parser("fit")

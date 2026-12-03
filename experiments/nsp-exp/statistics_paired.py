@@ -1,161 +1,112 @@
-"""Repo-family paired sign flips, Holm tests and crossed family/fit confidence intervals.
-
-Taken from adaptive-nsp/src/thought_proj/closed_loop_swe.py. Call on a verified complete grid.
-"""
+"""Inference on complete paired family-by-training-seed grids."""
 from __future__ import annotations
 
 import math
-from collections import Counter, defaultdict
 from fractions import Fraction
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
 
-def exact_rational_sign_flip(diffs: Sequence[Fraction]) -> float:
-    """Exact two-sided sign-flip p-value via integer-scaled dynamic programming."""
-    nz = [d for d in diffs if d != 0]
-    if not nz:
-        return 1.0
-    scale = math.lcm(*(d.denominator for d in nz))
-    weights = [int(d * scale) for d in nz]
-    obs = abs(sum(weights))
-    counts: Counter[int] = Counter({0: 1})
-    for w in weights:
-        nxt: Counter[int] = Counter()
-        for tot, cnt in counts.items():
-            nxt[tot + w] += cnt
-            nxt[tot - w] += cnt
-        counts = nxt
-    tail = sum(cnt for tot, cnt in counts.items() if abs(tot) >= obs)
-    return float(tail / (2 ** len(weights)))
+def sign_flip(differences):
+    """Test the absolute paired sum using rational arithmetic for ties."""
+    nonzero = [Fraction(x) for x in differences if x]
+    n = len(nonzero)
+    common = math.lcm(*(v.denominator for v in nonzero))
+    integers = [int(v * common) for v in nonzero]
+    divisor = math.gcd(*integers) or 1
+    weights = [abs(w) // divisor for w in integers]
+    observed = abs(sum(integers)) // divisor
+    if observed == 0:
+        return {"method": "exact_zero_observed", "p_unadjusted": 1.0}
+    span = sum(weights)
+    if span <= 50_000:
+        # Symmetry gives two identical tails. Count only sign assignments in
+        # the lower subset-sum tail; all counts use Python (unbounded) integers.
+        limit = (span - observed) // 2
+        counts = np.zeros(limit + 1, dtype=object)
+        counts[0] = 1
+        for weight in weights:
+            if weight <= limit:
+                counts[weight:] += counts[:-weight]
+        return {"method": "exact_subset_sum", "p_unadjusted": 2 * sum(counts) / 2**n}
+    if n <= 16:
+        totals = [0]
+        for weight in weights:
+            totals = [v + sign * weight for v in totals for sign in (-1, 1)]
+        extremes = sum(abs(v) >= observed for v in totals)
+        return {"method": "exact_enumeration", "p_unadjusted": extremes / len(totals)}
+    draws = 200_000
+    rng = np.random.Generator(np.random.PCG64(42))
+    dtype = np.int64 if span <= np.iinfo(np.int64).max else object
+    vector = np.array(weights, dtype=dtype)
+    extremes = 0
+    for start in range(0, draws, 1024):
+        count = min(1024, draws - start)
+        signs = 2 * rng.integers(0, 2, size=(count, n), dtype=np.int8) - 1
+        extremes += int(np.count_nonzero(np.abs(signs @ vector) >= observed))
+    return {
+        "method": "monte_carlo_plus_one", "draws": draws, "seed": 42,
+        "extreme_draws": extremes, "p_unadjusted": (extremes + 1) / (draws + 1),
+    }
 
 
-def holm_adjust(p_values: Sequence[float]) -> List[float]:
-    """Holm-Bonferroni step-down familywise adjusted p-values."""
-    m = len(p_values)
-    order = sorted(range(m), key=lambda i: p_values[i])
-    adjusted = [0.0] * m
+def holm_adjust(p_values):
+    order = sorted(range(len(p_values)), key=lambda idx: p_values[idx])
+    adjusted = [0.0] * len(order)
     running_max = 0.0
     for rank, idx in enumerate(order):
-        val = min(1.0, p_values[idx] * (m - rank))
-        running_max = max(running_max, val)
+        running_max = max(running_max, min(1.0, p_values[idx] * (len(order) - rank)))
         adjusted[idx] = running_max
     return adjusted
 
 
-def evaluate_closed_loop_matrix(
-    records: Sequence[Dict[str, Any]],
-    *,
-    primary_history: str,
-    contrasts: Sequence[Tuple[str, str]],
-    n_bootstrap: int = 20000,
-    rng_seed: int = 42,
-) -> Dict[str, Any]:
-    """Aggregate paired closed-loop episodes by repository family with Holm & crossed bootstrap."""
-    by_hist: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for r in records:
-        by_hist[str(r["history_mode"])].append(r)
+def paired_contrast(left, right, seeds, *, cost=False, token_ratio=False):
+    """Each entry is the exact mean across issues in that family at that seed."""
+    diff = left - right
+    n_families, n_seeds = diff.shape
+    result = sign_flip([sum(row) / n_seeds for row in diff])
+    suffix = "tokens" if cost else "pp"
+    scale = 1 if cost else 100
+    diff = np.asarray(diff, dtype=float) * scale
+    result.update(
+        n_repo_families=n_families, seeds=seeds,
+        **{f"diff_{suffix}": round(float(diff.mean()), 6),
+           f"per_seed_diff_{suffix}": diff.mean(axis=0).round(6).tolist()},
+    )
+    ratio_samples = []
+    if token_ratio:
+        left = np.asarray(left, dtype=float)
+        right = np.asarray(right, dtype=float)
+        result["token_ratio"] = round(float(left.mean() / right.mean()), 6) if right.mean() else None
+        result["per_seed_token_ratio"] = [
+            round(float(a / b), 6) if b else None for a, b in zip(left.mean(axis=0), right.mean(axis=0))
+        ]
 
-    report: Dict[str, Any] = {"primary_history": primary_history, "by_history": {}}
-    for hmode, rows in sorted(by_hist.items()):
-        # Organize: arm -> repo_family -> issue -> seed -> resolved (0/1)
-        grid: Dict[str, Dict[str, Dict[str, Dict[int, int]]]] = defaultdict(
-            lambda: defaultdict(lambda: defaultdict(dict))
-        )
-        costs: Dict[str, Counter[str]] = defaultdict(Counter)
-        for r in rows:
-            arm = str(r["arm"])
-            fam = str(r["repo_family"])
-            iid = str(r["instance_id"])
-            seed = int(r["seed"])
-            grid[arm][fam][iid][seed] = int(bool(r["resolved"]))
-            costs[arm]["episodes"] += 1
-            costs[arm]["resolved"] += int(bool(r["resolved"]))
-            costs[arm]["generated_tokens"] += int(r.get("total_generated_tokens", 0))
-            costs[arm]["tool_calls"] += int(r.get("tool_calls_executed", 0))
-            costs[arm]["infra_errors"] += int(bool(r.get("infra_error")))
+    # Resample whole families and paired training seeds. Reuse those same
+    # indices for both arms, both histories and the numerator/denominator.
+    rng = np.random.default_rng(42)
+    family_means = diff.mean(axis=1)
+    family_samples, crossed_samples = [], []
+    for start in range(0, 20_000, 512):
+        size = min(512, 20_000 - start)
+        f = rng.integers(n_families, size=(size, n_families))
+        s = rng.integers(n_seeds, size=(size, n_seeds))
+        indices = (f[:, :, None], s[:, None, :])
+        family_samples.append(family_means[f].mean(axis=1))
+        crossed_samples.append(diff[indices].mean(axis=(1, 2)))
+        if token_ratio:
+            a = left[indices].mean(axis=(1, 2))
+            b = right[indices].mean(axis=(1, 2))
+            ratio_samples.append(np.divide(a, b, out=np.full(size, np.nan), where=b != 0))
 
-        arm_summary: Dict[str, Any] = {}
-        for arm, c in sorted(costs.items()):
-            eps = max(1, c["episodes"])
-            arm_summary[arm] = {
-                "episodes": c["episodes"],
-                "resolved": c["resolved"],
-                "issue_equal_rate_pct": round(100.0 * c["resolved"] / eps, 2),
-                "mean_generated_tokens": round(c["generated_tokens"] / eps, 1),
-                "mean_tool_calls": round(c["tool_calls"] / eps, 2),
-                "infra_errors": c["infra_errors"],
-            }
+    def interval(parts):
+        values = np.concatenate(parts)
+        if not np.all(np.isfinite(values)):
+            return None
+        return np.quantile(values, [0.025, 0.975]).round(6).tolist()
 
-        contrast_results: List[Dict[str, Any]] = []
-        raw_ps: List[float] = []
-        for left, right in contrasts:
-            if left not in grid or right not in grid:
-                continue
-            fams = sorted(set(grid[left].keys()) & set(grid[right].keys()))
-            if not fams:
-                continue
-            # Determine common seeds across all paired issues
-            common_seeds: Optional[Set[int]] = None
-            for fam in fams:
-                issues = sorted(set(grid[left][fam].keys()) & set(grid[right][fam].keys()))
-                for iid in issues:
-                    s_both = set(grid[left][fam][iid].keys()) & set(grid[right][fam][iid].keys())
-                    common_seeds = s_both if common_seeds is None else (common_seeds & s_both)
-            seeds = sorted(common_seeds or set())
-            if not seeds:
-                continue
-
-            # Build matrix M[fam_idx, seed_idx] = exact Fraction diff in resolved rate for that repo family & seed
-            mat_frac: List[List[Fraction]] = []
-            fam_mean_diffs: List[Fraction] = []
-            for fam in fams:
-                issues = sorted(set(grid[left][fam].keys()) & set(grid[right][fam].keys()))
-                row_fracs: List[Fraction] = []
-                for s in seeds:
-                    diff_sum = sum(grid[left][fam][iid][s] - grid[right][fam][iid][s] for iid in issues)
-                    row_fracs.append(Fraction(diff_sum, len(issues)))
-                mat_frac.append(row_fracs)
-                fam_mean_diffs.append(sum(row_fracs, Fraction(0)) / len(seeds))
-
-            p_exact = exact_rational_sign_flip(fam_mean_diffs)
-            raw_ps.append(p_exact)
-
-            mat_np = np.array([[float(x) * 100.0 for x in row] for row in mat_frac], dtype=float)
-            rng = np.random.default_rng(rng_seed)
-            n_f, n_s = mat_np.shape
-            f_idx = rng.integers(0, n_f, size=(n_bootstrap, n_f))
-            s_idx = rng.integers(0, n_s, size=(n_bootstrap, n_s))
-            # Joint bootstrap over repository families and paired seeds
-            boot_means = mat_np[f_idx[:, :, None], s_idx[:, None, :]].mean(axis=(1, 2))
-            ci_crossed = np.quantile(boot_means, [0.025, 0.975]).round(4).tolist()
-            fam_means_np = mat_np.mean(axis=1)
-            f_boot = rng.choice(fam_means_np, size=(n_bootstrap, n_f), replace=True).mean(axis=1)
-            ci_repo = np.quantile(f_boot, [0.025, 0.975]).round(4).tolist()
-
-            contrast_results.append(
-                {
-                    "left": left,
-                    "right": right,
-                    "n_repo_families": n_f,
-                    "n_seeds": n_s,
-                    "seeds": seeds,
-                    "diff_pp": round(float(mat_np.mean()), 4),
-                    "per_seed_diff_pp": [round(float(x), 4) for x in mat_np.mean(axis=0)],
-                    "repo_ci95_pp": ci_repo,
-                    "crossed_repo_seed_ci95_pp": ci_crossed,
-                    "p_exact": p_exact,
-                }
-            )
-
-        if raw_ps:
-            adj = holm_adjust(raw_ps)
-            for item, p_h in zip(contrast_results, adj):
-                item["p_holm"] = p_h
-
-        report["by_history"][hmode] = {
-            "arms": arm_summary,
-            "contrasts": contrast_results,
-        }
-    return report
+    result[f"repo_ci95_{suffix}"] = interval(family_samples)
+    result[f"crossed_repo_seed_ci95_{suffix}"] = interval(crossed_samples)
+    if token_ratio:
+        result["crossed_repo_seed_ci95_token_ratio"] = interval(ratio_samples)
+    return result

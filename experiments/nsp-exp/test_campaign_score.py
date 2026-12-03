@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from campaign import DESIGN, HERE, atomic_json, cells, row_path
-from campaign_score import compare_repeat, history_interactions, load_grid, preflight, score
+from campaign_score import compare_repeat, checksum, load_grid, preflight, score, summarize
 from live_backend import NOOP_PATCH
 from panel import digest
 
@@ -60,6 +60,12 @@ class ScoringTest(unittest.TestCase):
         for issue, arm, seed, history in cells(self.manifest, "dev"):
             iid = issue["instance_id"]
             content = f"{iid}/{arm}/{seed}/{history}"
+            turns = [
+                dict(turn_index=0, generated_tokens=29, tool_call={"name":"bash","arguments":{"command":"ls"}},
+                     tool_status="accepted", operation_kind="inspect", parse_note="ok"),
+                dict(turn_index=1, generated_tokens=35, tool_call={"name":"submit","arguments":{}},
+                     tool_status="accepted", operation_kind="submit", parse_note="ok"),
+            ]
             metadata = dict(
                 instance_id=iid,
                 repo_family=issue["repo_family"],
@@ -69,7 +75,9 @@ class ScoringTest(unittest.TestCase):
                 patch=content,
                 patch_sha256=hashlib.sha256(content.encode()).hexdigest(),
                 total_generated_tokens=64,
-                tool_calls_executed=2,
+                tool_calls_executed=2, total_turns=2, turns=turns, stop_reason="submitted",
+                shared_turn0_sha256=checksum(turns[0]), post_turn0_patch_sha256=hashlib.sha256(b"").hexdigest(),
+                logical_repo_path="/testbed", branch_order=["preserve", "strip"],
             )
             atomic_json(row_path(self.out, iid, arm, seed, history), metadata)
 
@@ -77,23 +85,19 @@ class ScoringTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incomplete grid"):
             load_grid(self.panel, self.out)
 
-    def test_history_interaction_sign_and_repo_weight(self):
-        rows = []
-        for issue, arm, seed, hist in cells(self.manifest, "dev"):
-            wins = arm == "v2_projection" and hist == "strip" and issue["repo_family"] == "b"
-            rows.append(
-                dict(
-                    instance_id=issue["instance_id"],
-                    repo_family=issue["repo_family"],
-                    arm=arm,
-                    seed=seed,
-                    history_mode=hist,
-                    resolved=wins,
-                )
-            )
-        (item,) = history_interactions(rows, [("v2_projection", "redist_projection")])
-        self.assertEqual(item["diff_pp"], 50)
-        self.assertEqual(item["per_seed_diff_pp"], [50, 50])
+    def test_fork_and_terminal_action_require_evidence(self):
+        self.episode_files()
+        path = row_path(self.out, "repo-0", "v2_projection", 42, "strip")
+        row = json.loads(path.read_text())
+        row["stop_reason"] = "tool_cap_reached"
+        atomic_json(path, row)
+        with self.assertRaisesRegex(ValueError, "Explicit submit"):
+            load_grid(self.panel, self.out)
+        row["stop_reason"] = "submitted"
+        row["logical_repo_path"] = "/other/checkout"
+        atomic_json(path, row)
+        with self.assertRaisesRegex(ValueError, "Histories do not share"):
+            load_grid(self.panel, self.out)
 
     def test_resume_checks_input_hashes_and_reports_repo_weight(self):
         self.episode_files()
@@ -115,35 +119,61 @@ class ScoringTest(unittest.TestCase):
         result = json.loads((self.out / "summary.json").read_text())
         summary = result["by_history"]["strip"]["arms"]["v2_projection"]
         self.assertEqual(result["episodes"], 48)
+        self.assertEqual(result["development_interface"]["v2_projection"]["shared_starts"], 6)
+        self.assertEqual(result["development_interface"]["v2_projection"]["valid_first_views"], 6)
+        self.assertEqual(summary["successful_submit"], 2)
         self.assertEqual(summary["repo_equal_rate_pct"], 50)
         self.assertEqual(summary["issue_equal_rate_pct"], 33.33)
         path = row_path(self.out, "repo-0", "redist_projection", 42, "strip")
         r = json.loads(path.read_text())
-        r["total_generated_tokens"] += 1
+        r["elapsed_seconds"] = 9.125
         atomic_json(path, r)
         with self.assertRaisesRegex(ValueError, "changed since official scoring"):
             score(self.args)
 
-    def test_primary_corrects_jointly_across_histories_and_excludes_the_legacy_arm(self):
-        from campaign_score import summarize
+    def test_primary_mixed_endpoints_and_interaction_direction(self):
         from statistics_paired import holm_adjust
         rows = []
         for i in range(8):
             for seed in DESIGN["paired_training_seeds"]:
                 for arm in DESIGN["primary"]["arm_ids"]:
                     for hist in ("preserve", "strip"):
-                        passed = arm == "v2_projection" and (hist == "preserve" or i < 4)
-                        rows.append(dict(instance_id=str(i), repo_family=str(i), seed=seed, arm=arm,
-                                         history_mode=hist, resolved=passed, total_prompt_tokens=0,
-                                         patch_nonempty=True, strict_valid_turns=1, total_turns=1,
-                                         stop_reason="done"))
+                        submitted = arm == "v2_projection" and hist == "preserve"
+                        rows.append(dict(
+                            instance_id=str(i), repo_family=str(i), seed=seed, arm=arm,
+                            history_mode=hist, resolved=True, successful_submit=submitted, explicitly_submitted=submitted,
+                            total_prompt_tokens=5, total_generated_tokens=8 if arm == "redist_projection" else 4,
+                            tool_calls_executed=2, patch_nonempty=True, actual_edit=True, any_valid_view=True, strict_valid_turns=2,
+                            total_turns=2, stop_reason="submitted" if submitted else "tool_cap_reached",
+                        ))
         report = summarize(rows, "primary")
-        main = [r for h in ("preserve", "strip") for r in report["by_history"][h]["contrasts"]
-                if r["right"] != "legacy_projection"]
-        self.assertEqual(len(main), 4)
-        self.assertEqual([r["p_holm_four"] for r in main], holm_adjust([r["p_exact"] for r in main]))
-        self.assertEqual(report["superiority_by_history"], {"preserve": True, "strip": False})
-        self.assertNotIn("superiority_by_history", summarize(rows, "repeat"))
+        submit, cost = report["confirmatory_tests"]
+        self.assertEqual((submit["metric"], submit["right"], submit["diff_pp"]), ("successful_submit", "legacy_raw", 100))
+        self.assertEqual((cost["diff_tokens"], cost["token_ratio"]), (-4, 0.5))
+        self.assertEqual(cost["crossed_repo_seed_ci95_token_ratio"], [0.5, 0.5])
+        self.assertTrue(submit["supports_direction"] and cost["supports_direction"])
+        self.assertEqual([r["p_holm_two"] for r in (submit, cost)],
+                         holm_adjust([submit["p_unadjusted"], cost["p_unadjusted"]]))
+        interactions = report["secondary_preserve_minus_strip_interactions"]
+        specific = {(r["right"], r["metric"]): r for r in interactions}
+        self.assertEqual(specific["legacy_raw","successful_submit"]["diff_pp"], 100)
+        self.assertEqual(specific["legacy_raw","working_tree"]["diff_pp"], 0)
+        self.assertNotIn("confirmatory_tests", summarize(rows, "repeat"))
+
+    def test_sign_flip_verifies_ties_and_bounds_large_rational_grids(self):
+        from fractions import Fraction
+        from itertools import product
+        from statistics_paired import sign_flip
+        simple = [Fraction(3, 5), Fraction(-3, 10), Fraction(6, 10), Fraction(0)]
+        observed = abs(sum(simple))
+        exact = sum(abs(sum(x*s for x, s in zip(simple, z))) >= observed
+                    for z in product((-1,1), repeat=len(simple))) / (2 ** len(simple))
+        self.assertEqual(sign_flip(simple)["p_unadjusted"], exact)
+        large = [Fraction(75_003 + i) for i in range(22)]
+        result = sign_flip(large)
+        self.assertEqual(result["method"], "monte_carlo_plus_one")
+        self.assertEqual(result["draws"], 200_000)
+        self.assertEqual(result["p_unadjusted"], (result["extreme_draws"] + 1) / 200001)
 
     def test_repeat_reports_flips_and_rejects_different_weights(self):
         from contextlib import ExitStack
@@ -157,7 +187,8 @@ class ScoringTest(unittest.TestCase):
             atomic_json(directory / "grades/identity.json", {"run_sha256": digest(directory / "run.json"),
                         "harness_commit": "abc", "dataset_sha256": "def"})
             metas.append((run, {}))
-        rows = [[dict(example, resolved=True)], [dict(example, resolved=False)]]
+        rows = [[dict(example, resolved=True, successful_submit=True, total_generated_tokens=52)],
+                [dict(example, resolved=False, successful_submit=False, total_generated_tokens=60)]]
         def compare():
             with ExitStack() as stack:
                 stack.enter_context(patch("campaign_score.load_grid", side_effect=metas))

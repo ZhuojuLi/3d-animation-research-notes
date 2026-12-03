@@ -60,37 +60,59 @@ class CampaignTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 panel.freeze(dataset, sheet, root / "bad", exclusions, 2, 2)
 
-    def test_completed_cell_resumes_without_any_regeneration(self):
+    def test_pair_publish_and_resume_together(self):
         from contextlib import nullcontext
         from hashlib import sha256
+        from rollout import trace_digest
 
-        job = (
-            dict(
-                instance_id="up__r-3",
-                repo_family="up/r",
-                problem_statement="Correct formatting",
-            ),
-            "raw_teacher",
-            42,
-            "strip",
-        )
-        box = nullcontext(object())
-        result = dict(patch="PATCH\n", patch_sha256=sha256(b"PATCH\n").hexdigest())
-        with (
-            tempfile.TemporaryDirectory() as tmp,
-            patch("live_backend.LiveRepository", return_value=box),
-            patch("rollout.VLLMGenerator"),
-            patch("rollout.run_episode", return_value=result) as gen,
-        ):
-            campaign.collect(job, "http://127.0.0.1:8100/v1", Path(tmp))
-            campaign.collect(job, "http://127.0.0.1:8100/v1", Path(tmp))
-            self.assertEqual(gen.call_count, 1)
-            path = campaign.row_path(Path(tmp), "up__r-3", "raw_teacher", 42, "strip")
+        issue = dict(instance_id="up__r-3", repo_family="up/r", problem_statement="Correct formatting")
+        order = ("strip", "preserve")
+        job = (issue, "raw_teacher", 42, order)
+        result = dict(patch="PATCH", patch_sha256=sha256(b"PATCH").hexdigest(),
+                      turns=[], shared_turn0_sha256=trace_digest(None), logical_repo_path="/testbed",
+                      post_turn0_patch_sha256=sha256(b"").hexdigest(), branch_order=list(order))
+        records = {h: dict(result, history_mode=h) for h in order}
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch("live_backend.LiveRepository", return_value=nullcontext(object())),
+              patch("rollout.VLLMGenerator"),
+              patch("rollout.run_fork_pair", side_effect=[RuntimeError("infra"), records]) as gen):
+            out = Path(tmp)
+            path = campaign.row_path(out, issue["instance_id"], "raw_teacher", 42, "strip")
+            with self.assertRaisesRegex(RuntimeError, "infra"):
+                campaign.collect(job, "http://127.0.0.1:8100/v1", out)
+            self.assertFalse(path.parent.exists())
+            for _ in range(2):
+                campaign.collect(job, "http://127.0.0.1:8100/v1", out)
+            self.assertEqual(gen.call_count, 2)
+            self.assertEqual({f.name for f in path.parent.iterdir()}, {"strip.json", "preserve.json"})
             saved = json.loads(path.read_text())
             saved["patch"] = "altered"
             campaign.atomic_json(path, saved)
-            with self.assertRaises(ValueError):
-                campaign.collect(job, "http://127.0.0.1:8100/v1", Path(tmp))
+            with self.assertRaisesRegex(ValueError, "Invalid forked record"):
+                campaign.collect(job, "http://127.0.0.1:8100/v1", out)
+
+    def test_balanced_adjacent_pairs_and_replay_assignment(self):
+        rows = [{"instance_id": f"task-{i}"} for i in range(8)]
+        manifest = dict(experiment=campaign.DESIGN["id"], primary=rows,
+                        design_sha256=campaign.digest(campaign.HERE / "design.json"),
+                        repeat_ids=["task-0", "task-3"])
+        def orders(grid):
+            jobs = list(campaign.cells(manifest, grid))
+            pairs = {}
+            for i in range(0, len(jobs), 2):
+                first, second = jobs[i:i + 2]
+                self.assertEqual(first[:3], second[:3])
+                self.assertEqual({first[3], second[3]}, {"preserve", "strip"})
+                pairs[first[0]["instance_id"], first[1], first[2]] = first[3]
+            return pairs
+        primary = orders("primary")
+        repeat = orders("repeat")
+        self.assertEqual(repeat, {k: primary[k] for k in repeat})
+        self.assertEqual(list(primary.values()).count("preserve"), len(primary) // 2)
+        for seed in campaign.DESIGN["paired_training_seeds"]:
+            for arm in campaign.DESIGN["primary"]["arm_ids"]:
+                self.assertEqual(sum(h == "strip" for (_, a, s), h in primary.items()
+                                     if a == arm and s == seed), len(rows) // 2)
 
 
 if __name__ == "__main__":

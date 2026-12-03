@@ -1,10 +1,11 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import live_backend as backend
 
@@ -32,6 +33,50 @@ class RepositoryToolsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checkout mismatch"):
                 box.__enter__()
             self.assertIn("rm", run.call_args.args[0])
+
+    def test_container_fork_preserves_path_and_cleans_up(self):
+        original = backend.LiveRepository({"instance_id": "toy", "base_commit": "a" * 40})
+        original.repo = "/testbed/toy"
+        clone = MagicMock()
+        clone.repo = original.repo
+        clone.final_patch.return_value = "edited"
+        with (patch.object(backend, "LiveRepository", return_value=clone),
+              patch.object(original, "_docker") as docker,
+              patch.object(original, "_copy_volumes_to") as volumes):
+            with self.assertRaisesRegex(RuntimeError, "generation failed"):
+                with original.fork("edited") as copy:
+                    self.assertIs(copy, clone)
+                    raise RuntimeError("generation failed")
+            snapshot = docker.call_args_list[0].args[0][2]
+            self.assertEqual(docker.call_args_list[0].args[0][:2], ["commit", original.name])
+            clone._start.assert_called_once_with(snapshot)
+            volumes.assert_called_once_with(clone)
+            clone.__exit__.assert_called_once()
+            self.assertEqual(docker.call_args_list[-1].args[0], ["image", "rm", snapshot])
+
+    @unittest.skipUnless(os.getenv("NSP_FORK_TEST_MANIFEST"), "requires a frozen dev manifest and target Docker")
+    def test_target_docker_fork(self):
+        import uuid
+
+        manifest = json.loads(Path(os.environ["NSP_FORK_TEST_MANIFEST"]).read_text())
+        case = manifest["dev"][0]
+        probe = ".nsp_fork_probe_" + uuid.uuid4().hex
+        with backend.LiveRepository(case) as base:
+            def edit(box, **args):
+                obs, done = box.execute_tool({"name": "str_replace_editor", "arguments": args})
+                self.assertFalse(done)
+                self.assertFalse(obs.startswith("Tool error:"), obs)
+                return obs
+            path = base.repo + "/" + probe
+            edit(base, command="create", path=path, file_text="first action")
+            state = base.final_patch()
+            with base.fork(state) as fork:
+                self.assertEqual(fork.repo, base.repo)
+                self.assertIn("first action", edit(fork, command="view", path=path))
+                edit(fork, command="str_replace", path=path, old_str="first action", new_str="branch edit")
+                self.assertNotEqual(fork.final_patch(), state)
+            self.assertIn("first action", edit(base, command="view", path=path))
+            self.assertEqual(base.final_patch(), state)
 
     def test_in_container_program_and_resulting_diff(self):
         with tempfile.TemporaryDirectory() as directory:
