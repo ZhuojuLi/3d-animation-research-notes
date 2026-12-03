@@ -14,7 +14,7 @@
 
 原有项目文件保留在本地；本仓库是单独整理的公开副本。历史原文只从归档中读取指定的 5 份研究笔记，没有上传原压缩包；本地下载核验的 42 篇 arXiv 论文原始 `paper.html`、`paper.txt` 与 `sources.json` 仅保留于本地工作区，公开仓库只发布中文精读 `README.md` 并链接至上游 `arxiv.org`。
 
-11 月 29 日补充两份实验报告后，3D 资料合计 191 份。12 月 3 日的 Adaptive-NSP v2 八卡 48 小时方案以单独的设计标识、训练配方、各输入的 SHA-256 和官方评分版本登记。训练、正式运行与独立复测各自保留凭据。[新实验方案](experiments/nsp-h100-day/README.md) · [权重交接](experiments/nsp-h100-day/weights.md)
+11 月 29 日补充两份实验报告后，3D 资料合计 191 份。12 月 3 日的 Adaptive-NSP v2 八卡 48 小时方案以单独的设计标识、训练配方、各输入的 SHA-256 和官方评分版本登记。训练、正式运行与独立复测各自保留凭据。[新实验方案](experiments/nsp-exp/README.md) · [权重交接](experiments/nsp-exp/weights.md)
 
 ## 整理时的改动
 

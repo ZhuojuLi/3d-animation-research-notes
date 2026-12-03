@@ -9,7 +9,7 @@
 | 想看什么 | 入口 |
 | --- | --- |
 | **SII × GAIR-NLP RSI 精读与红蓝后训练 RSI 知识库（2026-12-03 新增）**：`801-30B` 39 页全文精读、`Nex-N3`/`Nex-N2.6`/`ASI-Evolve`/`DataOrchestra` 核验与 27B 迁移裁决 | [**SII / GAIR-NLP RSI 精读**](research/sii-801-30b-rsi-2026/README.md) · [**Red-Blue 后训练 RSI 闭环知识库**](research/red-blue-post-training-rsi-flywheel-2026h2.md) |
-| **Adaptive-NSP v2 新仓库确认实验（8×H100，48 小时）**：4 组同配方从头训练，6 个训练种子，同时检验两种历史的真实修复，正式八卡实验待运行 | [实验方案](experiments/nsp-h100-day/README.md) · [训练与运行](experiments/nsp-h100-day/RUN.md) · [底模和语料](experiments/nsp-h100-day/weights.md) |
+| **Adaptive-NSP v2 新仓库确认实验（8×H100，48 小时）**：4 组同配方从头训练，6 个训练种子，同时检验两种历史的真实修复，正式八卡实验待运行 | [实验方案](experiments/nsp-exp/README.md) · [训练与运行](experiments/nsp-exp/RUN.md) · [底模和语料](experiments/nsp-exp/weights.md) |
 | **2026-11-29 实证实验最新突破：`256K+HCPF-Lite` 全参反杀 `384K`、10% 通用零增量包防遗忘、Frontier v3.0 与 `core20` 超时根因** | [**24 小时三大核心决策验证报告（Exp #1–#3）**](3d-animation-agent/reports/exp-24h-20261129/REPORT.md) · [result.json](3d-animation-agent/reports/exp-24h-20261129/result.json) · [9B 有界 Loss 加权 Mini-A/B](3d-animation-agent/reports/exp-9b-loss-weight-gpu38-20261129/REPORT.md) |
 | 论文列表、分类与 42 篇单篇精读 | [Paper list](PAPERS.md) |
 | 从项目与同源文献提炼的实战避坑经验 | [经验导读](LESSONS.md) |
