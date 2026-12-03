@@ -1,0 +1,11 @@
+{
+  "files": {
+    "h100-round3-corpora.tar.gz": {
+      "bytes": 574766,
+      "sha256": "a33c39f42e8613458c5b2e3c278e5b703e88485df331b15ad5f84959f0d0979f"
+    }
+  },
+  "private": true,
+  "repo": "lzhzju/nsp-h100-round3-corpora",
+  "revision": "83d8d0a642d5d8c787e59f646b981d0a4517353d"
+}

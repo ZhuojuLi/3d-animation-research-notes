@@ -14,7 +14,7 @@
 
 原有项目文件保留在本地；本仓库是单独整理的公开副本。历史原文只从归档中读取指定的 5 份研究笔记，没有上传原压缩包；本地下载核验的 42 篇 arXiv 论文原始 `paper.html`、`paper.txt` 与 `sources.json` 仅保留于本地工作区，公开仓库只发布中文精读 `README.md` 并链接至上游 `arxiv.org`。
 
-11 月 29 日补充两份实验报告后，3D 资料合计 191 份。12 月 4 日依照 Fresh-CL-48 第三轮分叉结果修订 Adaptive-NSP v2 八卡方案。设计文件固定本地证据哈希、三个等配方臂、旧配方强 Raw、六个训练种子及官方评分版本。ModelScope 收据记录底模和第三轮的 12 个参考适配器。正式八卡实验的 24 次独立训练、两项主检验与同权重复运行另留凭据。[实验方案](experiments/nsp-exp/README.md) · [权重交接](experiments/nsp-exp/weights.md)
+11 月 29 日补充两份实验报告后，3D 资料合计 191 份。12 月 4 日依照 Fresh-CL-48 第三轮分叉结果修订 Adaptive-NSP v2 八卡方案。设计文件固定本地证据哈希、三个等配方臂、旧配方强 Raw、六个训练种子及官方评分版本。ModelScope 收据记录底模和第三轮的 12 个参考适配器。独立私有 GitHub 仓保存四份训练与验证语料，本仓的[语料收据](experiments/nsp-exp/github-corpora.json)记录固定提交、压缩包大小和 SHA-256。正式八卡实验的 24 次独立训练、两项主检验与同权重复运行另留凭据。[实验方案](experiments/nsp-exp/README.md) · [权重交接](experiments/nsp-exp/weights.md)
 
 ## 整理时的改动
 

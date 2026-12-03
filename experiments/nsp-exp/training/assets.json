@@ -14,6 +14,11 @@
     "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
     "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
   },
+  "corpus_archive": {
+    "filename": "h100-round3-corpora.tar.gz",
+    "bytes": 574766,
+    "sha256": "a33c39f42e8613458c5b2e3c278e5b703e88485df331b15ad5f84959f0d0979f"
+  },
   "corpora": {
     "v2_projection": {
       "source": "data/corpora/adaptive_nsp_v2/combo_adaptive_v2_edit.jsonl",

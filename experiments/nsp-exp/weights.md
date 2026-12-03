@@ -2,17 +2,24 @@
 
 正式实验用同一份 Qwen3-8B BF16 底模和四份私有 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](training/assets.json) · [冻结设计](design.json)
 
-## 下载已发布的权重
+## 下载底模并导入正式训练语料
 
-在 H100 节点安装 `modelscope-hub==0.7.2`，用有仓库读取权限的账号运行 `ms-hub login`。底模可从项目私有镜像或 Qwen 官方公开仓取得，两份模型及 tokenizer 的 12 个文件哈希一致。项目镜像固定提交为 `a36a3869cd8c7f8e68dac21e31e8b1ba12950f28`，官方版本为 `26028140be3ee69b82b1d1450179ab71bb1121b9`。[项目底模](https://modelscope.cn/models/lzhzju/nsp-v2-h100-qwen3-8b-base) · [官方底模](https://modelscope.cn/models/Qwen/Qwen3-8B) · [底模收据](modelscope-base.json)
+在 H100 节点安装 GitHub CLI（`gh`）和 ModelScope 客户端。用具有私有语料仓读取权限的 GitHub 账号运行 `gh auth login`。两条下载命令分别从 ModelScope 获取 Qwen3-8B 底模，从私有 GitHub 仓的固定提交获取 `h100-round3-corpora.tar.gz`。脚本核对压缩包和每份 JSONL 的 SHA-256，再将四份文件安装到 `$H100_BUNDLE/corpora/`。[私有 GitHub 语料仓](https://github.com/lzhzju/nsp-h100-round3-corpora) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](training/assets.json)
 
 ```bash
 python -m pip install 'modelscope-hub==0.7.2'
 ms-hub login
+gh auth login --hostname github.com
 python modelscope_weights.py --bundle "$H100_BUNDLE"
+python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora
+python training/weights.py check --bundle "$H100_BUNDLE"
 ```
 
-使用公开仓时，在最后一条命令末尾加 `--source official`。如要复核本地已做完的四臂分叉实验，可另行获取四种方法各自的 42、123、777 三个种子，共 12 个原始 LoRA。命令从固定提交 `4e807ce0d3f6dead72340ac10cad11329f577c51` 下载，检查 12 对 PEFT 权重和配置，以及模型卡和清单，共 26 个文件，校验通过后才写入 `reference/`。正式训练从 `base/` 启动，正式服务按新训练收据从 `adapters/` 加载。[Round 3 参考权重私有仓](https://modelscope.cn/models/lzhzju/nsp-round3-qwen3-8b-reference-lora) · [逐文件收据与固定提交](modelscope-round3-reference.json)
+默认的底模下载需要项目私有底模仓的读取权限。选择 Qwen 官方公开底模时，在底模下载命令末尾加 `--source official`。项目底模固定提交为 `a36a3869cd8c7f8e68dac21e31e8b1ba12950f28`，官方版本为 `26028140be3ee69b82b1d1450179ab71bb1121b9`，两份模型及 tokenizer 的 12 个文件哈希一致。[项目底模](https://modelscope.cn/models/lzhzju/nsp-v2-h100-qwen3-8b-base) · [官方底模](https://modelscope.cn/models/Qwen/Qwen3-8B) · [底模收据](modelscope-base.json)
+
+## 复核历史结果时下载参考 LoRA
+
+如要复核已做完的四臂分叉实验，使用有参考权重仓读取权限的账号，可另行获取四种方法各自的 42、123、777 三个种子，共 12 个原始 LoRA。命令从固定提交 `4e807ce0d3f6dead72340ac10cad11329f577c51` 下载，检查 12 对 PEFT 权重和配置，以及模型卡和清单，共 26 个文件，校验通过后才写入 `reference/`。正式训练从 `base/` 启动，正式服务按新训练收据从 `adapters/` 加载。[Round 3 参考权重私有仓](https://modelscope.cn/models/lzhzju/nsp-round3-qwen3-8b-reference-lora) · [逐文件收据与固定提交](modelscope-round3-reference.json)
 
 ```bash
 python modelscope_weights.py --bundle "$H100_BUNDLE" --reference-adapters
@@ -27,12 +34,20 @@ python modelscope_weights.py --bundle "$H100_BUNDLE" --reference-adapters
 | `redist_projection.jsonl` | 相同动作下的 ReDiST 轨迹，加 28 条共用的后期编辑示范 |
 | `validation.jsonl` | 15 条验证轨迹，用于记录各轮损失 |
 
-各实验臂使用离线准备好的轨迹。源机已将四个文件放在论文工作区的 `h100-round3-inputs/corpora/`，并打包为 `h100-round3-corpora.tar.gz`。用项目私有渠道把压缩包交给 H100 操作者，在新 bundle 中解包。包大小为 574,766 字节，SHA-256 如下。脚本还会逐项校验输入文件。[来源路径与单文件摘要](training/assets.json)
+离线节点也可以使用同一压缩包。在联网的交接机上从私有 GitHub 仓检出收据列明的提交，校验 574,766 字节的压缩包后传入目标节点。以下示例使用 Git 的 HTTPS 凭据访问私有仓。已配置 SSH 密钥的账号可换用 `git@github.com:lzhzju/nsp-h100-round3-corpora.git`。论文工作区根目录中已有相同压缩包。[固定版本收据](github-corpora.json)
 
 ```bash
-echo 'a33c39f42e8613458c5b2e3c278e5b703e88485df331b15ad5f84959f0d0979f  h100-round3-corpora.tar.gz' | sha256sum -c -
-mkdir -p "$H100_BUNDLE"
-tar -xzf h100-round3-corpora.tar.gz -C "$H100_BUNDLE"
+set -e
+git clone https://github.com/lzhzju/nsp-h100-round3-corpora.git "$WORK/nsp-h100-round3-corpora"
+CORPORA_REV=$(python -c 'import json; print(json.load(open("github-corpora.json"))["revision"])')
+git -C "$WORK/nsp-h100-round3-corpora" checkout --detach "$CORPORA_REV"
+(cd "$WORK/nsp-h100-round3-corpora" && echo 'a33c39f42e8613458c5b2e3c278e5b703e88485df331b15ad5f84959f0d0979f  h100-round3-corpora.tar.gz' | sha256sum -c -)
+```
+
+在目标节点将下例中的路径替换为实际收到的文件位置。导入命令会核对整包大小、摘要和解包后的四份文件。
+
+```bash
+python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora-archive /path/to/h100-round3-corpora.tar.gz
 ```
 
 如需再次导出，将 `PAPER_WORKSPACE` 指向包含 `adaptive-nsp/` 和 `models/` 的论文工作区，目的地使用新路径。去掉 `--corpora-only` 可同时导出底模。[导出及校验代码](training/weights.py)

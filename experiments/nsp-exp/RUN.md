@@ -36,7 +36,7 @@ NSP_FORK_TEST_MANIFEST="$WORK/dev.json" python -m unittest -v \
 
 ## 2. 从底模重训四臂并启动服务
 
-将 `v2_projection.jsonl`、`raw_teacher.jsonl`、`redist_projection.jsonl` 和 `validation.jsonl` 放入 `$H100_BUNDLE/corpora/`，从固定 ModelScope 快照获取 Qwen3-8B 底模。四臂均用 68 条训练轨迹，由同一底模按 42、123、777、2027、4099、8191 六粒种子分别重训，共 24 个 LoRA。[语料哈希](training/assets.json) · [权重下载与交接](weights.md)
+在目标节点从 ModelScope 下载固定版本的 Qwen3-8B 底模，从私有 GitHub 语料仓下载三份训练 JSONL 和一份验证 JSONL。底模默认使用项目私有模型仓，选择 Qwen 官方公开底模时可给底模下载命令加 `--source official`。语料下载使用具有该仓读取权限的 GitHub 账号。四臂均用 68 条训练轨迹，由同一底模按 42、123、777、2027、4099、8191 六个种子分别重训，共 24 个 LoRA。[私有 GitHub 语料仓](https://github.com/lzhzju/nsp-h100-round3-corpora) · [固定提交](github-corpora.json) · [客户端安装与离线交接](weights.md)
 
 | 训练臂 | 语料 | 每个种子的训练 |
 |---|---|---|
@@ -47,7 +47,10 @@ NSP_FORK_TEST_MANIFEST="$WORK/dev.json" python -m unittest -v \
 
 ```bash
 set -e
+ms-hub login
+gh auth login --hostname github.com
 python modelscope_weights.py --bundle "$H100_BUNDLE"
+python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora
 python training/weights.py check --bundle "$H100_BUNDLE"
 python training/weights.py fit-missing --bundle "$H100_BUNDLE" --devices 0,1,2,3,4,5,6,7
 python training/weights.py check --bundle "$H100_BUNDLE" --complete
