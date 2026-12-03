@@ -1,4 +1,4 @@
-"""Download the pinned Qwen base, private training corpora or Round 3 reference adapters."""
+"""Stage the pinned Qwen base, bundled training corpora or Round 3 reference adapters."""
 import argparse
 import fcntl
 import json
@@ -16,20 +16,6 @@ from training.weights import ASSETS, DESIGN, checked
 CORPORA_ARCHIVE = ASSETS["corpus_archive"]["filename"]
 
 
-def corpus_receipt():
-    path = Path(__file__).with_name("github-corpora.json")
-    if not path.is_file():
-        raise ValueError("No pinned GitHub corpus receipt is available. Use --corpora-archive PATH with the private archive.")
-    receipt = json.loads(path.read_text())
-    if (receipt["repo"] != "lzhzju/nsp-h100-round3-corpora"
-            or receipt["private"] is not True or not re.fullmatch(r"[0-9a-f]{40}", receipt["revision"])):
-        raise ValueError("Expected the pinned private Round 3 GitHub repository")
-    record = receipt["files"][CORPORA_ARCHIVE]
-    if any(record[k] != ASSETS["corpus_archive"][k] for k in ("bytes", "sha256")):
-        raise ValueError("Corpus release does not match the registered training archive")
-    return receipt
-
-
 def check_corpus_archive(path):
     if path.stat().st_size != ASSETS["corpus_archive"]["bytes"]:
         raise ValueError("Corpus archive size differs from its registered size")
@@ -37,11 +23,8 @@ def check_corpus_archive(path):
 
 
 def download_corpora(bundle, local_archive=None):
-    receipt = None
-    if local_archive is None:
-        receipt = corpus_receipt()
-    else:
-        check_corpus_archive(local_archive)
+    archive = local_archive if local_archive is not None else Path(__file__).resolve().with_name(CORPORA_ARCHIVE)
+    check_corpus_archive(archive)
     expected = {f"{key}.jsonl": spec["sha256"] for key, spec in ASSETS["corpora"].items()}
     bundle.mkdir(parents=True, exist_ok=True)
     dest = bundle / "corpora"
@@ -60,22 +43,7 @@ def download_corpora(bundle, local_archive=None):
                 missing.append(name)
         if missing:
             with TemporaryDirectory(dir=bundle) as temp:
-                folder = Path(temp)
-                archive = local_archive
-                if archive is None:
-                    archive = folder / CORPORA_ARCHIVE
-                    endpoint = f"repos/{receipt['repo']}/contents/{CORPORA_ARCHIVE}?ref={receipt['revision']}"
-                    with archive.open("xb") as out:
-                        os.fchmod(out.fileno(), 0o600)
-                        try:
-                            subprocess.run(["gh", "api", "--hostname", "github.com", "-H",
-                                            "Accept: application/vnd.github.raw+json", endpoint],
-                                           stdout=out, check=True)
-                        except FileNotFoundError as error:
-                            raise ValueError("GitHub CLI (gh) is required for --corpora. "
-                                             "Use --corpora-archive PATH with the private archive from Git.") from error
-                    check_corpus_archive(archive)
-                stage = folder / "corpora"
+                stage = Path(temp) / "corpora"
                 stage.mkdir(mode=0o700)
                 with tarfile.open(archive, "r:gz") as pack:
                     members = pack.getmembers()
@@ -138,14 +106,14 @@ def main():
     mode.add_argument("--reference-adapters", action="store_true",
                       help="download archived development references under bundle/reference")
     mode.add_argument("--corpora", action="store_true",
-                      help="download the four private JSONLs from pinned GitHub under bundle/corpora")
+                      help="install the four verified JSONLs from the archive bundled with this checkout")
     mode.add_argument("--corpora-archive", type=Path, metavar="PATH",
-                      help="install the four verified JSONLs from a local private archive")
+                      help="install the four verified JSONLs from an explicit archive path")
     args = parser.parse_args()
     if args.corpora or args.corpora_archive is not None:
         try:
             download_corpora(args.bundle.resolve(), args.corpora_archive)
-        except (OSError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as error:
+        except (OSError, ValueError, tarfile.TarError) as error:
             parser.exit(1, f"{error}\n")
         return
     if args.reference_adapters:

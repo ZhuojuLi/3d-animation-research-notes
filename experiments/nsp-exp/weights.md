@@ -1,15 +1,14 @@
-# Round 3 八卡实验的权重与私有语料
+# Round 3 八卡实验的权重与训练语料
 
-正式实验用同一份 Qwen3-8B BF16 底模和四份私有 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](training/assets.json) · [冻结设计](design.json)
+正式实验用同一份 Qwen3-8B BF16 底模和本仓库中的四份 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](training/assets.json) · [冻结设计](design.json)
 
 ## 下载底模并导入正式训练语料
 
-在 H100 节点安装 GitHub CLI（`gh`）和 ModelScope 客户端。用具有私有语料仓读取权限的 GitHub 账号运行 `gh auth login`。两条下载命令分别从 ModelScope 获取 Qwen3-8B 底模，从私有 GitHub 仓的固定提交获取 `h100-round3-corpora.tar.gz`。脚本核对压缩包和每份 JSONL 的 SHA-256，再将四份文件安装到 `$H100_BUNDLE/corpora/`。[私有 GitHub 语料仓](https://github.com/lzhzju/nsp-h100-round3-corpora) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](training/assets.json)
+在目标节点克隆本公开仓库后，进入 `experiments/nsp-exp/`。使用 ModelScope 客户端下载底模。`--corpora` 从当前仓库副本读取随附的压缩包，核对整包及四份 JSONL 的 SHA-256，再将文件安装到 `$H100_BUNDLE/corpora/`。该步骤可离线运行。[语料压缩包](h100-round3-corpora.tar.gz) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](training/assets.json)
 
 ```bash
 python -m pip install 'modelscope-hub==0.7.2'
 ms-hub login
-gh auth login --hostname github.com
 python modelscope_weights.py --bundle "$H100_BUNDLE"
 python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora
 python training/weights.py check --bundle "$H100_BUNDLE"
@@ -25,7 +24,7 @@ python training/weights.py check --bundle "$H100_BUNDLE"
 python modelscope_weights.py --bundle "$H100_BUNDLE" --reference-adapters
 ```
 
-## 私有语料
+## 训练与验证语料
 
 | 文件 | 内容与用途 |
 |---|---|
@@ -34,17 +33,7 @@ python modelscope_weights.py --bundle "$H100_BUNDLE" --reference-adapters
 | `redist_projection.jsonl` | 相同动作下的 ReDiST 轨迹，加 28 条共用的后期编辑示范 |
 | `validation.jsonl` | 15 条验证轨迹，用于记录各轮损失 |
 
-离线节点也可以使用同一压缩包。在联网的交接机上从私有 GitHub 仓检出收据列明的提交，校验 574,766 字节的压缩包后传入目标节点。以下示例使用 Git 的 HTTPS 凭据访问私有仓。已配置 SSH 密钥的账号可换用 `git@github.com:lzhzju/nsp-h100-round3-corpora.git`。论文工作区根目录中已有相同压缩包。[固定版本收据](github-corpora.json)
-
-```bash
-set -e
-git clone https://github.com/lzhzju/nsp-h100-round3-corpora.git "$WORK/nsp-h100-round3-corpora"
-CORPORA_REV=$(python -c 'import json; print(json.load(open("github-corpora.json"))["revision"])')
-git -C "$WORK/nsp-h100-round3-corpora" checkout --detach "$CORPORA_REV"
-(cd "$WORK/nsp-h100-round3-corpora" && echo 'a33c39f42e8613458c5b2e3c278e5b703e88485df331b15ad5f84959f0d0979f  h100-round3-corpora.tar.gz' | sha256sum -c -)
-```
-
-在目标节点将下例中的路径替换为实际收到的文件位置。导入命令会核对整包大小、摘要和解包后的四份文件。
+压缩包大小为 574,766 字节。只收到压缩包的节点可通过 `--corpora-archive` 指定本地路径，使用同一组哈希完成校验和导入。[语料压缩包](h100-round3-corpora.tar.gz) · [公开仓固定版本收据](github-corpora.json)
 
 ```bash
 python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora-archive /path/to/h100-round3-corpora.tar.gz
@@ -54,7 +43,7 @@ python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora-archive /path/to/
 
 ```bash
 python training/weights.py export --workspace "$PAPER_WORKSPACE" \
-  --corpora-only --bundle /path/to/new-private-inputs
+  --corpora-only --bundle /path/to/new-inputs
 ```
 
 ## 训练 24 个正式适配器
