@@ -192,6 +192,20 @@
 
 ## 非 arXiv 材料、RSI 开源体系与大厂工程博客
 
+### RSIGym 与 2026 H2 SFT 后思维链过长（Overthinking）治理专题（2026-12-03 新增）
+
+| 论文 / 开源项目 | 编号 / 仓库链接 | 发表时间 | 核心关注点 | 笔记入口 |
+| --- | --- | :---: | --- | --- |
+| **RSIGym** (*A Flexible Environment for Recursive Self-Improvement*) | [arXiv:2610.10310](https://arxiv.org/abs/2610.10310) · [evolvent-ai/RSIGym](https://github.com/evolvent-ai/RSIGym) | 2026.10 | EaaS 5+1 服务化 RSI 环境、Data/Harness/Joint 三轨、`RSI-Index`（Opus 5 `0.4809`）与 `$500` 硬预算实证 | [专题深拆](research/rsigym-and-post-sft-cot-length-control-20261203/01-rsigym-deep-dive.md) |
+| **StratEdit** (*Curing Overthinking via 0.3% Weight Edits Without RL*) | [arXiv:2612.04220](https://arxiv.org/abs/2612.04220) | 2026.12 | 免 RL / 免标注静态编辑 `<0.3%` 长度耦合 Fisher 权重，砍长 `57%`、Qwen3.5-35B-A3B 盲测 MATH `+10.1pp` | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **Concise-9B** (*Removing the Slack from a Reasoning Model's Thinking*) | [arXiv:2611.02278](https://arxiv.org/abs/2611.02278) | 2026.11 | 定位 `54%–64%` 答后 thinking slack；2 轮最短正确 On-Policy RFT 砍长至 `0.66×` 且 8,983 题精度等效 | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **PRFT** (*Prefix Rejection Fine-Tuning for Multimodal Reasoning Distillation*) | [arXiv:2611.37223](https://arxiv.org/abs/2611.37223) · [showlab/PRFT](https://github.com/showlab/PRFT) | 2026.11 | 前缀 KV 单步探测救回超时正例、切除多模态视觉尾循环；Qwen3.5-4B/9B `+6.7%/+4.7%` 且长度砍半 | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **Muted Distillation** (*Sealing Reasoning from Teacher Unlocks Token-Efficient Agents*) | [arXiv:2611.28445](https://arxiv.org/abs/2611.28445) | 2026.11 | 多轮 Agent OPD 中向教师隐藏学生 `<think>`（优于单纯 loss mask），token `-53%/-57%`、SpreadsheetBench `+4.8pp` | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **AES** (*Adaptive Entropy-Sparing for Efficient Reasoning*) | [arXiv:2611.11901](https://arxiv.org/abs/2611.11901) | 2026.11 (NeurIPS'26) | 按 token 熵赦免前期关键推理转折、专罚超长尾部冗余分支，减长最高 `52.9%` 且均分 `+3.8%` | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **DASH** (*Know When to Stop: Segment-Level Credit Assignment*) | [arXiv:2607.00482](https://arxiv.org/abs/2607.00482) | 2026.07 | 基于中间答案承诺点做段级漂移感知优势塑形，免 PRM 抑制答对后自我推翻（`59.45%` > GRPO `56.95%`） | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **STP & OTBench** (*Pareto Frontiers of Optimal Reasoning Termination*) | [arXiv:2610.13570](https://arxiv.org/abs/2610.13570) | 2026.10 | 逐步截断探测（STP）与 70.5B token 的 OTBench，统一标定 Routing / Fixed Budget / Early Exit 帕累托前沿 | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+| **CoT Monitorability under Length Penalties** | [arXiv:2607.09786](https://arxiv.org/abs/2607.09786) | 2026.07 | 粗暴长度惩罚将 Qwen3 压至 `30%–60%` 会使外部审计对偏置线索检出率骤降 `7–35pp` | [专题综述](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
+
 ### SII × GAIR-NLP × Xinxu AI RSI 与数据闭环体系（2026-12-03 新增）
 
 | 论文 / 开源项目 | 编号 / 仓库链接 | 阅读状态 | 核心关注点 | 笔记入口 |

@@ -2,12 +2,13 @@
 
 围绕 **代码驱动的 3D 场景与动画（Blender `bpy` + Three.js）、2D Web 多文件交互动画、CadQuery 参数化建模与工业装配、多模态长程 Agent 数据构造、Option 2 全链路 `Static YaRN 1.5×` 不切分硬训 `384K` + `256K` 统一沙盒，以及 SFT 后确定性 Repair-RL 与 256K RFT 收敛方案**，整理已有论文精读、大厂技术复盘、工程经验和实验记录。
 
-仓库更新于 **2026-12-03**。在 11 月 29 日整理的 191 份 3D 动画与后训练资料基础上，新增 **SII × GAIR-NLP × Xinxu AI 体系 RSI 精读（`801-30B` 39 页全文 + `Nex-N3` / `Nex-N2.6` / `ASI-Evolve` / `DataOrchestra`）** 与 **2026 H2 红蓝双边对抗后训练 RSI 闭环知识库**。NSP 实验的代码、权重和运行状态单列如下。
+仓库更新于 **2026-12-03**。在 11 月 29 日整理的 191 份 3D 动画与后训练资料基础上，新增 **RSIGym（`arXiv:2610.10310`）架构深拆与 2026 H2 SFT 后思维链过长（Overthinking）治理全景**、**SII × GAIR-NLP × Xinxu AI 体系 RSI 精读（`801-30B` 39 页全文 + `Nex-N3` / `Nex-N2.6` / `ASI-Evolve` / `DataOrchestra`）** 与 **2026 H2 红蓝双边对抗后训练 RSI 闭环知识库**。NSP 实验的代码、权重和运行状态单列如下。
 
 ## 从这里开始
 
 | 想看什么 | 入口 |
 | --- | --- |
+| **RSIGym 架构深拆与 2026 H2 SFT 后思维链过长治理（2026-12-03 新增）**：`RSIGym`（`2610.10310`）EaaS 五微服务/三轨/`RSI-Index` 精确验算，以及 `StratEdit`/`Concise-9B`/`PRFT`/`Muted Distillation`/`AES`/`DASH`/`STP` 与 `2607.09786` 监控红线 | [**总览与工程裁决**](research/rsigym-and-post-sft-cot-length-control-20261203/README.md) · [01 · RSIGym 深拆](research/rsigym-and-post-sft-cot-length-control-20261203/01-rsigym-deep-dive.md) · [02 · 2026 H2 CoT 控长全景](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
 | **SII × GAIR-NLP RSI 精读与红蓝后训练 RSI 知识库（2026-12-03 新增）**：`801-30B` 39 页全文精读、`Nex-N3`/`Nex-N2.6`/`ASI-Evolve`/`DataOrchestra` 核验与 27B 迁移裁决 | [**SII / GAIR-NLP RSI 精读**](research/sii-801-30b-rsi-2026/README.md) · [**Red-Blue 后训练 RSI 闭环知识库**](research/red-blue-post-training-rsi-flywheel-2026h2.md) |
 | **Adaptive-NSP v2 新仓库确认实验（8×H100，48 小时）**：4 组同配方从头训练，6 个训练种子，同时检验两种历史的真实修复，正式八卡实验待运行 | [实验方案](experiments/nsp-exp/README.md) · [训练与运行](experiments/nsp-exp/RUN.md) · [底模和语料](experiments/nsp-exp/weights.md) |
 | **2026-11-29 实证实验最新突破：`256K+HCPF-Lite` 全参反杀 `384K`、10% 通用零增量包防遗忘、Frontier v3.0 与 `core20` 超时根因** | [**24 小时三大核心决策验证报告（Exp #1–#3）**](3d-animation-agent/reports/exp-24h-20261129/REPORT.md) · [result.json](3d-animation-agent/reports/exp-24h-20261129/result.json) · [9B 有界 Loss 加权 Mini-A/B](3d-animation-agent/reports/exp-9b-loss-weight-gpu38-20261129/REPORT.md) |
