@@ -1,0 +1,21 @@
+{
+  "dataset_revision": "babb27e45e072219195db7a744bbf0d3c1a36e56",
+  "shard_sha256": {
+    "test": "a7f7fc68f2f0e43a692a904687f0a6f6c1915aa840284fc73ef7efc62ce4c3dd",
+    "full0": "52fb04726a37c6fee8f2b333848dc2dcdd80cd2837b61f83fdf4e189e566b454",
+    "full1": "b8cd02f881baf1621b6ed17a2980f82a002d7e895c45c8653b0b696467dbf72e"
+  },
+  "full_rows": 1888,
+  "old_test_rows": 1000,
+  "stage": "metadata_only_before_scope_review_alias_review_and_gold_noop_preflight",
+  "groups": {
+    "new_family": {
+      "issues": 576,
+      "families": 137
+    },
+    "round1_primary_family": {
+      "issues": 191,
+      "families": 28
+    }
+  }
+}
