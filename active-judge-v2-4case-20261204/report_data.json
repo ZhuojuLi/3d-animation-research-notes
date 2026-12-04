@@ -1,0 +1,2003 @@
+{
+  "schema_version": 1,
+  "suite": "bench-3d-multiturn-v1",
+  "title": "Bench-3D-Multiturn v1 · Active Artifact Judge v2 实测报告（4-Case × 2-Arm）",
+  "subtitle": "Stage-1 纯黑盒主动多视角巡查（Three.js set_camera + 匿名 3D/运动遥测 · Blender BVH 曲面接触 + OIDN 降噪 + 光照保留）+ Stage-2 分数冻结去注释代码定因",
+  "generated_at": "2026-12-04T10:54:21.252565+00:00",
+  "arms": [
+    "27B-Base",
+    "Qwen4-35B-A3B"
+  ],
+  "total_cases": 4,
+  "completed_samples": 8,
+  "metrics": {
+    "27B-Base": {
+      "overall": {
+        "n": 4,
+        "clean_pass": 4,
+        "clean_pass_rate": 100.0,
+        "non_empty": 4,
+        "non_empty_rate": 100.0,
+        "timed_out": 0,
+        "timeout_rate": 0.0,
+        "fail_count": 0,
+        "visual_refinement_count": 4,
+        "visual_refinement_rate": 100.0,
+        "mean_vlm": 7.58,
+        "mean_vlm_passed": 7.58,
+        "mean_vlm_static": 7.3,
+        "active_judge_count": 4,
+        "stage2_frozen_count": 4,
+        "total_issues": 13,
+        "major_issues": 7,
+        "total_judge_shots": 50,
+        "mean_turns": 27.2,
+        "mean_read_images": 5.5,
+        "mean_edits": 16.2,
+        "mean_output_tokens": 70226.0,
+        "mean_input_tokens": 788258.0,
+        "mean_elapsed_s": 939.8,
+        "motion_rate": 100.0,
+        "orbit_rate": 100.0,
+        "subscores_all": {
+          "subject_visibility": 8.5,
+          "geometry_physics": 8.0,
+          "aesthetic_lighting": 7.25,
+          "prompt_alignment": 7.0,
+          "animation_quality": 8.5,
+          "multiview_consistency": 9.0
+        },
+        "subscores_passed": {
+          "subject_visibility": 8.5,
+          "geometry_physics": 8.0,
+          "aesthetic_lighting": 7.25,
+          "prompt_alignment": 7.0,
+          "animation_quality": 8.5,
+          "multiview_consistency": 9.0
+        }
+      },
+      "by_track": {
+        "threejs": {
+          "overall": {
+            "n": 2,
+            "clean_pass": 2,
+            "clean_pass_rate": 100.0,
+            "non_empty": 2,
+            "non_empty_rate": 100.0,
+            "timed_out": 0,
+            "timeout_rate": 0.0,
+            "fail_count": 0,
+            "visual_refinement_count": 2,
+            "visual_refinement_rate": 100.0,
+            "mean_vlm": 7.75,
+            "mean_vlm_passed": 7.75,
+            "mean_vlm_static": 7.55,
+            "active_judge_count": 2,
+            "stage2_frozen_count": 2,
+            "total_issues": 6,
+            "major_issues": 2,
+            "total_judge_shots": 26,
+            "mean_turns": 22.0,
+            "mean_read_images": 5.0,
+            "mean_edits": 12.0,
+            "mean_output_tokens": 46566.0,
+            "mean_input_tokens": 264338.0,
+            "mean_elapsed_s": 723.8,
+            "motion_rate": 100.0,
+            "orbit_rate": 100.0,
+            "subscores_all": {
+              "subject_visibility": 8.5,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 7.5,
+              "prompt_alignment": 7.5,
+              "animation_quality": 8.5,
+              "multiview_consistency": null
+            },
+            "subscores_passed": {
+              "subject_visibility": 8.5,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 7.5,
+              "prompt_alignment": 7.5,
+              "animation_quality": 8.5,
+              "multiview_consistency": null
+            }
+          },
+          "by_tier": {
+            "L1": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 8.2,
+              "mean_vlm_passed": 8.2,
+              "mean_vlm_static": 8.4,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 3,
+              "major_issues": 1,
+              "total_judge_shots": 13,
+              "mean_turns": 22.0,
+              "mean_read_images": 4.0,
+              "mean_edits": 13.0,
+              "mean_output_tokens": 50787.0,
+              "mean_input_tokens": 132746.0,
+              "mean_elapsed_s": 768.8,
+              "motion_rate": 100.0,
+              "orbit_rate": 100.0,
+              "subscores_all": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 8.0,
+                "multiview_consistency": null
+              },
+              "subscores_passed": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 8.0,
+                "multiview_consistency": null
+              }
+            },
+            "L2": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 7.3,
+              "mean_vlm_passed": 7.3,
+              "mean_vlm_static": 6.7,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 3,
+              "major_issues": 1,
+              "total_judge_shots": 13,
+              "mean_turns": 22.0,
+              "mean_read_images": 6.0,
+              "mean_edits": 11.0,
+              "mean_output_tokens": 42344.0,
+              "mean_input_tokens": 395931.0,
+              "mean_elapsed_s": 678.8,
+              "motion_rate": 100.0,
+              "orbit_rate": 100.0,
+              "subscores_all": {
+                "subject_visibility": 8.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 7.0,
+                "prompt_alignment": 6.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              },
+              "subscores_passed": {
+                "subject_visibility": 8.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 7.0,
+                "prompt_alignment": 6.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              }
+            }
+          }
+        },
+        "blender": {
+          "overall": {
+            "n": 2,
+            "clean_pass": 2,
+            "clean_pass_rate": 100.0,
+            "non_empty": 2,
+            "non_empty_rate": 100.0,
+            "timed_out": 0,
+            "timeout_rate": 0.0,
+            "fail_count": 0,
+            "visual_refinement_count": 2,
+            "visual_refinement_rate": 100.0,
+            "mean_vlm": 7.4,
+            "mean_vlm_passed": 7.4,
+            "mean_vlm_static": 7.05,
+            "active_judge_count": 2,
+            "stage2_frozen_count": 2,
+            "total_issues": 7,
+            "major_issues": 5,
+            "total_judge_shots": 24,
+            "mean_turns": 32.5,
+            "mean_read_images": 6.0,
+            "mean_edits": 20.5,
+            "mean_output_tokens": 93886.0,
+            "mean_input_tokens": 1312178.0,
+            "mean_elapsed_s": 1155.9,
+            "motion_rate": null,
+            "orbit_rate": null,
+            "subscores_all": {
+              "subject_visibility": 8.5,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 7.0,
+              "prompt_alignment": 6.5,
+              "animation_quality": null,
+              "multiview_consistency": 9.0
+            },
+            "subscores_passed": {
+              "subject_visibility": 8.5,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 7.0,
+              "prompt_alignment": 6.5,
+              "animation_quality": null,
+              "multiview_consistency": 9.0
+            }
+          },
+          "by_tier": {
+            "L3": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 7.4,
+              "mean_vlm_passed": 7.4,
+              "mean_vlm_static": 7.8,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 3,
+              "major_issues": 3,
+              "total_judge_shots": 11,
+              "mean_turns": 32.0,
+              "mean_read_images": 6.0,
+              "mean_edits": 12.0,
+              "mean_output_tokens": 104230.0,
+              "mean_input_tokens": 1422592.0,
+              "mean_elapsed_s": 1149.1,
+              "motion_rate": null,
+              "orbit_rate": null,
+              "subscores_all": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 7.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 6.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              },
+              "subscores_passed": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 7.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 6.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              }
+            },
+            "L4": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 7.4,
+              "mean_vlm_passed": 7.4,
+              "mean_vlm_static": 6.3,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 4,
+              "major_issues": 2,
+              "total_judge_shots": 13,
+              "mean_turns": 33.0,
+              "mean_read_images": 6.0,
+              "mean_edits": 29.0,
+              "mean_output_tokens": 83541.0,
+              "mean_input_tokens": 1201763.0,
+              "mean_elapsed_s": 1162.6,
+              "motion_rate": null,
+              "orbit_rate": null,
+              "subscores_all": {
+                "subject_visibility": 8.0,
+                "geometry_physics": 9.0,
+                "aesthetic_lighting": 6.0,
+                "prompt_alignment": 7.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              },
+              "subscores_passed": {
+                "subject_visibility": 8.0,
+                "geometry_physics": 9.0,
+                "aesthetic_lighting": 6.0,
+                "prompt_alignment": 7.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "Qwen4-35B-A3B": {
+      "overall": {
+        "n": 4,
+        "clean_pass": 4,
+        "clean_pass_rate": 100.0,
+        "non_empty": 4,
+        "non_empty_rate": 100.0,
+        "timed_out": 0,
+        "timeout_rate": 0.0,
+        "fail_count": 0,
+        "visual_refinement_count": 4,
+        "visual_refinement_rate": 100.0,
+        "mean_vlm": 7.68,
+        "mean_vlm_passed": 7.68,
+        "mean_vlm_static": 7.05,
+        "active_judge_count": 4,
+        "stage2_frozen_count": 4,
+        "total_issues": 14,
+        "major_issues": 7,
+        "total_judge_shots": 49,
+        "mean_turns": 30.0,
+        "mean_read_images": 6.0,
+        "mean_edits": 16.0,
+        "mean_output_tokens": 59345.0,
+        "mean_input_tokens": 697490.0,
+        "mean_elapsed_s": 492.4,
+        "motion_rate": 100.0,
+        "orbit_rate": 100.0,
+        "subscores_all": {
+          "subject_visibility": 8.5,
+          "geometry_physics": 7.75,
+          "aesthetic_lighting": 7.25,
+          "prompt_alignment": 7.5,
+          "animation_quality": 9.0,
+          "multiview_consistency": 8.5
+        },
+        "subscores_passed": {
+          "subject_visibility": 8.5,
+          "geometry_physics": 7.75,
+          "aesthetic_lighting": 7.25,
+          "prompt_alignment": 7.5,
+          "animation_quality": 9.0,
+          "multiview_consistency": 8.5
+        }
+      },
+      "by_track": {
+        "threejs": {
+          "overall": {
+            "n": 2,
+            "clean_pass": 2,
+            "clean_pass_rate": 100.0,
+            "non_empty": 2,
+            "non_empty_rate": 100.0,
+            "timed_out": 0,
+            "timeout_rate": 0.0,
+            "fail_count": 0,
+            "visual_refinement_count": 2,
+            "visual_refinement_rate": 100.0,
+            "mean_vlm": 8.45,
+            "mean_vlm_passed": 8.45,
+            "mean_vlm_static": 7.35,
+            "active_judge_count": 2,
+            "stage2_frozen_count": 2,
+            "total_issues": 4,
+            "major_issues": 1,
+            "total_judge_shots": 26,
+            "mean_turns": 24.0,
+            "mean_read_images": 8.0,
+            "mean_edits": 9.5,
+            "mean_output_tokens": 44015.0,
+            "mean_input_tokens": 399846.0,
+            "mean_elapsed_s": 401.5,
+            "motion_rate": 100.0,
+            "orbit_rate": 100.0,
+            "subscores_all": {
+              "subject_visibility": 9.0,
+              "geometry_physics": 7.5,
+              "aesthetic_lighting": 8.5,
+              "prompt_alignment": 9.0,
+              "animation_quality": 9.0,
+              "multiview_consistency": null
+            },
+            "subscores_passed": {
+              "subject_visibility": 9.0,
+              "geometry_physics": 7.5,
+              "aesthetic_lighting": 8.5,
+              "prompt_alignment": 9.0,
+              "animation_quality": 9.0,
+              "multiview_consistency": null
+            }
+          },
+          "by_tier": {
+            "L1": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 8.4,
+              "mean_vlm_passed": 8.4,
+              "mean_vlm_static": 7.5,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 2,
+              "major_issues": 1,
+              "total_judge_shots": 13,
+              "mean_turns": 26.0,
+              "mean_read_images": 10.0,
+              "mean_edits": 10.0,
+              "mean_output_tokens": 37056.0,
+              "mean_input_tokens": 569156.0,
+              "mean_elapsed_s": 365.7,
+              "motion_rate": 100.0,
+              "orbit_rate": 100.0,
+              "subscores_all": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 7.0,
+                "aesthetic_lighting": 9.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              },
+              "subscores_passed": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 7.0,
+                "aesthetic_lighting": 9.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              }
+            },
+            "L2": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 8.5,
+              "mean_vlm_passed": 8.5,
+              "mean_vlm_static": 7.2,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 2,
+              "major_issues": 0,
+              "total_judge_shots": 13,
+              "mean_turns": 22.0,
+              "mean_read_images": 6.0,
+              "mean_edits": 9.0,
+              "mean_output_tokens": 50974.0,
+              "mean_input_tokens": 230535.0,
+              "mean_elapsed_s": 437.4,
+              "motion_rate": 100.0,
+              "orbit_rate": 100.0,
+              "subscores_all": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              },
+              "subscores_passed": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 8.0,
+                "prompt_alignment": 9.0,
+                "animation_quality": 9.0,
+                "multiview_consistency": null
+              }
+            }
+          }
+        },
+        "blender": {
+          "overall": {
+            "n": 2,
+            "clean_pass": 2,
+            "clean_pass_rate": 100.0,
+            "non_empty": 2,
+            "non_empty_rate": 100.0,
+            "timed_out": 0,
+            "timeout_rate": 0.0,
+            "fail_count": 0,
+            "visual_refinement_count": 2,
+            "visual_refinement_rate": 100.0,
+            "mean_vlm": 6.9,
+            "mean_vlm_passed": 6.9,
+            "mean_vlm_static": 6.75,
+            "active_judge_count": 2,
+            "stage2_frozen_count": 2,
+            "total_issues": 10,
+            "major_issues": 6,
+            "total_judge_shots": 23,
+            "mean_turns": 36.0,
+            "mean_read_images": 4.0,
+            "mean_edits": 22.5,
+            "mean_output_tokens": 74676.0,
+            "mean_input_tokens": 995135.0,
+            "mean_elapsed_s": 583.2,
+            "motion_rate": null,
+            "orbit_rate": null,
+            "subscores_all": {
+              "subject_visibility": 8.0,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 6.0,
+              "prompt_alignment": 6.0,
+              "animation_quality": null,
+              "multiview_consistency": 8.5
+            },
+            "subscores_passed": {
+              "subject_visibility": 8.0,
+              "geometry_physics": 8.0,
+              "aesthetic_lighting": 6.0,
+              "prompt_alignment": 6.0,
+              "animation_quality": null,
+              "multiview_consistency": 8.5
+            }
+          },
+          "by_tier": {
+            "L3": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 7.6,
+              "mean_vlm_passed": 7.6,
+              "mean_vlm_static": 7.6,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 4,
+              "major_issues": 1,
+              "total_judge_shots": 13,
+              "mean_turns": 33.0,
+              "mean_read_images": 2.0,
+              "mean_edits": 22.0,
+              "mean_output_tokens": 84390.0,
+              "mean_input_tokens": 1392546.0,
+              "mean_elapsed_s": 659.3,
+              "motion_rate": null,
+              "orbit_rate": null,
+              "subscores_all": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 7.0,
+                "prompt_alignment": 7.0,
+                "animation_quality": null,
+                "multiview_consistency": 8.0
+              },
+              "subscores_passed": {
+                "subject_visibility": 9.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 7.0,
+                "prompt_alignment": 7.0,
+                "animation_quality": null,
+                "multiview_consistency": 8.0
+              }
+            },
+            "L4": {
+              "n": 1,
+              "clean_pass": 1,
+              "clean_pass_rate": 100.0,
+              "non_empty": 1,
+              "non_empty_rate": 100.0,
+              "timed_out": 0,
+              "timeout_rate": 0.0,
+              "fail_count": 0,
+              "visual_refinement_count": 1,
+              "visual_refinement_rate": 100.0,
+              "mean_vlm": 6.2,
+              "mean_vlm_passed": 6.2,
+              "mean_vlm_static": 5.9,
+              "active_judge_count": 1,
+              "stage2_frozen_count": 1,
+              "total_issues": 6,
+              "major_issues": 5,
+              "total_judge_shots": 10,
+              "mean_turns": 39.0,
+              "mean_read_images": 6.0,
+              "mean_edits": 23.0,
+              "mean_output_tokens": 64961.0,
+              "mean_input_tokens": 597724.0,
+              "mean_elapsed_s": 507.1,
+              "motion_rate": null,
+              "orbit_rate": null,
+              "subscores_all": {
+                "subject_visibility": 7.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 5.0,
+                "prompt_alignment": 5.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              },
+              "subscores_passed": {
+                "subject_visibility": 7.0,
+                "geometry_physics": 8.0,
+                "aesthetic_lighting": 5.0,
+                "prompt_alignment": 5.0,
+                "animation_quality": null,
+                "multiview_consistency": 9.0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "pairwise_summary": {
+    "n": 0,
+    "g": 0,
+    "s": 0,
+    "b": 0,
+    "net_win_pct": 0.0,
+    "by_track": {},
+    "by_tier": {}
+  },
+  "cases": [
+    {
+      "id": "js_l1_03_mobius_copper_sculpture",
+      "track": "threejs",
+      "tier": "L1",
+      "category": "basic_geometry",
+      "title_zh": "拉丝紫铜莫比乌斯环雕塑",
+      "prompt": "Build a single-file Three.js scene of ONE Brushed-Copper Mobius Ribbon Sculpture mounted on a square travertine museum block. Generate a true parametric single-sided Mobius strip mesh with realistic thickness and smooth normals, brushed metallic copper PBR finish with subtle procedural anisotropy grain, supported by two thin black steel pins anchored solidly into the stone block. Animate a warm gallery spotlight slowly sweeping across the copper curve so specular highlights glide unmistakably.",
+      "checklist": [
+        "True twisted Mobius ribbon geometry with clean normals and solid mounting pins",
+        "Metallic copper finish contrasting with matte stone museum plinth",
+        "Visible moving specular sweep across animation frames"
+      ],
+      "pairwise": null,
+      "arms": {
+        "27B-Base": {
+          "status": "pass",
+          "model": "Qwen3.8-27B-Base",
+          "elapsed_s": 768.79,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 22,
+            "write_count": 1,
+            "edit_count": 13,
+            "read_image_count": 4,
+            "render_runs": 2,
+            "did_visual_refinement": true,
+            "input_tokens": 132746,
+            "output_tokens": 50787
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": true,
+            "motion_diff_rms": 23,
+            "orbit_changed": true,
+            "orbit_diff_rms": 30.67,
+            "mesh_count": null,
+            "vertex_count": null,
+            "face_count": null,
+            "glb_bytes": null,
+            "has_custom_lights": null,
+            "used_custom_hero_camera": null
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 8.2,
+            "static_overall_score": 8.4,
+            "subject_visibility": 9,
+            "geometry_physics": 8,
+            "aesthetic_lighting": 8,
+            "prompt_alignment": 9,
+            "animation_quality": 8,
+            "multiview_consistency": null,
+            "hard_defect": false,
+            "defect_tags": [
+              "floating_light_fixture",
+              "travertine_reads_wood_like",
+              "edge_specular_aliasing"
+            ],
+            "verdict_note": "Rear, side, top, and contact inspections confirm a continuous twisted copper ribbon with visible thickness and two black steel pins seated into the square block; the custom BufferGeometry, MeshPhysicalMaterial, canvas textures, and warm SpotLight support the requested construction. Fixed-camera scrubs show copper reflections changing markedly between t=0.2 and t=2.5, but the unsupported moving lamp housing and wood-like stone grain weaken the otherwise strong museum presentation.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "grounding",
+                "summary": "Visible spotlight housing is an unsupported floating object",
+                "evidence": "A black cylindrical fixture hangs in empty space without a ceiling, track, or bracket. Telemetry identifies part_011 as the consistently moving mesh, translating 2.6671 units and rotating 46.13 degrees between t=0.2 and t=2.5, so this unsupported housing visibly travels through the gallery.",
+                "shot": "judge_shots/step01_side_90.png",
+                "shot_img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step01_side_90.png",
+                "root_cause": "The visible `fixture` cylinder is added directly to the scene without any ceiling, track, or bracket geometry, and its position is simply copied from the spotlight. In `animate()`, the spotlight and housing orbit at radius 3.4, bob vertically, and rotate via `lookAt()`, producing the unsupported translation and rotation.",
+                "fix_hint": "Keep `spot` and `fixture` at a fixed mounted position, add ceiling/track and connecting bracket geometry, and animate only `spot.target`."
+              },
+              {
+                "severity": "minor",
+                "category": "material_lighting",
+                "summary": "Plinth grain reads more like wood than travertine",
+                "evidence": "The close base view is dominated by long, continuous wavy horizontal bands. Although the block is suitably matte and beige, it lacks sufficiently clear porous or pitted mineral variation to make the travertine unmistakable.",
+                "shot": "judge_shots/step03_pin_contact_close.png",
+                "shot_img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step03_pin_contact_close.png",
+                "root_cause": "`makeTravertineTexture()` paints strong full-width sinusoidal bands row by row, while its mineral variation consists of only 2,600 very faint circles and 900 short strokes. `travertineMat` uses this texture for color and roughness but has no bump or normal relief, so the continuous banding dominates and reads as wood grain.",
+                "fix_hint": "Reduce the sine-band amplitude and opacity, add denser high-contrast irregular pore clusters, and apply a matching pore `bumpMap` or `normalMap` to `travertineMat`."
+              },
+              {
+                "severity": "minor",
+                "category": "geometry",
+                "summary": "Ribbon perimeter shows dotted specular aliasing",
+                "evidence": "The copper silhouette and inner and outer edges break into bright dotted pixels in the rear close-up instead of resolving as a clean continuous thick edge, although the broad ribbon faces remain smooth.",
+                "shot": "judge_shots/step04_rear_ground_contacts.png",
+                "shot_img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step04_rear_ground_contacts.png",
+                "root_cause": "The perimeter is a single un-beveled side strip (`SEG_T` is unused) whose side triangles reuse face vertices and UVs; `computeVertexNormals()` averages the 90-degree face/side normals, while the degenerate side UVs destabilize anisotropic tangents on the thin metallic edge. Additionally, `idx()` assumes j-major vertex storage although vertices are emitted i-major, further corrupting edge tessellation and encouraging dotted specular sparkle.",
+                "fix_hint": "Correct `idx()` to `layer*(SEG_U+1)*(SEG_V+1)+i*(SEG_V+1)+j`, then build duplicated bevel/side vertices with explicit normals and non-degenerate UVs and increase `SEG_U` for a cleaner silhouette."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "mid.png": "img/js_l1_03_mobius_copper_sculpture__27B-Base__mid.png",
+              "strip.png": "img/js_l1_03_mobius_copper_sculpture__27B-Base__strip.png",
+              "orbit.png": "img/js_l1_03_mobius_copper_sculpture__27B-Base__orbit.png"
+            },
+            "scene_html": "scenes/js_l1_03_mobius_copper_sculpture__27B-Base.html",
+            "judge_shots": [
+              {
+                "label": "step00_overview",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step00_overview.png",
+                "step": 0
+              },
+              {
+                "label": "step01_rear_180",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step01_rear_180.png",
+                "step": 1
+              },
+              {
+                "label": "step01_side_90",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step01_side_90.png",
+                "step": 1
+              },
+              {
+                "label": "step01_top_contacts",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step01_top_contacts.png",
+                "step": 1
+              },
+              {
+                "label": "step02_sweep_t02",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step02_sweep_t02.png",
+                "step": 2
+              },
+              {
+                "label": "step02_sweep_t25",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step02_sweep_t25.png",
+                "step": 2
+              },
+              {
+                "label": "step02_sweep_t45",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step02_sweep_t45.png",
+                "step": 2
+              },
+              {
+                "label": "step03_pin_contact_close",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step03_pin_contact_close.png",
+                "step": 3
+              },
+              {
+                "label": "step03_ribbon_rear_macro",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step03_ribbon_rear_macro.png",
+                "step": 3
+              },
+              {
+                "label": "step03_opposite_side_profile",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step03_opposite_side_profile.png",
+                "step": 3
+              },
+              {
+                "label": "step04_sweep_t65",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step04_sweep_t65.png",
+                "step": 4
+              },
+              {
+                "label": "step04_sweep_t85",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step04_sweep_t85.png",
+                "step": 4
+              },
+              {
+                "label": "step04_rear_ground_contacts",
+                "img": "img/js_l1_03_mobius_copper_sculpture__27B-Base__jshot__step04_rear_ground_contacts.png",
+                "step": 4
+              }
+            ]
+          }
+        },
+        "Qwen4-35B-A3B": {
+          "status": "pass",
+          "model": "Qwen4-35B-A3B",
+          "elapsed_s": 365.66,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 26,
+            "write_count": 1,
+            "edit_count": 10,
+            "read_image_count": 10,
+            "render_runs": 4,
+            "did_visual_refinement": true,
+            "input_tokens": 569156,
+            "output_tokens": 37056
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": true,
+            "motion_diff_rms": 19.02,
+            "orbit_changed": true,
+            "orbit_diff_rms": 56.01,
+            "mesh_count": null,
+            "vertex_count": null,
+            "face_count": null,
+            "glb_bytes": null,
+            "has_custom_lights": null,
+            "used_custom_hero_camera": null
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 8.4,
+            "static_overall_score": 7.5,
+            "subject_visibility": 9,
+            "geometry_physics": 7,
+            "aesthetic_lighting": 9,
+            "prompt_alignment": 9,
+            "animation_quality": 9,
+            "multiview_consistency": null,
+            "hard_defect": false,
+            "defect_tags": [
+              "mobius_join_seam",
+              "initial_plinth_crop"
+            ],
+            "verdict_note": "Rear, top, and low close-ups confirm a thick half-twisted copper ribbon, two solid black pin supports, and a grounded square stone plinth, with clean runtime throughout. Fixed-camera scrubs at 0.2, 2.5, and 4.5 seconds show the warm specular highlight and cast shadow migrating convincingly, but the visible full-width join seam keeps the geometry short of the requested clean-normal finish.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "geometry",
+                "summary": "Weld the Mobius join and recompute its normals; a full-width seam interrupts the otherwise smooth ribbon.",
+                "evidence": "Both judge_shots/step04_join_top_close.png and judge_shots/step04_join_oblique_close.png show a straight bright line running from the inner to outer edge at one cross-section, indicating an unwelded join or normal/UV discontinuity rather than a clean continuous surface.",
+                "shot": "judge_shots/step04_join_oblique_close.png",
+                "shot_img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step04_join_oblique_close.png",
+                "root_cause": "`mobiusSolid()` closes positions by modulo indexing but never creates UV seam vertices: the last ring, with u approaching 6, connects directly to ring 0 at u = 0 using the `NT/2` twist shift, while the cross-section also wraps v from 1.5 to 0. The closing triangles therefore interpolate extreme UV jumps, disrupting the roughness lookup and UV-derived anisotropy tangent frame; `computeVertexNormals()` alone cannot remove this shading seam.",
+                "fix_hint": "Add duplicated `u = 2π` and `θ = 2π` seam vertices and unwrap the closing quads with continuous, repeat-equivalent UVs, mapping end-ring `j` to `(j + NT/2) % NT`, then average the normals of coincident seam vertices after `computeVertexNormals()`."
+              },
+              {
+                "severity": "minor",
+                "category": "prompt_alignment",
+                "summary": "Loosen the opening camera framing so the complete square museum block remains visible.",
+                "evidence": "The initial overview crops the front base of the travertine plinth at the bottom of the frame, although the copper ribbon itself remains fully visible.",
+                "shot": "judge_shots/step00_overview.png",
+                "shot_img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step00_overview.png",
+                "root_cause": "The opening 42° camera at `(3.2, 3.1, 4.1)` is only about 5.6 units from its `(0, 1.0, 0)` target, leaving insufficient lower-frame coverage for the near corner of the 4.7 × 4.7 plinth.",
+                "fix_hint": "Pull the initial camera back to approximately `(4.8, 4.0, 6.2)` and lower `controls.target` to `(0, 0.8, 0)` before the first `controls.update()`."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "mid.png": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__mid.png",
+              "strip.png": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__strip.png",
+              "orbit.png": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__orbit.png"
+            },
+            "scene_html": "scenes/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B.html",
+            "judge_shots": [
+              {
+                "label": "step00_overview",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step00_overview.png",
+                "step": 0
+              },
+              {
+                "label": "step01_rear_180",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step01_rear_180.png",
+                "step": 1
+              },
+              {
+                "label": "step01_side_90",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step01_side_90.png",
+                "step": 1
+              },
+              {
+                "label": "step01_ground_contact",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step02_anim_t02",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step02_anim_t02.png",
+                "step": 2
+              },
+              {
+                "label": "step02_anim_t25",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step02_anim_t25.png",
+                "step": 2
+              },
+              {
+                "label": "step02_anim_t45",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step02_anim_t45.png",
+                "step": 2
+              },
+              {
+                "label": "step03_top_75",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step03_top_75.png",
+                "step": 3
+              },
+              {
+                "label": "step03_twist_closeup",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step03_twist_closeup.png",
+                "step": 3
+              },
+              {
+                "label": "step03_pin_closeup",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step03_pin_closeup.png",
+                "step": 3
+              },
+              {
+                "label": "step04_join_top_close",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step04_join_top_close.png",
+                "step": 4
+              },
+              {
+                "label": "step04_join_oblique_close",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step04_join_oblique_close.png",
+                "step": 4
+              },
+              {
+                "label": "step04_opposite_mount_close",
+                "img": "img/js_l1_03_mobius_copper_sculpture__Qwen4-35B-A3B__jshot__step04_opposite_mount_close.png",
+                "step": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "js_l2_01_vintage_reel_projector",
+      "track": "threejs",
+      "tier": "L2",
+      "category": "complex_multipart",
+      "title_zh": "复古双盘电影放映机",
+      "prompt": "Build a single-file Three.js scene of ONE Vintage 16mm Film Projector resting firmly on a dark studio table. Model a cast-metal textured housing with side ventilation louvers, front multi-element brass projection lens barrel, two angled take-up arms carrying spoked metal film reels with dark celluloid spools, film strip threading across guide rollers, and a volumetric warm light cone projecting forward from the lens. Animate both film reels rotating in sync, subtle dust motes drifting inside the light cone, and slight projector lamp flicker.",
+      "checklist": [
+        "Two spoked film reels mounted cleanly on support arms with threaded film path",
+        "Front projection lens emitting visible glowing light cone",
+        "Both reels visibly rotating across frames without clipping into the body"
+      ],
+      "pairwise": null,
+      "arms": {
+        "27B-Base": {
+          "status": "pass",
+          "model": "Qwen3.8-27B-Base",
+          "elapsed_s": 678.81,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 22,
+            "write_count": 1,
+            "edit_count": 11,
+            "read_image_count": 6,
+            "render_runs": 3,
+            "did_visual_refinement": true,
+            "input_tokens": 395931,
+            "output_tokens": 42344
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": true,
+            "motion_diff_rms": 4.86,
+            "orbit_changed": true,
+            "orbit_diff_rms": 37.73,
+            "mesh_count": null,
+            "vertex_count": null,
+            "face_count": null,
+            "glb_bytes": null,
+            "has_custom_lights": null,
+            "used_custom_hero_camera": null
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 7.3,
+            "static_overall_score": 6.7,
+            "subject_visibility": 8,
+            "geometry_physics": 8,
+            "aesthetic_lighting": 7,
+            "prompt_alignment": 6,
+            "animation_quality": 9,
+            "multiview_consistency": null,
+            "hard_defect": false,
+            "defect_tags": [
+              "missing_film_thread",
+              "hard_edged_light_cone",
+              "underexposed_rear"
+            ],
+            "verdict_note": "Tight front, top, and side inspections confirm the textured housing, ventilation louvers, multi-element brass lens, dark spool cylinders, clean reel clearance, and firm table contact, but the required threaded film path is absent. Scrubs at 0.2, 2.5, and 4.5 seconds show changing reel spoke phases, while 28 moving parts and varying light intensities confirm synchronized mechanism motion and lamp flicker; drifting dust is visible, though the beam remains overly hard-edged.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Add the required film strip threading between the reels and through visible guide rollers.",
+                "evidence": "The tight top view shows an uninterrupted empty housing top between the reel mounts, with no film strip spanning the reels or descending toward the lens mechanism; the front animation views likewise show no threaded film path.",
+                "shot": "judge_shots/step04_top_close.png",
+                "shot_img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step04_top_close.png",
+                "root_cause": "The existing `filmPts`/`addFilm` path is occluded rather than absent: the reel endpoints lie inside the spools, and the intermediate runs sit at y=1.99–2.15 while the housing/deck extend to y=2.05/2.14 and the gate box encloses the center point. Consequently almost every strip segment is buried inside opaque geometry, leaving the guide rollers visibly unthreaded.",
+                "fix_hint": "Reroute `filmPts` from exposed reel-rim tangent points, raise the guide runs clear of the deck, and place the gate run just in front of the housing/gate at approximately z=1.52, moving the two `roller(...)` positions with the updated points."
+              },
+              {
+                "severity": "minor",
+                "category": "material_lighting",
+                "summary": "Soften the projection beam and remove its solid-looking flat end cap so it reads as volumetric light rather than an orange cone mesh.",
+                "evidence": "Side inspection reveals a uniform orange truncated cone with a hard silhouette and perfectly flat circular end; dust is visible inside it, but the outer volume lacks a soft light falloff.",
+                "shot": "judge_shots/step01_side_90.png",
+                "shot_img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step01_side_90.png",
+                "root_cause": "`CylinderGeometry` provides `vUv.y=0` at the narrow lens end and `1` at the wide far end, but the shader interprets this in reverse, so `fade` peaks at the far rim and then abruptly terminates. The constant `0.06` alpha at `core=0` also prevents silhouette falloff, making the open-ended cone appear solid and flat-capped.",
+                "fix_hint": "Use `float d = 1.0 - vUv.y;` and replace `(0.06 + 0.34 * core)` with an edge-fading term such as `0.4 * core * smoothstep(0.0, 0.25, core)` so both the far rim and silhouette fade to zero alpha."
+              },
+              {
+                "severity": "minor",
+                "category": "material_lighting",
+                "summary": "Add subtle rear fill illumination to preserve housing and reel-mount detail in the dark studio setup.",
+                "evidence": "The rear view reduces most of the housing, support hardware, and reel backs to near-black silhouettes; detail only becomes readable after moving to a closer rear three-quarter angle.",
+                "shot": "judge_shots/step01_rear_180.png",
+                "shot_img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step01_rear_180.png",
+                "root_cause": "Rear illumination is effectively limited to the dark hemisphere colors and the weak `DirectionalLight(0x7a86a8, 0.7)`, while the key and lamp spot illuminate the front. High-metalness `darkMat`/`aluMat` also have no environment map to supply rear reflections, so housing and reel-mount detail crush toward black.",
+                "fix_hint": "Add a soft neutral rear `DirectionalLight` at approximately `(2, 5, -6)` with intensity 1.5–2.0 targeting `(0, 1.4, 0)`, or equivalently strengthen and re-aim the existing fill."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "mid.png": "img/js_l2_01_vintage_reel_projector__27B-Base__mid.png",
+              "strip.png": "img/js_l2_01_vintage_reel_projector__27B-Base__strip.png",
+              "orbit.png": "img/js_l2_01_vintage_reel_projector__27B-Base__orbit.png"
+            },
+            "scene_html": "scenes/js_l2_01_vintage_reel_projector__27B-Base.html",
+            "judge_shots": [
+              {
+                "label": "step00_overview",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step00_overview.png",
+                "step": 0
+              },
+              {
+                "label": "step01_rear_180",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step01_rear_180.png",
+                "step": 1
+              },
+              {
+                "label": "step01_side_90",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step01_side_90.png",
+                "step": 1
+              },
+              {
+                "label": "step01_top_75",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step01_top_75.png",
+                "step": 1
+              },
+              {
+                "label": "step02_front_close",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step02_front_close.png",
+                "step": 2
+              },
+              {
+                "label": "step02_left_side_close",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step02_left_side_close.png",
+                "step": 2
+              },
+              {
+                "label": "step02_ground_level",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step02_ground_level.png",
+                "step": 2
+              },
+              {
+                "label": "step03_anim_02",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step03_anim_02.png",
+                "step": 3
+              },
+              {
+                "label": "step03_anim_25",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step03_anim_25.png",
+                "step": 3
+              },
+              {
+                "label": "step03_anim_45",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step03_anim_45.png",
+                "step": 3
+              },
+              {
+                "label": "step04_top_close",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step04_top_close.png",
+                "step": 4
+              },
+              {
+                "label": "step04_rear_close",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step04_rear_close.png",
+                "step": 4
+              },
+              {
+                "label": "step04_side_close",
+                "img": "img/js_l2_01_vintage_reel_projector__27B-Base__jshot__step04_side_close.png",
+                "step": 4
+              }
+            ]
+          }
+        },
+        "Qwen4-35B-A3B": {
+          "status": "pass",
+          "model": "Qwen4-35B-A3B",
+          "elapsed_s": 437.39,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 22,
+            "write_count": 1,
+            "edit_count": 9,
+            "read_image_count": 6,
+            "render_runs": 4,
+            "did_visual_refinement": true,
+            "input_tokens": 230535,
+            "output_tokens": 50974
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": true,
+            "motion_diff_rms": 3.11,
+            "orbit_changed": true,
+            "orbit_diff_rms": 51.72,
+            "mesh_count": null,
+            "vertex_count": null,
+            "face_count": null,
+            "glb_bytes": null,
+            "has_custom_lights": null,
+            "used_custom_hero_camera": null
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 8.5,
+            "static_overall_score": 7.2,
+            "subject_visibility": 9,
+            "geometry_physics": 8,
+            "aesthetic_lighting": 8,
+            "prompt_alignment": 9,
+            "animation_quality": 9,
+            "multiview_consistency": null,
+            "hard_defect": false,
+            "defect_tags": [
+              "hard_edged_light_cone",
+              "overbright_dust_motes",
+              "ambiguous_film_threading"
+            ],
+            "verdict_note": "Rear, side, top, and close inspections confirmed a grounded projector with two spoked reels, angled supports, a brass multi-element barrel, and no visible reel-to-body clipping. Scrubs from 0.2 to 4.5 seconds showed synchronized reel movement, with telemetry recording a matching 50.42-degree moving-part delta from 0.2 to 2.5 seconds plus dust, emissive, and light changes; runtime remained clean. The main polish gaps are the capped, hard-edged beam with overly bright dust and the somewhat ambiguous plain-ribbon film threading.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "minor",
+                "category": "material_lighting",
+                "summary": "Soften the projection volume and reduce the dust points' brightness and visual weight.",
+                "evidence": "The side close-up shows a hard-edged translucent cone with a clearly visible circular far cap; its motes resemble dense bright glitter rather than subtle suspended dust.",
+                "shot": "judge_shots/step03_step03_side_clearance.png",
+                "shot_img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step03_step03_side_clearance.png",
+                "root_cause": "The beam uses two equal-length open-ended cones with uniform additive `MeshBasicMaterial` (`opacity` 0.13/0.10, `DoubleSide`) and no axial or view-angle alpha falloff, so their silhouettes and open far rims terminate abruptly and read as a hard circular cap. The 220 motes use untextured `PointsMaterial` with `size: 0.012`, `opacity: 0.75`, and `AdditiveBlending`, making them dense, hard-edged, and overly bright.",
+                "fix_hint": "Use a beam shader with alpha fading to zero toward the far end and at grazing/viewed edges, lower the cone opacity, and reduce dust to roughly 80–120 points with a soft radial-alpha sprite, size around 0.004–0.006, and opacity around 0.15–0.25."
+              },
+              {
+                "severity": "minor",
+                "category": "prompt_alignment",
+                "summary": "Make the 16mm film path more legible and explicitly threaded around the guide rollers.",
+                "evidence": "The reel close-up shows a broad, unperforated dark ribbon across the front and a pale stiff ribbon leading to the right reel; only the white roller tips are exposed, leaving actual roller contact ambiguous.",
+                "shot": "judge_shots/step03_step03_reels_close.png",
+                "shot_img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step03_step03_reels_close.png",
+                "root_cause": "The film is one smooth `CatmullRomCurve3` whose points merely pass in front of the rollers (`z` 0.305/0.325 versus roller center `z` 0.27), without tangent contact or circular wrap arcs. Its excessive `W = 0.07` is generated in the XY path plane via `perp = (-tan.y, tan.x, 0)` instead of along the Z reel axis, while the perforations are only low-contrast dark painted rectangles, so it reads as a broad unperforated strap.",
+                "fix_hint": "Build the path from reel tangent points, straight runs, and explicit radius-0.032-plus-clearance arcs around both rollers at `z = 0.27`, generate a 0.016-wide strip across Z, and add high-contrast or alpha-cut sprocket holes with lengthwise UV repetition."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "mid.png": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__mid.png",
+              "strip.png": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__strip.png",
+              "orbit.png": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__orbit.png"
+            },
+            "scene_html": "scenes/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B.html",
+            "judge_shots": [
+              {
+                "label": "step00_overview",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step00_overview.png",
+                "step": 0
+              },
+              {
+                "label": "step01_step01_rear_180",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step01_step01_rear_180.png",
+                "step": 1
+              },
+              {
+                "label": "step01_step01_side_90",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step01_step01_side_90.png",
+                "step": 1
+              },
+              {
+                "label": "step01_step01_ground_contact",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step01_step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step02_step02_anim_t02",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step02_step02_anim_t02.png",
+                "step": 2
+              },
+              {
+                "label": "step02_step02_anim_t25",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step02_step02_anim_t25.png",
+                "step": 2
+              },
+              {
+                "label": "step02_step02_anim_t45",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step02_step02_anim_t45.png",
+                "step": 2
+              },
+              {
+                "label": "step03_step03_top_film_path",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step03_step03_top_film_path.png",
+                "step": 3
+              },
+              {
+                "label": "step03_step03_reels_close",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step03_step03_reels_close.png",
+                "step": 3
+              },
+              {
+                "label": "step03_step03_side_clearance",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step03_step03_side_clearance.png",
+                "step": 3
+              },
+              {
+                "label": "step04_step04_base_contact_close",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step04_step04_base_contact_close.png",
+                "step": 4
+              },
+              {
+                "label": "step04_step04_reels_t02",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step04_step04_reels_t02.png",
+                "step": 4
+              },
+              {
+                "label": "step04_step04_reels_t25",
+                "img": "img/js_l2_01_vintage_reel_projector__Qwen4-35B-A3B__jshot__step04_step04_reels_t25.png",
+                "step": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bl_l3_03_articulated_beetle_sculpture",
+      "track": "blender",
+      "tier": "L3",
+      "category": "arch_organic",
+      "title_zh": "彩虹金属光泽独角仙（生物形态）",
+      "prompt": "Create a detailed procedural Blender Python (`bpy`) 3D model of an Iridescent Rhinoceros Beetle resting on a mossy wooden display block at z=0. Model an anatomically grounded 3-part insect body: sculpted head with a dramatic upward-curving bifurcated cephalic horn, compound eyes, and segmented antennae; domed armored pronotum with thoracic ridge; sleek split elytra wing covers with subtle seam line and underside abdomen segments; and six symmetrical multi-segmented jointed legs (femur, tibia with tiny spurs, tarsus claws) planting all six feet firmly onto the weathered wood base. Assign iridescent dark emerald-to-violet metallic carapace Principled BSDF (high Coat Weight, low Roughness) contrasting with rough bark wood.",
+      "checklist": [
+        "Recognizable curved horn, armored thorax, split wing-cases, and 6 multi-jointed legs touching the wood block",
+        "Symmetric, anatomically cohesive proportions visible from top, side, front, and rear",
+        "Glossy iridescent beetle carapace contrasting strongly with matte wooden plinth"
+      ],
+      "pairwise": null,
+      "arms": {
+        "27B-Base": {
+          "status": "pass",
+          "model": "Qwen3.8-27B-Base",
+          "elapsed_s": 1149.11,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 32,
+            "write_count": 3,
+            "edit_count": 12,
+            "read_image_count": 6,
+            "render_runs": 6,
+            "did_visual_refinement": true,
+            "input_tokens": 1422592,
+            "output_tokens": 104230
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": null,
+            "motion_diff_rms": null,
+            "orbit_changed": null,
+            "orbit_diff_rms": null,
+            "mesh_count": 7,
+            "vertex_count": 13164,
+            "face_count": 14841,
+            "glb_bytes": 475804,
+            "has_custom_lights": true,
+            "used_custom_hero_camera": true
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 7.4,
+            "static_overall_score": 7.8,
+            "subject_visibility": 9,
+            "geometry_physics": 7,
+            "aesthetic_lighting": 8,
+            "prompt_alignment": 6,
+            "animation_quality": null,
+            "multiview_consistency": 9,
+            "hard_defect": false,
+            "defect_tags": [
+              "unfaceted_compound_eyes",
+              "underresolved_antennae",
+              "missing_leg_spurs_claws",
+              "pebble_like_moss",
+              "unweathered_wood"
+            ],
+            "verdict_note": "Dorsal, side, rear, and low inspections confirm a coherent six-legged beetle with a curved bifurcated horn and planted feet, matching BVH telemetry of 6/6 grounded parts and zero floating parts; top and rear views reveal no holes or backface inconsistencies. The glossy emerald carapace is attractive and consistent, but the explicit compound-eye, antennal, claw/spur, and rough bark/moss requirements remain underresolved for L3 detail.",
+            "total_steps": 4,
+            "total_shots": 11,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Resolve compound-eye facets and clearly segmented antennae rather than smooth eyes and stalk-and-club forms.",
+                "evidence": "The dorsal close-up shows smooth glossy hemispherical eyes and thin antenna stalks ending in flattened oval clubs; no compound facets or convincing multi-segment antennal structure is visible even at close range. The head close-up confirms the same smooth eye surface.",
+                "shot": "judge_shots/step04_dorsal_closeup.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step04_dorsal_closeup.png",
+                "root_cause": "The eyes are only smooth-shaded add_sphere ellipsoids with seg=(16, 12); make_eye() adds just a subtle Voronoi normal bump (Distance=0.001, Strength=0.12) beneath Roughness=0.06 and Coat Weight=1.0, not geometric ommatidial facets. Each antenna is a four-point add_tube with two tiny joint spheres and one flattened oval sphere at its tip, producing the stalk-and-club appearance.",
+                "fix_hint": "Cover each exposed eye with packed convex hexagonal ommatidia or a flat-shaded faceted mesh, and replace each stalk/club with 8–11 distinct tapered antennomeres separated by narrow visible joints, including a segmented terminal club if retained."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Add visible tibial spurs and articulated tarsal claws to replace the rounded pad-like leg terminals.",
+                "evidence": "Six jointed legs are present, but their tibiae appear smooth and the terminal feet read as small oval pads or loops. The low feet close-up confirms wood contact while also showing no discernible claw or spur silhouettes.",
+                "shot": "judge_shots/step03_feet_closeup.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step03_feet_closeup.png",
+                "root_cause": "Spur and claw cones exist but are visually negligible: the tibial spurs are only 0.07 long at f=0.35/0.65, while each foot is dominated by a smooth pad sphere of radii (0.045, 0.055, 0.016). Both claw cones begin at z=0.03 inside that pad and extend only about 0.02 and 0.005 beyond its forward edge, and the tarsus itself has only two tube spans.",
+                "fix_hint": "Delete the oval pad sphere, build 4–5 exposed tarsomeres ending in two longer tapered add_tube hook claws, and move the tibial spurs toward the distal tibia while increasing their length and outward splay so they clear the leg silhouette."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Rework the display surface into weathered rough bark with fibrous moss instead of smooth wood and pebble-like green clumps.",
+                "evidence": "Rear and low close-ups show scattered rounded, flattened green blobs on a clean rectangular block with fine, even grain. There is no visible fibrous moss growth, bark ridge relief, cracking, or meaningful weathering.",
+                "shot": "judge_shots/step04_rear_elytra_closeup.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step04_rear_elytra_closeup.png",
+                "root_cause": "DisplayBlock is a single beveled cube with no bark displacement; BarkWood provides color and one Noise-driven bump with Distance=0.012, and its second noise node is unused. Moss consists of only 60–80 smooth flattened UV spheres with radii (r, 0.9r, 0.5r) plus shader bump, so neither bark ridges/cracks nor fibrous moss affect the silhouette.",
+                "fix_hint": "Subdivide and displace the block using anisotropic ridged noise and Voronoi-based crack grooves with chipped edges, then replace the moss ellipsoids with dense patches of short, height-varied tapered tube or curve fibers."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "hero.png": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__hero.png",
+              "views.png": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__views.png"
+            },
+            "scene_html": null,
+            "judge_shots": [
+              {
+                "label": "step00_hero",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step00_hero.png",
+                "step": 0
+              },
+              {
+                "label": "step01_ground_contact",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step01_side_anatomy",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step01_side_anatomy.png",
+                "step": 1
+              },
+              {
+                "label": "step02_rear_three_quarter",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step02_rear_three_quarter.png",
+                "step": 2
+              },
+              {
+                "label": "step02_top_dorsal",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step02_top_dorsal.png",
+                "step": 2
+              },
+              {
+                "label": "step03_head_horn_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step03_head_horn_closeup.png",
+                "step": 3
+              },
+              {
+                "label": "step03_feet_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step03_feet_closeup.png",
+                "step": 3
+              },
+              {
+                "label": "step03_rear_underside_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step03_rear_underside_closeup.png",
+                "step": 3
+              },
+              {
+                "label": "step04_dorsal_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step04_dorsal_closeup.png",
+                "step": 4
+              },
+              {
+                "label": "step04_head_front_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step04_head_front_closeup.png",
+                "step": 4
+              },
+              {
+                "label": "step04_rear_elytra_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__27B-Base__jshot__step04_rear_elytra_closeup.png",
+                "step": 4
+              }
+            ]
+          }
+        },
+        "Qwen4-35B-A3B": {
+          "status": "pass",
+          "model": "Qwen4-35B-A3B",
+          "elapsed_s": 659.32,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 33,
+            "write_count": 1,
+            "edit_count": 22,
+            "read_image_count": 2,
+            "render_runs": 4,
+            "did_visual_refinement": true,
+            "input_tokens": 1392546,
+            "output_tokens": 84390
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": null,
+            "motion_diff_rms": null,
+            "orbit_changed": null,
+            "orbit_diff_rms": null,
+            "mesh_count": 220,
+            "vertex_count": 23314,
+            "face_count": 25854,
+            "glb_bytes": 734076,
+            "has_custom_lights": true,
+            "used_custom_hero_camera": true
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 7.6,
+            "static_overall_score": 7.6,
+            "subject_visibility": 9,
+            "geometry_physics": 8,
+            "aesthetic_lighting": 7,
+            "prompt_alignment": 7,
+            "animation_quality": null,
+            "multiview_consistency": 8,
+            "hard_defect": false,
+            "defect_tags": [
+              "unsegmented_abdomen_cap",
+              "exaggerated_elytra_seam",
+              "chip_like_moss",
+              "hammered_carapace"
+            ],
+            "verdict_note": "Top, front, rear, and low contact views confirm a recognizable bifurcated-horn beetle with six coherent multi-jointed legs; the close-ups and BVH telemetry of 0 floating parts among 220 checked parts support planted feet. The smooth exposed abdomen, oversized raised elytral strip, chip-like moss, and heavily hammered silver-blue carapace are the principal fidelity deductions.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Replace the large smooth posterior abdomen cap with visibly segmented abdominal anatomy and reduce its exposure.",
+                "evidence": "The rear close-up reveals a substantial smooth tan oval bulb beneath the elytra, without the requested abdominal segment divisions; it reads as an unfinished posterior cap rather than insect anatomy.",
+                "shot": "judge_shots/step04_posterior_closeup.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step04_posterior_closeup.png",
+                "root_cause": "`build_abdomen()` is one smooth capped loft whose only segmentation is a shallow 3.4% `sin(6πt)` radial modulation, producing three slight undulations rather than distinct abdominal plates. Its posterior start at `TAIL_Y + 0.01` extends 0.12 units beyond the elytra start at `TAIL_Y + 0.13`, leaving the tan `M_VentralAbdomen` cap exposed.",
+                "fix_hint": "Replace the single loft with 5–6 overlapping, deeply grooved segment lofts, move the posterior start forward to about `TAIL_Y + 0.20`, and taper/tuck its width and height beneath the elytra."
+              },
+              {
+                "severity": "minor",
+                "category": "geometry",
+                "summary": "Narrow and lower the elytral seam so it reads as a subtle split rather than a raised pale structural strip.",
+                "evidence": "The dorsal view shows a broad light strip running between the wing cases, while the posterior close-up confirms that it protrudes above the shell and continues into the tan rear cap.",
+                "shot": "judge_shots/step01_top_80.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step01_top_80.png",
+                "root_cause": "`build_elytron()` constructs a full-height inner wall and end caps around `SEAM = 0.022`, with the seam widening toward the ends through `1 + 0.7 * (1 - env)`. Because `g0 = asin(seam_x/w)`, the current top-edge x formula places each edge near `2*seam_x`, creating an roughly 0.086-unit central opening that exposes bright inner walls and the lighter abdomen.",
+                "fix_hint": "Reduce `SEAM` to about 0.006–0.008, use `x = w * sin(th)` so the dorsal edge actually begins at `seam_x`, and replace the full-height inner wall with a shallow recessed lip while keeping the abdomen below it."
+              },
+              {
+                "severity": "minor",
+                "category": "prompt_alignment",
+                "summary": "Replace the angular green scatter with denser, fibrous organic moss growth.",
+                "evidence": "At foot level, the supposed moss consists largely of flat faceted shards and pebble-like pieces scattered over bare wood, weakening the mossy display-block brief.",
+                "shot": "judge_shots/step03_front_feet_closeup.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step04_front_feet_closeup.png",
+                "root_cause": "`build_moss()` scatters only 19 patches of 4–8 `subdiv=2` icosphere blobs plus 18 edge blobs across the block, leaving substantial bare wood. Their flattened proportions and extreme `jitter=0.44/0.46` create angular pebble/shard silhouettes, and no filament or hair geometry supplies fibrous moss growth.",
+                "fix_hint": "Use denser, higher-subdivision cushion bases with jitter at or below 0.1 and cover them with many short tapered curve/tube filaments or hair particles, increasing coverage while retaining the `blocked()` foot clearances."
+              },
+              {
+                "severity": "minor",
+                "category": "material_lighting",
+                "summary": "Reduce carapace micro-bump and broaden the emerald-violet iridescent response while controlling white highlights.",
+                "evidence": "Close inspection shows a strongly hammered or pebbled surface across the elytra and legs, with reflections dominated by silver, green, and cobalt blue; this detracts from the requested sleek dark emerald-to-violet shell.",
+                "shot": "judge_shots/step03_contact_closeup_corrected.png",
+                "shot_img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step03_contact_closeup_corrected.png",
+                "root_cause": "The shared carapace shader combines Voronoi scale 46 and detail-8 noise scale 24 into a strong bump (`Strength=0.24`, `Distance=0.022`), while dark chitin adds another `0.28/0.03` bump, producing hammered normals on the elytra and legs. Metallic 1.0, a 0.70 coat with 0.055 roughness and blue tint, 420 nm thin film, strong cool rim/fill lights, and +0.35 exposure push reflections toward silver and cobalt rather than sleek emerald-violet.",
+                "fix_hint": "Reduce carapace bump to roughly `Strength=0.05`, `Distance=0.004` and similarly weaken the chitin bump, remove or attenuate the thin-film/blue coat tint, rebalance the LayerWeight ramp toward emerald-to-violet, and soften highlights with higher coat roughness and lower coat/specular weight, rim energy, and exposure."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "hero.png": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__hero.png",
+              "views.png": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__views.png"
+            },
+            "scene_html": null,
+            "judge_shots": [
+              {
+                "label": "step00_hero",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step00_hero.png",
+                "step": 0
+              },
+              {
+                "label": "step01_ground_contact",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step01_rear_220",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step01_rear_220.png",
+                "step": 1
+              },
+              {
+                "label": "step01_top_80",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step01_top_80.png",
+                "step": 1
+              },
+              {
+                "label": "step02_feet_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step02_feet_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_head_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step02_head_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_end_on_130",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step02_end_on_130.png",
+                "step": 2
+              },
+              {
+                "label": "step03_contact_closeup_corrected",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step03_contact_closeup_corrected.png",
+                "step": 3
+              },
+              {
+                "label": "step03_head_closeup_corrected",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step03_head_closeup_corrected.png",
+                "step": 3
+              },
+              {
+                "label": "step03_end_on_270",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step03_end_on_270.png",
+                "step": 3
+              },
+              {
+                "label": "step04_rear_90",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step04_rear_90.png",
+                "step": 4
+              },
+              {
+                "label": "step04_posterior_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step04_posterior_closeup.png",
+                "step": 4
+              },
+              {
+                "label": "step04_front_feet_closeup",
+                "img": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step04_front_feet_closeup.png",
+                "step": 4
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "bl_l4_02_snowy_alpine_cabin_dusk",
+      "track": "blender",
+      "tier": "L4",
+      "category": "cycles_scene",
+      "title_zh": "暮色雪山木屋微缩景观",
+      "prompt": "Create a complete, atmospheric Blender Python (`bpy`) Cycles 3D scene of a Snowy Alpine Timber Cabin Diorama at Blue-Hour Dusk. Build a thick sculpted snow-blanketed rocky diorama terrace, a cozy log-cabin chalet with interlocking round-log walls, stone chimney stack with soft smoke wisps, steep A-frame roof laden with thick sculpted overhanging snowdrifts and icicles, warm amber glowing paned windows casting golden light onto the snow, a covered front porch with stacked firewood, a glowing lantern on a wooden post, stone stepping path, and 4 snow-dusted layered pine trees framing the cabin. Set up rich twilight Cycles world sky + warm interior/lantern point lights contrasting against cool blue-hour snow shadows, and place `scene.camera` at a picturesque 3/4 hero angle.",
+      "checklist": [
+        "Cohesive snowy alpine diorama: log cabin, thick sculpted roof snow, stone chimney, stacked firewood, lantern post, and snow-dusted pines",
+        "Dramatic warm glowing windows & porch lantern against cool blue-hour snow illumination",
+        "Cinematic hero framing and solid grounding of cabin and trees into snow terrain"
+      ],
+      "pairwise": null,
+      "arms": {
+        "27B-Base": {
+          "status": "pass",
+          "model": "Qwen3.8-27B-Base",
+          "elapsed_s": 1162.62,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 33,
+            "write_count": 1,
+            "edit_count": 29,
+            "read_image_count": 6,
+            "render_runs": 6,
+            "did_visual_refinement": true,
+            "input_tokens": 1201763,
+            "output_tokens": 83541
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": null,
+            "motion_diff_rms": null,
+            "orbit_changed": null,
+            "orbit_diff_rms": null,
+            "mesh_count": 71,
+            "vertex_count": 58240,
+            "face_count": 57376,
+            "glb_bytes": 962560,
+            "has_custom_lights": true,
+            "used_custom_hero_camera": true
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 7.4,
+            "static_overall_score": 6.3,
+            "subject_visibility": 8,
+            "geometry_physics": 9,
+            "aesthetic_lighting": 6,
+            "prompt_alignment": 7,
+            "animation_quality": null,
+            "multiview_consistency": 9,
+            "hard_defect": false,
+            "defect_tags": [
+              "weak_blue_hour_mood",
+              "plain_chimney",
+              "beadlike_smoke",
+              "unsculpted_roof_snow",
+              "porch_occlusion"
+            ],
+            "verdict_note": "Ground, rear, and top-down Cycles inspections confirm a coherent four-pine cabin diorama with consistent rear walls and roof geometry; BVH telemetry reports 71/71 parts grounded and zero floating parts, with cabin and trunks visibly seated in the terrain. The warm interior lighting is appealing, but close-ups expose the plain chimney, bead-like smoke, slab-like roof snow, and porch occlusion, while the overall illumination falls short of the requested dramatic blue-hour atmosphere.",
+            "total_steps": 4,
+            "total_shots": 13,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "material_lighting",
+                "summary": "The lighting reads more like bright overcast daylight than dramatic blue-hour dusk.",
+                "evidence": "The hero and ground-contact views have a luminous neutral gray-mauve background and broadly lit pale snow. The scene's own warm windows and lantern create pleasant localized amber pools, but the requested dramatic warm-versus-cool twilight contrast remains subdued.",
+                "shot": "judge_shots/step00_hero.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step00_hero.png",
+                "root_cause": "The world uses a Preetham sky with `sun_elevation` fixed at +6 degrees and `Strength=0.28`, while `MoonSun` adds a strong 2.2-energy direct sun and exposure is raised to 0.35; together these produce broad daylight-scale illumination rather than a dark blue-hour ambient/key ratio.",
+                "fix_hint": "Use a deep-blue below-horizon or low-strength sky around 0.03-0.08, cut `MoonSun` energy to roughly 0.2-0.4 and exposure to 0 or lower, while preserving the warm window and lantern lights."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "The chimney is not visibly stonework and its smoke resembles beads rather than soft wisps.",
+                "evidence": "The chimney close-up shows a plain smooth rectangular gray shaft with a simple cap and no stone courses or joints. Above it, the smoke is a vertical chain of discrete translucent spherical puffs.",
+                "shot": "judge_shots/step02_roof_chimney_closeup.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step02_roof_chimney_closeup.png",
+                "root_cause": "`Chimney` is one displaced cube with uniform `mat_stone` and no block courses, mortar gaps, or brick/bump nodes, and `Smoke` is eight joined but still separate UV spheres spaced 0.42 m apart with alpha 0.16, producing a smooth shaft and bead-like silhouettes.",
+                "fix_hint": "Build staggered stone courses with recessed mortar or a Brick Texture-driven color/bump shader, and replace the smoke spheres with a continuous widening curved volume using noise-modulated `ShaderNodeVolumePrincipled` density."
+              },
+              {
+                "severity": "minor",
+                "category": "prompt_alignment",
+                "summary": "Roof snow is predominantly a smooth faceted slab rather than sculpted accumulated drifts.",
+                "evidence": "Side and close views show a continuous thick sheet with broad flat planes and relatively uniform overhangs. Icicles are present but very short and sparse, so the roof lacks the requested rounded, heavily drifted snow forms.",
+                "shot": "judge_shots/step02_side_eaves.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step02_side_eaves.png",
+                "root_cause": "`snow_slab` creates two flat-shaded rotated cubes 0.48 m thick, and `displace_noise` only adds SIMPLE level-2 subdivision plus 0.14 m normal noise, leaving large planar faces and nearly constant overhangs instead of rounded drifts. Uniform cylindrical eave lips and only 14 icicles per side at 0.15-0.50 m long do not supply the missing accumulation detail.",
+                "fix_hint": "Use densely subdivided, smooth-shaded and beveled snow heightfields with broad low-frequency drift mounds, thicker variable eave rolls and stronger multiscale displacement, then add longer clustered icicles."
+              },
+              {
+                "severity": "minor",
+                "category": "multiview",
+                "summary": "The foreground pine substantially obscures the porch facade and makes the firewood difficult to verify.",
+                "evidence": "In the hero and tighter porch views, the central pine masks much of the glowing front window and covered porch. Alternate angles reveal the door, posts, and lantern, but no clearly legible stacked firewood arrangement.",
+                "shot": "judge_shots/step04_lantern_firewood_zoom.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step04_lantern_firewood_zoom.png",
+                "root_cause": "`Pine2` at (4.4, 3.7), with `h=3.1` and `rmax=1.1`, lies on the hero camera's (9.3, 10.4, 4.1) sightline to the +Y porch and masks its facade. The firewood is also tucked under the roof at `y=py0-0.25`, and its 0.75 m X-axis logs are spaced only 0.21 m along that same axis, so same-row cylinders overlap instead of reading as a clean stack.",
+                "fix_hint": "Move or slim `Pine2` out of the camera-to-porch view cone, and rebuild the firewood at a visible porch edge with a common X center, side-by-side spacing in Y/Z, and contrasting `mat_log_end` cut faces."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "hero.png": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__hero.png",
+              "views.png": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__views.png"
+            },
+            "scene_html": null,
+            "judge_shots": [
+              {
+                "label": "step00_hero",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step00_hero.png",
+                "step": 0
+              },
+              {
+                "label": "step01_ground_contact",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step01_rear_threequarter",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step01_rear_threequarter.png",
+                "step": 1
+              },
+              {
+                "label": "step01_top_down",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step01_top_down.png",
+                "step": 1
+              },
+              {
+                "label": "step02_porch_closeup",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step02_porch_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_roof_chimney_closeup",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step02_roof_chimney_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_side_eaves",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step02_side_eaves.png",
+                "step": 2
+              },
+              {
+                "label": "step03_front_porch_wide",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step03_front_porch_wide.png",
+                "step": 3
+              },
+              {
+                "label": "step03_front_porch_detail",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step03_front_porch_detail.png",
+                "step": 3
+              },
+              {
+                "label": "step03_front_low_contact",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step03_front_low_contact.png",
+                "step": 3
+              },
+              {
+                "label": "step04_porch_from_right",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step04_porch_from_right.png",
+                "step": 4
+              },
+              {
+                "label": "step04_porch_from_left",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step04_porch_from_left.png",
+                "step": 4
+              },
+              {
+                "label": "step04_lantern_firewood_zoom",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__27B-Base__jshot__step04_lantern_firewood_zoom.png",
+                "step": 4
+              }
+            ]
+          }
+        },
+        "Qwen4-35B-A3B": {
+          "status": "pass",
+          "model": "Qwen4-35B-A3B",
+          "elapsed_s": 507.07,
+          "timed_out": false,
+          "telemetry": {
+            "turns": 39,
+            "write_count": 1,
+            "edit_count": 23,
+            "read_image_count": 6,
+            "render_runs": 7,
+            "did_visual_refinement": true,
+            "input_tokens": 597724,
+            "output_tokens": 64961
+          },
+          "render": {
+            "runtime_clean": true,
+            "canvas_non_empty": true,
+            "motion_detected": null,
+            "motion_diff_rms": null,
+            "orbit_changed": null,
+            "orbit_diff_rms": null,
+            "mesh_count": 167,
+            "vertex_count": 3472,
+            "face_count": 3851,
+            "glb_bytes": 586592,
+            "has_custom_lights": true,
+            "used_custom_hero_camera": true
+          },
+          "judge": {
+            "judge_mode": "agentic_active_v2",
+            "overall_score": 6.2,
+            "static_overall_score": 5.9,
+            "subject_visibility": 7,
+            "geometry_physics": 8,
+            "aesthetic_lighting": 5,
+            "prompt_alignment": 5,
+            "animation_quality": null,
+            "multiview_consistency": 9,
+            "hard_defect": false,
+            "defect_tags": [
+              "planar_roof_snow",
+              "bead_smoke",
+              "plain_chimney",
+              "illegible_stone_path",
+              "minimal_tree_snow",
+              "weak_blue_hour_contrast",
+              "cropped_hero_framing"
+            ],
+            "verdict_note": "Ground, rear, side, and top inspections show coherent construction and solid contact, with 167/167 parts grounded and no BVH floating parts; the top view also confirms four trees. Close-ups nevertheless reveal planar roof snow, a plain box chimney with bead-like smoke, no legible stone path, and almost no snow on the pine tiers. The cropped hero framing and bright pale illumination further weaken the requested atmospheric blue-hour presentation.",
+            "total_steps": 3,
+            "total_shots": 10,
+            "stage1_scores_frozen_verified": true,
+            "issues_found": [
+              {
+                "severity": "major",
+                "category": "material_lighting",
+                "summary": "Blue-hour dusk and dramatic amber illumination are underdeveloped.",
+                "evidence": "The authored hero has a bright gray-white horizon and broadly white snow; windows read pale cream-white with little visible golden spill, so the scene resembles daylight more than twilight despite the warm and cool lights in the scene inventory.",
+                "shot": "judge_shots/step00_hero.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step00_hero.png",
+                "root_cause": "The directly linked Nishita sky still produces a bright horizon at Background Strength 0.22, while the 400/260 W cool area lights overpower the small 55–70 W exterior warm spills. AgX also compresses the 13/14-strength window and lantern emissions toward pale cream rather than saturated amber.",
+                "fix_hint": "Use a deep-blue dusk world at roughly 0.03–0.05 strength, reduce MoonFill/CoolRim, and add stronger amber spill lights just outside the windows while lowering glass emission to about 3–5 to preserve its color."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Main roof snow is a uniform slab rather than thick sculpted overhanging drifts.",
+                "evidence": "The roof close-up shows large flat snow planes with straight, squared edges and nearly uniform thickness; there are no rounded drift masses or wind-sculpted variation across the main A-frame roof.",
+                "shot": "judge_shots/step03_roof_chimney_detail.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_roof_chimney_detail.png",
+                "root_cause": "RoofSnowF/B are single unmodified boxes with a fixed 0.24 thickness, and RidgeSnow is another box, so their broad faces and squared edges remain perfectly uniform. The EaveDrift ellipsoids only decorate the eave lines and do not sculpt the main roof surfaces.",
+                "fix_hint": "Replace each RoofSnow box with a subdivided roof-following mesh, displace it with low-frequency noise and localized drift mounds, and round and extend its eave/ridge edges into overhanging snow masses."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "Chimney stonework and soft smoke wisps are not convincingly modeled.",
+                "evidence": "The chimney reads as a smooth gray rectangular prism with a simple cap, without visible stone courses or rock shapes. Its smoke is a vertical chain of separated faceted ellipsoids rather than soft, continuous wisps.",
+                "shot": "judge_shots/step03_tree_snow_detail.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_tree_snow_detail.png",
+                "root_cause": "Chimney is one 0.52 × 0.52 × 2.6 box; M_STONE supplies only procedural color and bump, leaving no stone-course geometry or mortar gaps. Smoke0–4 are five separated subdiv-2 ico-surface ellipsoids spaced 0.42 m apart with alpha 0.11, not a continuous participating volume.",
+                "fix_hint": "Build the chimney from staggered beveled stone blocks with narrow mortar gaps, and replace the smoke ellipsoids with one curved, overlapping volume domain using noise-modulated Principled Volume density."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "No legible stone stepping path leads to the porch.",
+                "evidence": "The front detail shows a broad uninterrupted snow forecourt in front of the door, with only a few faint snow-colored slivers off to the sides; there is no readable sequence of exposed stone steps connecting the entrance to the terrace edge.",
+                "shot": "judge_shots/step03_front_path_detail.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_front_path_detail.png",
+                "root_cause": "The Stone cylinders have depth 0.14 and center z=0.07, putting their tops at z=0.14, essentially flush with or below TerraceSnow's z=0.125 top after procedural displacement, so the dark stone is buried. The path also ends at radius about 5.6 despite the terrace extending to radius 7.15.",
+                "fix_hint": "Set each stone top from the local displaced snow height plus approximately 0.05 m, using deeper embedded cylinders or snow cutouts, and extend the stepping sequence to the terrace rim."
+              },
+              {
+                "severity": "major",
+                "category": "prompt_alignment",
+                "summary": "The four layered pines lack the requested snow dusting.",
+                "evidence": "Close inspection shows green stacked-cone branches with white caps only at the tree tips; the layered branch surfaces remain almost entirely bare green.",
+                "shot": "judge_shots/step03_tree_snow_detail.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_tree_snow_detail.png",
+                "root_cause": "Each Snow tier cone uses only 0.55 × the green radius and 0.5 × its height, with a 0.18 × height upward shift, placing it largely inside and occluded by the corresponding Tier cone. Consequently the separate Tip and BaseSnow spheres provide most of the visible white.",
+                "fix_hint": "Create snow from selected outer faces of every green tier, offset 0.02–0.04 along their normals, or use shallow oversized caps at each tier shoulder instead of the current nested cones."
+              },
+              {
+                "severity": "minor",
+                "category": "prompt_alignment",
+                "summary": "The authored hero camera crops the complete diorama.",
+                "evidence": "The hero cuts off the rocky terrace base and the outer pine trees, whereas the wider side inspection reveals the full circular base and four-tree arrangement. Cabin visibility is good, but whole-diorama framing is not picturesque or complete.",
+                "shot": "judge_shots/step00_hero.png",
+                "shot_img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step00_hero.png",
+                "root_cause": "The fixed 42 mm camera is only about 12.1 m from its cabin-focused target, giving roughly 10.4 m horizontal coverage at that distance versus the 14.3 m terrace diameter. Framing is never fitted to the combined terrace and outer-tree bounds.",
+                "fix_hint": "Set cam_data.lens to 32, move the camera to approximately (10.8, -12.4, 7.2), and aim at (0, 0, 0.8), then verify that the complete base and all four pines lie inside the frame."
+              }
+            ]
+          },
+          "assets": {
+            "images": {
+              "hero.png": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__hero.png",
+              "views.png": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__views.png"
+            },
+            "scene_html": null,
+            "judge_shots": [
+              {
+                "label": "step00_hero",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step00_hero.png",
+                "step": 0
+              },
+              {
+                "label": "step01_ground_contact",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step01_ground_contact.png",
+                "step": 1
+              },
+              {
+                "label": "step01_rear_180",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step01_rear_180.png",
+                "step": 1
+              },
+              {
+                "label": "step01_top_80",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step01_top_80.png",
+                "step": 1
+              },
+              {
+                "label": "step02_porch_closeup",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step02_porch_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_chimney_smoke_closeup",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step02_chimney_smoke_closeup.png",
+                "step": 2
+              },
+              {
+                "label": "step02_side_90",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step02_side_90.png",
+                "step": 2
+              },
+              {
+                "label": "step03_front_path_detail",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_front_path_detail.png",
+                "step": 3
+              },
+              {
+                "label": "step03_roof_chimney_detail",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_roof_chimney_detail.png",
+                "step": 3
+              },
+              {
+                "label": "step03_tree_snow_detail",
+                "img": "img/bl_l4_02_snowy_alpine_cabin_dusk__Qwen4-35B-A3B__jshot__step03_tree_snow_detail.png",
+                "step": 3
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

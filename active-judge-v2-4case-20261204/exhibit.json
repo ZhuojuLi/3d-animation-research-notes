@@ -1,0 +1,7 @@
+{
+  "title": "Active Artifact Judge v2 · 4-Case × 2-Arm 主动巡查与代码定因实测",
+  "description": "两阶段主动 3D 裁判实测（Qwen4-35B-A3B 7.68 vs 27B-Base 7.58；99 张裁判自拍证据图、27 项问题与阶段二分数冻结代码根因）：Three.js set_camera + 匿名 3D/运动遥测，Blender BVH 曲面接触 + OIDN 降噪 + 光照保留。",
+  "limitations": "涵盖 L1–L4 四道代表题（js_l1_03 / js_l2_01 / bl_l3_03 / bl_l4_02）双臂 8 份产物；阶段二代码定因仅附加 root_cause/fix_hint，阶段一黑盒分数经程序校验完全冻结。",
+  "published_at": "2026-12-04T10:57:58+00:00",
+  "thumbnail": "img/bl_l3_03_articulated_beetle_sculpture__Qwen4-35B-A3B__jshot__step00_hero.png"
+}
