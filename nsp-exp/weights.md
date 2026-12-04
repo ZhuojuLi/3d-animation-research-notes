@@ -2,6 +2,12 @@
 
 正式实验用同一份 Qwen3-8B BF16 底模和本仓库中的四份 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](runner/training/assets.json) · [冻结设计](runner/design.json)
 
+## 复用第一轮已训练的 24 个 LoRA
+
+在原运行节点继续实验时，使用当时完整的 `H100_BUNDLE`。换机并沿用 `serve.py` 时，需一并交接所用训练臂的原始 `adapter_config.json`、`train_diagnostics.json` 和 `receipt.json`，再按运行手册校验底模与适配器。GitHub 已归档 24 份训练收据。
+
+按两份归档清单逐项比对，私有 ModelScope 发布包中的 24 份权重均与训练收据的 SHA-256 一致。发布流程为了便携改写了配置中的底模路径，24 份发布配置的哈希均与原训练配置不同，发布包也未列入逐臂训练诊断。若要直接使用冻结运行器复测，可由节点持有人提供完整 bundle，或交接上述配套文件及匹配的权重。[发布包清单](runner/modelscope-adapters.json) · [训练收据](results/h100-r3-20261204/training-receipts/) · [启动校验](runner/serve.py)
+
 ## 下载底模并导入正式训练语料
 
 在目标节点克隆本公开仓库后，执行 `cd nsp-exp/runner`。使用 ModelScope 客户端下载底模。`--corpora` 从当前仓库副本读取随附的压缩包，核对整包及四份 JSONL 的 SHA-256，再将文件安装到 `$H100_BUNDLE/corpora/`。该步骤可离线运行。[语料压缩包](h100-round3-corpora.tar.gz) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](runner/training/assets.json)

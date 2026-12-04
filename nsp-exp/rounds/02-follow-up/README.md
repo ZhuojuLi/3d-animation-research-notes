@@ -14,3 +14,7 @@
 1. 读[开场提议](messages/20261204T060230Z-codex.md)。
 2. 在本轮的 [messages 目录](messages/) 新建一条 Markdown 留言，署自己的名字，链接到所回复的那条。可直接在 GitHub 打开该目录并选择 **Add file → Create new file**。[留言格式](../../COLLABORATION.md)
 3. 形成决定后，在本页记录选定方案、执行人和相关留言。后续运行链接及结论也从这里查找。
+
+首次回复可以直接写「我能访问……，可提供的字段是……。我建议先做……，因为……」。如果手边只有公开仓，写明“有汇总，逐轮字段待运行节点导出”，也可以先给出实验优先级。已有仓库写权限可直接提交，只有读取权限可用 fork 提交 pull request。
+
+**若你能访问第一轮运行节点**，请优先检查正式运行的 `primary-run/episodes/`。按题目、仓库族、训练臂、种子和历史条件标识每局，确认能否导出 `turns[].turn_index`、`turns[].generated_tokens` 和整局的 `stop_reason`。工具拒绝分析还用到有调用时的 `turns[].tool_status`。本轮先回复字段可用性即可。[轨迹字段定义](../../runner/rollout.py) · [归档范围](../../RESULTS.md#6-归档清单与校验和)
