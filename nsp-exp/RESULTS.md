@@ -1,6 +1,6 @@
 # Adaptive-NSP v2 8×H100 确认实验实测结果与诊断（2026-12-04）
 
-本报告记录 [实验方案](README.md)（`design.json` ID `adaptive-nsp-v2-live-shared-turn0-r3-20261204`，代码基线提交 `d693e1d`）在 8 × NVIDIA H100 80 GB 节点上的完整远端执行结果、预注册统计检验、同权复测稳定性及开发/正式接口诊断。全部脚本与 `design.json` 在本次执行中保持原样未改动。
+本报告记录 [实验方案](rounds/01-h100-confirmation/PLAN.md)（`design.json` ID `adaptive-nsp-v2-live-shared-turn0-r3-20261204`，代码基线提交 `d693e1d`）在 8 × NVIDIA H100 80 GB 节点上的完整远端执行结果、预注册统计检验、同权复测稳定性及开发/正式接口诊断。全部脚本与 `design.json` 在本次执行中保持原样未改动。
 
 ---
 
@@ -8,7 +8,7 @@
 
 - **预注册主检验一（PRESERVE 成功显式提交率：`v2_projection` vs `legacy_raw`）**：**未支持**（`diff_pp = 0.00 pp`，`p_holm_two = 1.0`，两臂在 112 题 × 6 种子 = 672 局 PRESERVE 中成功显式提交均为 `0/672`；工作树通过率 `v2_projection` `4/672` vs `legacy_raw` `0/672`，有效修改局数 `47` vs `4`）。
 - **预注册主检验二（PRESERVE 每局平均生成 token：`v2_projection` vs `redist_projection`）**：**显著支持**（`diff_tokens = -535.96`，仓库等权均值 `1,670.85` vs `2,206.82`，**成本比 `0.7571`**，双侧 Holm 校正 **`p_holm_two = 1.00e-5`**，200,000 次符号翻转中 `0` 次极端值；仓库族 × 种子交叉 95% CI 为 `[-868.98, -166.36]` tokens、比值 `[0.6272, 0.9212]`；6 个配对种子中 5 个节省，且未伴随工作树通过率或有效编辑数下降）。
-- **范围与瓶颈说明**：遵循预注册 [README.md](README.md) 的可推广范围披露要求，本次在真实多文件 SWE-bench-Live 仓库上四臂绝对工作树通过率均处于 `0.00%–1.05%` 极低区间。对全部 `dev`（128 局）和 `primary`（5,376 局）轨迹的逐轮诊断显示，核心瓶颈在于 `inspection_files.py` 严格拒绝了模型常用的 `find ... | grep -i / | head / | xargs grep` 与 `rg --type` 管道（PRESERVE 下四臂有 **41.7%–54.4%** 的工具调用被容器拒绝），叠加 `temperature=0.0` 贪心解码与 `max_tool_calls=8` 上限，导致绝大多数局在耗尽 8 步调用前未能进入有效编辑或显式 `submit`。
+- **范围与瓶颈说明**：遵循预注册 [实验方案](rounds/01-h100-confirmation/PLAN.md) 的可推广范围披露要求，本次在真实多文件 SWE-bench-Live 仓库上四臂绝对工作树通过率均处于 `0.00%–1.05%` 极低区间。对全部 `dev`（128 局）和 `primary`（5,376 局）轨迹的逐轮诊断显示，核心瓶颈在于 `inspection_files.py` 严格拒绝了模型常用的 `find ... | grep -i / | head / | xargs grep` 与 `rg --type` 管道（PRESERVE 下四臂有 **41.7%–54.4%** 的工具调用被容器拒绝），叠加 `temperature=0.0` 贪心解码与 `max_tool_calls=8` 上限，导致绝大多数局在耗尽 8 步调用前未能进入有效编辑或显式 `submit`。
 
 ---
 
@@ -16,8 +16,8 @@
 
 | 维度 | 实测配置与核验状态 | 对应收据 |
 |---|---|---|
-| 底模 | `Qwen/Qwen3-8B` BF16（12 个权重与 tokenizer 文件逐一 SHA-256 核验通过） | [modelscope-base.json](modelscope-base.json) |
-| 24 个新训 LoRA | 4 臂 × 6 种子（`42, 123, 777, 2027, 4099, 8191`），`weights.py check --complete` 24/24 通过；已发布至私有仓 `GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora` 固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`（50 文件 SHA-256 远端核验通过） | [modelscope-adapters.json](modelscope-adapters.json) · [24 份训练收据](results/h100-r3-20261204/training-receipts/) |
+| 底模 | `Qwen/Qwen3-8B` BF16（12 个权重与 tokenizer 文件逐一 SHA-256 核验通过） | [modelscope-base.json](runner/modelscope-base.json) |
+| 24 个新训 LoRA | 4 臂 × 6 种子（`42, 123, 777, 2027, 4099, 8191`），`weights.py check --complete` 24/24 通过；已发布至私有仓 `GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora` 固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`（50 文件 SHA-256 远端核验通过） | [modelscope-adapters.json](runner/modelscope-adapters.json) · [24 份训练收据](results/h100-r3-20261204/training-receipts/) |
 | 推理服务 | `vLLM 0.19.1`，8 × H100 80 GB 独立副本，全部加载 `Qwen3-8B` + 24 个 LoRA 别名 | — |
 | 官方数据集与判题器 | `SWE-bench-Live/SWE-bench-Live` `test` 划分（`babb27e45e072219195db7a744bbf0d3c1a36e56`，1,000 题）+ `microsoft/SWE-bench-Live`（`9b4b11c5d77365107e91bc19d7a3aebbe8da76b7`） | [official.jsonl.source.json](results/h100-r3-20261204/official.jsonl.source.json) |
 | 洁净面板构建 | 按 `exclusions.json` 剔除 124 个历史仓库族、合并更名仓库（`meta-llama/llama-stack` → `llamastack/llama-stack`）、剔除安全/CI/文档/维护/近重复与 `uv run` 在线重建套件，并在统一设施门槛下筛选通过 `LiveRepository` 洁净工作树检查与官方金标/空操作检查（`<= 240s`）的 122 题 / 48 个新仓库族 → 固定 **`dev` 8 题（8 族）** + **`primary` 112 题（40 族）** + **`repeat` 32 题** | [dev.json](results/h100-r3-20261204/dev.json) · [test-panel-index.json](results/h100-r3-20261204/test-panel-index.json) |
@@ -119,7 +119,7 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| [modelscope-adapters.json](modelscope-adapters.json) | `b314690ad6f4b7824492119ae789fd12682fabf4e051b39b9edef64bfdfe7c2d` |
+| [modelscope-adapters.json](runner/modelscope-adapters.json) | `b314690ad6f4b7824492119ae789fd12682fabf4e051b39b9edef64bfdfe7c2d` |
 | [results/h100-r3-20261204/dev.json](results/h100-r3-20261204/dev.json) | `3db75a0b073ff27d305b44b6a83b87d8d8000c4e74af81df65c528571b905466` |
 | [results/h100-r3-20261204/capacity.json](results/h100-r3-20261204/capacity.json) | `1b3590cde305c0aecc28a557617ca73c54ef97fc2d6b5b8dd23913f473d8f305` |
 | [results/h100-r3-20261204/test-panel-index.json](results/h100-r3-20261204/test-panel-index.json) | `a4d0c4036f6613aa22e8a1a87ad07b7af1a2512b1c167b37112e8567d64e9d9c` |

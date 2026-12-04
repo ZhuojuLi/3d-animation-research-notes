@@ -1,6 +1,6 @@
 # 八张 H100、48 小时的运行顺序
 
-在仓库根目录执行 `cd nsp-exp`，再运行下列命令。为此次实验设置新的绝对路径 `WORK`（数据、评分及输出）和 `H100_BUNDLE`（训练输入及适配器）。控制环境需要 Python 3.10+ 与 NumPy，拉取官方数据另需 datasets 和 huggingface_hub。训练、vLLM 和官方评分器可使用各自的解释器。先准备官方 Docker 镜像、临时磁盘和评分 CPU 资源，再分配 GPU。[训练输入与环境](weights.md)
+在仓库根目录执行 `cd nsp-exp/runner`，再运行下列命令。为此次实验设置新的绝对路径 `WORK`（数据、评分及输出）和 `H100_BUNDLE`（训练输入及适配器）。控制环境需要 Python 3.10+ 与 NumPy，拉取官方数据另需 datasets 和 huggingface_hub。训练、vLLM 和官方评分器可使用各自的解释器。先准备官方 Docker 镜像、临时磁盘和评分 CPU 资源，再分配 GPU。[训练输入与环境](../weights.md)
 
 ## 1. 固定开发题、候选池和官方评分器
 
@@ -29,14 +29,13 @@ python campaign_score.py preflight --panel dev --manifest "$WORK/dev.json" --dat
 预检要求每道开发题的金标补丁通过、空操作对照失败。随后在目标 Docker 节点用首个开发题的真实镜像测试分叉。该用例创建一个首轮文件，在分支修改文件，检验两个容器看到同一路径、分支独立、原工作树补丁未变。命令应报告一项测试 `OK`，留存输出后再开训练。常规 CPU 单测可在准备镜像前运行。
 
 ```bash
-python -m unittest discover -p 'test_*.py'
-NSP_FORK_TEST_MANIFEST="$WORK/dev.json" python -m unittest -v \
-  test_live_backend.RepositoryToolsTest.test_target_docker_fork
+python -m unittest discover -s tests -p 'test_*.py'
+NSP_FORK_TEST_MANIFEST="$WORK/dev.json" python -m unittest discover -v -s tests -p 'test_live_backend.py' -k test_target_docker_fork
 ```
 
 ## 2. 从底模重训四臂并启动服务
 
-在目标节点从 ModelScope 下载固定版本的 Qwen3-8B 底模。项目底模仓需要 ModelScope 读取权限，公开底模可用 `--source official` 获取。`--corpora` 直接读取本实验目录中的压缩包并校验三份训练 JSONL 和一份验证 JSONL。四臂均用 68 条训练轨迹，由同一底模按 42、123、777、2027、4099、8191 六个种子分别重训，共 24 个 LoRA。[语料压缩包](h100-round3-corpora.tar.gz) · [固定提交及摘要](github-corpora.json) · [自选路径与输入校验](weights.md)
+在目标节点从 ModelScope 下载固定版本的 Qwen3-8B 底模。项目底模仓需要 ModelScope 读取权限，公开底模可用 `--source official` 获取。`--corpora` 直接读取随仓库发布的压缩包并校验三份训练 JSONL 和一份验证 JSONL。四臂均用 68 条训练轨迹，由同一底模按 42、123、777、2027、4099、8191 六个种子分别重训，共 24 个 LoRA。[语料压缩包](../h100-round3-corpora.tar.gz) · [固定提交及摘要](../github-corpora.json) · [自选路径与输入校验](../weights.md)
 
 | 训练臂 | 语料 | 每个种子的训练 |
 |---|---|---|
@@ -117,4 +116,4 @@ python campaign_score.py compare-repeat --manifest "$WORK/test.json" --primary "
 
 `primary-run/summary.json` 的 `confirmatory_tests` 有两项预注册 PRESERVE 检验。第一项比较 v2 与强 Raw 的成功提交率，要求终局补丁通过官方判题且显式提交，读取 `diff_pp`。第二项比较 v2 与 ReDiST 的每局平均生成 token，含所有已完成局及失败局，读取 `diff_tokens` 和 `token_ratio`。分别查看 `p_holm_two`、`supports_direction`、逐种子差和仓库族 × 种子的交叉区间。一项达到预设方向与阈值时，该项可单独报告。[统计实现](statistics_paired.py)
 
-两种历史下的工作树通过率、提交率、成本及其他对照在 `by_history`，历史交互在 `secondary_preserve_minus_strip_interactions`。同权重复测结果在 `repeat-run/rerun_stability.json` 的 `cells`，按臂、种子和历史分别读取工作树及成功提交翻转、平均与平均绝对 token 变化。[完整实验设计](README.md)
+两种历史下的工作树通过率、提交率、成本及其他对照在 `by_history`，历史交互在 `secondary_preserve_minus_strip_interactions`。同权重复测结果在 `repeat-run/rerun_stability.json` 的 `cells`，按臂、种子和历史分别读取工作树及成功提交翻转、平均与平均绝对 token 变化。[完整实验设计](../rounds/01-h100-confirmation/PLAN.md)
