@@ -69,7 +69,9 @@ python training/weights.py check --bundle "$H100_BUNDLE" --complete
 
 ## 归档新训练结果
 
-24 份正式训练收据全部校验通过后，在有写权限的发布端运行以下命令。目标私有仓名为 `lzhzju/nsp-h100-r3-qwen3-8b-confirmation-lora`。工具上传可移植 PEFT 配置、权重、模型卡和清单，并将固定提交与逐文件核验结果写回本地收据。[发布代码](publish_weights.py)
+24 份正式训练收据全部校验通过后，在有写权限的发布端运行以下命令。默认目标私有仓名为 `lzhzju/nsp-h100-r3-qwen3-8b-confirmation-lora`。工具上传可移植 PEFT 配置、权重、模型卡和清单，并将固定提交与逐文件核验结果写回本地收据。[发布代码](publish_weights.py)
+
+本次 2026-12-04 远端 8×H100 正式重训的 24 个 LoRA 已校验并发布至私有仓 [`GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora`](https://modelscope.cn/models/GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora)（固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`，50 个文件 SHA-256 核验通过），见 [正式 24 适配器收据](modelscope-adapters.json) 与 [实测结果报告](RESULTS.md)。
 
 ```bash
 python publish_weights.py adapters --source "$H100_BUNDLE" --owner lzhzju \

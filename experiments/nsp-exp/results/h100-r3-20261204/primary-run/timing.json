@@ -1,0 +1,9 @@
+{
+  "start_epoch": 1796344633.376404,
+  "rollout_end_epoch": 1796347990.7553947,
+  "grade_end_epoch": 1796355184.510177,
+  "rollout_wall_seconds": 3357.379,
+  "grade_wall_seconds": 7193.755,
+  "total_wall_seconds": 10551.134,
+  "total_gpu_hours": 23.446964
+}

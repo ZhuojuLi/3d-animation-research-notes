@@ -1,0 +1,1 @@
+{"dev_manifest_sha256": "3db75a0b073ff27d305b44b6a83b87d8d8000c4e74af81df65c528571b905466", "dev_summary_sha256": "185b7ac9d14d2a2030c561fef0a0d900f78226e94596043a9a2efb5d0176c423", "allocated_gpu_hours": 1.445857, "graded_dev_episodes": 128, "episodes_per_gpu_hour": 88.5288102488697, "primary_count": 112, "eligible_for_confirmation": true, "episodes": 5376}

@@ -1,0 +1,1800 @@
+{
+  "by_history": {
+    "preserve": {
+      "arms": {
+        "legacy_raw": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 707.1386,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 729.8096,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 727.4964,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 825.8485,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 687.9425,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 757.999,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 0.5952,
+          "episodes": 672,
+          "episodes_with_changed_edit": 4,
+          "episodes_with_valid_view": 636,
+          "explicitly_submitted": 0,
+          "issue_equal_rate_pct": 0.0,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 746.131,
+          "mean_prompt_tokens": 26714.75,
+          "mean_tool_calls": 6.83,
+          "nonempty_patches": 4,
+          "repo_equal_mean_generated_tokens": 739.3724,
+          "repo_equal_rate_pct": 0.0,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 0,
+          "solved_without_submit": 0,
+          "solved_without_submit_stops": {},
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 15,
+            "parse_stop:expected_one_tool_call": 100,
+            "parse_stop:malformed_arguments": 12,
+            "parse_stop:missing_think_close": 2,
+            "parse_stop:unknown_tool": 1,
+            "tool_cap_reached": 542
+          },
+          "strict_protocol_pct": 97.25,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 94.6429
+        },
+        "raw_teacher": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 576.3021,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.3125,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 600.5412,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 717.6012,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 722.0786,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.5625,
+              "resolved": 2,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 551.7071,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.3125,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 572.854,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 5.3571,
+          "episodes": 672,
+          "episodes_with_changed_edit": 36,
+          "episodes_with_valid_view": 643,
+          "explicitly_submitted": 2,
+          "issue_equal_rate_pct": 0.89,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 633.2961,
+          "mean_prompt_tokens": 28814.0,
+          "mean_tool_calls": 7.58,
+          "nonempty_patches": 36,
+          "repo_equal_mean_generated_tokens": 623.5141,
+          "repo_equal_rate_pct": 0.2813,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 6,
+          "solved_without_submit": 6,
+          "solved_without_submit_stops": {
+            "tool_cap_reached": 6
+          },
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 13,
+            "parse_stop:expected_one_tool_call": 32,
+            "parse_stop:malformed_arguments": 10,
+            "submitted": 2,
+            "tool_cap_reached": 615
+          },
+          "strict_protocol_pct": 98.93,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 95.6845
+        },
+        "redist_projection": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2166.1951,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.3125,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1979.1867,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2529.8589,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2282.9717,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2182.325,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2100.3678,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 1.6369,
+          "episodes": 672,
+          "episodes_with_changed_edit": 11,
+          "episodes_with_valid_view": 534,
+          "explicitly_submitted": 0,
+          "issue_equal_rate_pct": 0.15,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 2160.4926,
+          "mean_prompt_tokens": 30914.89,
+          "mean_tool_calls": 7.74,
+          "nonempty_patches": 11,
+          "repo_equal_mean_generated_tokens": 2206.8175,
+          "repo_equal_rate_pct": 0.0521,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 1,
+          "solved_without_submit": 1,
+          "solved_without_submit_stops": {
+            "tool_cap_reached": 1
+          },
+          "stops": {
+            "context_limit": 1,
+            "parse_stop:expected_one_tool_call": 16,
+            "parse_stop:malformed_arguments": 2,
+            "parse_stop:missing_think_close": 2,
+            "parse_stop:unknown_tool": 5,
+            "tool_cap_reached": 646
+          },
+          "strict_protocol_pct": 99.52,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 79.4643
+        },
+        "v2_projection": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1387.4664,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1260.0013,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1552.6506,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2150.7255,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1533.3482,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2140.9323,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.75,
+              "resolved": 2,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 6.994,
+          "episodes": 672,
+          "episodes_with_changed_edit": 47,
+          "episodes_with_valid_view": 610,
+          "explicitly_submitted": 3,
+          "issue_equal_rate_pct": 0.6,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 1669.3973,
+          "mean_prompt_tokens": 30470.21,
+          "mean_tool_calls": 7.43,
+          "nonempty_patches": 47,
+          "repo_equal_mean_generated_tokens": 1670.8541,
+          "repo_equal_rate_pct": 0.375,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 4,
+          "solved_without_submit": 4,
+          "solved_without_submit_stops": {
+            "parse_stop:duplicate_or_unknown_argument": 1,
+            "tool_cap_reached": 3
+          },
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 6,
+            "parse_stop:expected_one_tool_call": 33,
+            "parse_stop:invalid_array": 1,
+            "parse_stop:malformed_arguments": 1,
+            "parse_stop:missing_think_close": 24,
+            "parse_stop:unknown_tool": 5,
+            "submitted": 3,
+            "tool_cap_reached": 599
+          },
+          "strict_protocol_pct": 98.62,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 90.7738
+        }
+      },
+      "contrasts": [
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -0.625,
+            1.145833
+          ],
+          "diff_pp": 0.09375,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 0.75,
+          "per_seed_diff_pp": [
+            -0.5625,
+            -0.3125,
+            -0.0625,
+            1.25,
+            -0.25,
+            0.5
+          ],
+          "repo_ci95_pp": [
+            -0.427083,
+            0.666667
+          ],
+          "right": "raw_teacher",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "diff_pp": 0.0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_zero_observed",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "right": "raw_teacher",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            2.156738,
+            3.29568
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            753.491756,
+            1370.958993
+          ],
+          "diff_tokens": 1047.34,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            1428.646964,
+            811.164256,
+            981.641131,
+            659.46006,
+            835.049315,
+            1568.078274
+          ],
+          "per_seed_token_ratio": [
+            2.97852,
+            2.407533,
+            2.779279,
+            2.09811,
+            2.163668,
+            3.737309
+          ],
+          "repo_ci95_tokens": [
+            916.16059,
+            1180.589587
+          ],
+          "right": "raw_teacher",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 2.679738
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -0.1875,
+            1.291667
+          ],
+          "diff_pp": 0.322917,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 0.25,
+          "per_seed_diff_pp": [
+            0.0,
+            -0.3125,
+            0.25,
+            1.25,
+            0.0,
+            0.75
+          ],
+          "repo_ci95_pp": [
+            -0.052083,
+            0.864583
+          ],
+          "right": "redist_projection",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "diff_pp": 0.0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_zero_observed",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "right": "redist_projection",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            0.627227,
+            0.921154
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            -868.978083,
+            -166.360712
+          ],
+          "diff_tokens": -535.963487,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            -132.246161,
+            -778.72875,
+            -648.976756,
+            -719.185387,
+            -977.208333,
+            40.564464
+          ],
+          "per_seed_token_ratio": [
+            0.942073,
+            0.640508,
+            0.702621,
+            0.636626,
+            0.61373,
+            1.019313
+          ],
+          "repo_ci95_tokens": [
+            -699.636412,
+            -368.985696
+          ],
+          "right": "redist_projection",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 0.757133
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            1.333333
+          ],
+          "diff_pp": 0.375,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 0.25,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0,
+            0.25,
+            1.25,
+            0.0,
+            0.75
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.875
+          ],
+          "right": "legacy_raw",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "diff_pp": 0.0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "exact_zero_observed",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "right": "legacy_raw",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            1.807646,
+            2.79588
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            632.138456,
+            1260.25299
+          ],
+          "diff_tokens": 931.481612,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "preserve",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            1324.877024,
+            680.327798,
+            845.405714,
+            530.191726,
+            825.154137,
+            1382.933274
+          ],
+          "per_seed_token_ratio": [
+            2.604262,
+            1.962086,
+            2.22889,
+            1.72648,
+            2.134238,
+            2.824453
+          ],
+          "repo_ci95_tokens": [
+            760.989156,
+            1096.168015
+          ],
+          "right": "legacy_raw",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 2.259827
+        }
+      ]
+    },
+    "strip": {
+      "arms": {
+        "legacy_raw": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2353.3405,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1849.9598,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1776.8222,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2439.7265,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1740.8293,
+              "repo_equal_successful_submit_pct": 1.25,
+              "repo_equal_working_tree_pct": 1.25,
+              "resolved": 1,
+              "successful_submit": 1
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 1811.3094,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.25,
+              "resolved": 1,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 10.2679,
+          "episodes": 672,
+          "episodes_with_changed_edit": 69,
+          "episodes_with_valid_view": 632,
+          "explicitly_submitted": 3,
+          "issue_equal_rate_pct": 0.89,
+          "issue_equal_successful_submit_pct": 0.15,
+          "mean_generated_tokens": 2086.5193,
+          "mean_prompt_tokens": 15552.61,
+          "mean_tool_calls": 4.31,
+          "nonempty_patches": 69,
+          "repo_equal_mean_generated_tokens": 1995.3313,
+          "repo_equal_rate_pct": 0.75,
+          "repo_equal_successful_submit_pct": 0.2083,
+          "resolved": 6,
+          "solved_without_submit": 5,
+          "solved_without_submit_stops": {
+            "parse_stop:duplicate_or_unknown_argument": 1,
+            "parse_stop:expected_one_tool_call": 1,
+            "tool_cap_reached": 3
+          },
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 1,
+            "parse_stop:expected_one_tool_call": 318,
+            "parse_stop:malformed_arguments": 6,
+            "parse_stop:missing_think_close": 207,
+            "parse_stop:unknown_tool": 3,
+            "submitted": 3,
+            "tool_cap_reached": 134
+          },
+          "strict_protocol_pct": 84.4,
+          "successful_submit": 1,
+          "valid_view_rate_pct": 94.0476
+        },
+        "raw_teacher": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 577.9283,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 641.5927,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 758.8779,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 580.5065,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 677.807,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 551.5526,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.5,
+              "resolved": 2,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 4.0179,
+          "episodes": 672,
+          "episodes_with_changed_edit": 27,
+          "episodes_with_valid_view": 646,
+          "explicitly_submitted": 0,
+          "issue_equal_rate_pct": 0.74,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 639.2039,
+          "mean_prompt_tokens": 26297.34,
+          "mean_tool_calls": 7.11,
+          "nonempty_patches": 27,
+          "repo_equal_mean_generated_tokens": 631.3775,
+          "repo_equal_rate_pct": 0.375,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 5,
+          "solved_without_submit": 5,
+          "solved_without_submit_stops": {
+            "tool_cap_reached": 5
+          },
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 2,
+            "parse_stop:expected_one_tool_call": 79,
+            "parse_stop:malformed_arguments": 5,
+            "parse_stop:missing_think_close": 41,
+            "parse_stop:unknown_tool": 3,
+            "tool_cap_reached": 542
+          },
+          "strict_protocol_pct": 97.35,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 96.131
+        },
+        "redist_projection": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2750.5137,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2354.4719,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.0,
+              "resolved": 0,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2910.9262,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2642.6209,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.5,
+              "resolved": 2,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2597.8658,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.5625,
+              "resolved": 2,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2365.0243,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 1.8125,
+              "resolved": 3,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 20.0893,
+          "episodes": 672,
+          "episodes_with_changed_edit": 135,
+          "episodes_with_valid_view": 569,
+          "explicitly_submitted": 46,
+          "issue_equal_rate_pct": 1.19,
+          "issue_equal_successful_submit_pct": 0.0,
+          "mean_generated_tokens": 2564.8839,
+          "mean_prompt_tokens": 22670.82,
+          "mean_tool_calls": 6.91,
+          "nonempty_patches": 134,
+          "repo_equal_mean_generated_tokens": 2603.5705,
+          "repo_equal_rate_pct": 0.6875,
+          "repo_equal_successful_submit_pct": 0.0,
+          "resolved": 8,
+          "solved_without_submit": 8,
+          "solved_without_submit_stops": {
+            "parse_stop:duplicate_or_unknown_argument": 1,
+            "tool_cap_reached": 7
+          },
+          "stops": {
+            "context_limit": 1,
+            "parse_stop:duplicate_or_unknown_argument": 6,
+            "parse_stop:expected_one_tool_call": 86,
+            "parse_stop:malformed_arguments": 7,
+            "parse_stop:missing_think_close": 8,
+            "parse_stop:unknown_tool": 54,
+            "submitted": 46,
+            "tool_cap_reached": 464
+          },
+          "strict_protocol_pct": 96.65,
+          "successful_submit": 0,
+          "valid_view_rate_pct": 84.6726
+        },
+        "v2_projection": {
+          "by_seed": {
+            "123": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 3503.029,
+              "repo_equal_successful_submit_pct": 2.5,
+              "repo_equal_working_tree_pct": 2.75,
+              "resolved": 2,
+              "successful_submit": 1
+            },
+            "2027": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 3300.7901,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.3125,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "4099": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 3751.5458,
+              "repo_equal_successful_submit_pct": 2.5,
+              "repo_equal_working_tree_pct": 2.5,
+              "resolved": 1,
+              "successful_submit": 1
+            },
+            "42": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 4141.4103,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "777": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 3408.4557,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            },
+            "8191": {
+              "episodes": 112,
+              "repo_equal_mean_generated_tokens": 2979.8779,
+              "repo_equal_successful_submit_pct": 0.0,
+              "repo_equal_working_tree_pct": 0.25,
+              "resolved": 1,
+              "successful_submit": 0
+            }
+          },
+          "changed_edit_rate_pct": 12.9464,
+          "episodes": 672,
+          "episodes_with_changed_edit": 87,
+          "episodes_with_valid_view": 617,
+          "explicitly_submitted": 18,
+          "issue_equal_rate_pct": 1.04,
+          "issue_equal_successful_submit_pct": 0.3,
+          "mean_generated_tokens": 3485.1161,
+          "mean_prompt_tokens": 23531.2,
+          "mean_tool_calls": 6.82,
+          "nonempty_patches": 86,
+          "repo_equal_mean_generated_tokens": 3514.1848,
+          "repo_equal_rate_pct": 1.0521,
+          "repo_equal_successful_submit_pct": 0.8333,
+          "resolved": 7,
+          "solved_without_submit": 5,
+          "solved_without_submit_stops": {
+            "parse_stop:expected_one_tool_call": 1,
+            "tool_cap_reached": 4
+          },
+          "stops": {
+            "parse_stop:duplicate_or_unknown_argument": 8,
+            "parse_stop:expected_one_tool_call": 71,
+            "parse_stop:missing_think_close": 74,
+            "parse_stop:unknown_tool": 13,
+            "submitted": 18,
+            "tool_cap_reached": 488
+          },
+          "strict_protocol_pct": 96.5,
+          "successful_submit": 2,
+          "valid_view_rate_pct": 91.8155
+        }
+      },
+      "contrasts": [
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -0.833333,
+            3.75
+          ],
+          "diff_pp": 0.677083,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 0.75,
+          "per_seed_diff_pp": [
+            0.0,
+            2.5,
+            0.0,
+            0.3125,
+            2.5,
+            -1.25
+          ],
+          "repo_ci95_pp": [
+            -0.572917,
+            2.552083
+          ],
+          "right": "raw_teacher",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            3.75
+          ],
+          "diff_pp": 0.833333,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            2.5,
+            0.0,
+            0.0,
+            2.5,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            2.5
+          ],
+          "right": "raw_teacher",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            4.72368,
+            6.490205
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            2532.361426,
+            3240.416792
+          ],
+          "diff_tokens": 2882.807302,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            3560.90378,
+            2925.100774,
+            2730.648661,
+            2659.197411,
+            2992.667827,
+            2428.325357
+          ],
+          "per_seed_token_ratio": [
+            7.134133,
+            6.061356,
+            5.028652,
+            5.144681,
+            4.943543,
+            5.402709
+          ],
+          "repo_ci95_tokens": [
+            2696.720837,
+            3064.018459
+          ],
+          "right": "raw_teacher",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 5.565901
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -1.5,
+            3.458333
+          ],
+          "diff_pp": 0.364583,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            -1.25,
+            2.75,
+            -0.3125,
+            0.3125,
+            2.25,
+            -1.5625
+          ],
+          "repo_ci95_pp": [
+            -0.9375,
+            2.395833
+          ],
+          "right": "redist_projection",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            3.75
+          ],
+          "diff_pp": 0.833333,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            2.5,
+            0.0,
+            0.0,
+            2.5,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            2.5
+          ],
+          "right": "redist_projection",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            1.234725,
+            1.480608
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            617.734707,
+            1229.312957
+          ],
+          "diff_tokens": 910.61433,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            1498.789375,
+            752.515357,
+            810.589881,
+            946.318214,
+            840.619524,
+            614.853631
+          ],
+          "per_seed_token_ratio": [
+            1.56716,
+            1.273591,
+            1.312021,
+            1.401924,
+            1.288781,
+            1.259978
+          ],
+          "repo_ci95_tokens": [
+            737.941745,
+            1083.985764
+          ],
+          "right": "redist_projection",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 1.349756
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -1.666667,
+            3.354167
+          ],
+          "diff_pp": 0.302083,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "working_tree",
+          "n_repo_families": 40,
+          "p_unadjusted": 0.8125,
+          "per_seed_diff_pp": [
+            0.0,
+            1.5,
+            -1.0,
+            0.0625,
+            2.25,
+            -1.0
+          ],
+          "repo_ci95_pp": [
+            -1.3125,
+            2.489583
+          ],
+          "right": "legacy_raw",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_pp": [
+            -0.833333,
+            3.541667
+          ],
+          "diff_pp": 0.625,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "exact_subset_sum",
+          "metric": "successful_submit",
+          "n_repo_families": 40,
+          "p_unadjusted": 1.0,
+          "per_seed_diff_pp": [
+            0.0,
+            2.5,
+            -1.25,
+            0.0,
+            2.5,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            -0.625,
+            2.5
+          ],
+          "right": "legacy_raw",
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ]
+        },
+        {
+          "crossed_repo_seed_ci95_token_ratio": [
+            1.533635,
+            2.054539
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            1153.683039,
+            1899.048306
+          ],
+          "diff_tokens": 1518.853532,
+          "draws": 200000,
+          "extreme_draws": 0,
+          "history": "strip",
+          "left": "v2_projection",
+          "method": "monte_carlo_plus_one",
+          "metric": "generated_tokens",
+          "n_repo_families": 40,
+          "p_unadjusted": 4.9999750001249995e-06,
+          "per_seed_diff_tokens": [
+            1701.68372,
+            1149.688571,
+            1667.626429,
+            1450.830327,
+            1974.723571,
+            1168.568571
+          ],
+          "per_seed_token_ratio": [
+            1.69749,
+            1.488535,
+            1.957949,
+            1.78425,
+            2.111379,
+            1.645151
+          ],
+          "repo_ci95_tokens": [
+            1271.50037,
+            1781.629127
+          ],
+          "right": "legacy_raw",
+          "seed": 42,
+          "seeds": [
+            42,
+            123,
+            777,
+            2027,
+            4099,
+            8191
+          ],
+          "token_ratio": 1.761204
+        }
+      ]
+    }
+  },
+  "confirmatory_tests": [
+    {
+      "crossed_repo_seed_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "diff_pp": 0.0,
+      "direction": "higher",
+      "history": "preserve",
+      "id": "preserve_successful_submit_vs_legacy_raw",
+      "left": "v2_projection",
+      "method": "exact_zero_observed",
+      "metric": "successful_submit",
+      "n_repo_families": 40,
+      "p_holm_two": 1.0,
+      "p_unadjusted": 1.0,
+      "per_seed_diff_pp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "repo_ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "right": "legacy_raw",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ],
+      "supports_direction": false
+    },
+    {
+      "crossed_repo_seed_ci95_token_ratio": [
+        0.627227,
+        0.921154
+      ],
+      "crossed_repo_seed_ci95_tokens": [
+        -868.978083,
+        -166.360712
+      ],
+      "diff_tokens": -535.963487,
+      "direction": "lower",
+      "draws": 200000,
+      "extreme_draws": 0,
+      "history": "preserve",
+      "id": "preserve_generated_tokens_vs_redist",
+      "left": "v2_projection",
+      "method": "monte_carlo_plus_one",
+      "metric": "generated_tokens",
+      "n_repo_families": 40,
+      "p_holm_two": 9.999950000249999e-06,
+      "p_unadjusted": 4.9999750001249995e-06,
+      "per_seed_diff_tokens": [
+        -132.246161,
+        -778.72875,
+        -648.976756,
+        -719.185387,
+        -977.208333,
+        40.564464
+      ],
+      "per_seed_token_ratio": [
+        0.942073,
+        0.640508,
+        0.702621,
+        0.636626,
+        0.61373,
+        1.019313
+      ],
+      "repo_ci95_tokens": [
+        -699.636412,
+        -368.985696
+      ],
+      "right": "redist_projection",
+      "seed": 42,
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ],
+      "supports_direction": true,
+      "token_ratio": 0.757133
+    }
+  ],
+  "episodes": 5376,
+  "identity": {
+    "backend_sha256": "9692ccb24b16f0627f6fa7bc4f07e824d9942c2ff6efe7fecad50e8be00665bb",
+    "dataset_sha256": "ccf652c725857a0209efb3cfb2d1e1614b423d76f02ce15d925ec6e6a4f24b7f",
+    "grid": "primary",
+    "harness_commit": "9b4b11c5d77365107e91bc19d7a3aebbe8da76b7",
+    "manifest_sha256": "dc9655314f85ea455685f93c556117f9e55e0f2f53423e0a40963e1c8dd54d75",
+    "run_sha256": "238ff9af5cd0929172e24f04e4ea56ed954df991fc0daee16dda3d90601100cf"
+  },
+  "issues": 112,
+  "repository_families": 40,
+  "secondary_preserve_minus_strip_interactions": [
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.75,
+        1.427083
+      ],
+      "diff_pp": -0.583333,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "working_tree",
+      "n_repo_families": 40,
+      "p_unadjusted": 0.78125,
+      "per_seed_diff_pp": [
+        -0.5625,
+        -2.8125,
+        -0.0625,
+        0.9375,
+        -2.75,
+        1.75
+      ],
+      "repo_ci95_pp": [
+        -2.666667,
+        0.833333
+      ],
+      "right": "raw_teacher",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.75,
+        0.0
+      ],
+      "diff_pp": -0.833333,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "successful_submit",
+      "n_repo_families": 40,
+      "p_unadjusted": 1.0,
+      "per_seed_diff_pp": [
+        0.0,
+        -2.5,
+        0.0,
+        0.0,
+        -2.5,
+        0.0
+      ],
+      "repo_ci95_pp": [
+        -2.5,
+        0.0
+      ],
+      "right": "raw_teacher",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_tokens": [
+        -2210.938793,
+        -1364.656644
+      ],
+      "diff_tokens": -1835.467302,
+      "draws": 200000,
+      "extreme_draws": 0,
+      "left": "v2_projection",
+      "method": "monte_carlo_plus_one",
+      "metric": "generated_tokens",
+      "n_repo_families": 40,
+      "p_unadjusted": 4.9999750001249995e-06,
+      "per_seed_diff_tokens": [
+        -2132.256815,
+        -2113.936518,
+        -1749.00753,
+        -1999.737351,
+        -2157.618512,
+        -860.247083
+      ],
+      "repo_ci95_tokens": [
+        -2012.633774,
+        -1659.546421
+      ],
+      "right": "raw_teacher",
+      "seed": 42,
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.375,
+        2.25
+      ],
+      "diff_pp": -0.041667,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "working_tree",
+      "n_repo_families": 40,
+      "p_unadjusted": 1.0,
+      "per_seed_diff_pp": [
+        1.25,
+        -3.0625,
+        0.5625,
+        0.9375,
+        -2.25,
+        2.3125
+      ],
+      "repo_ci95_pp": [
+        -2.25,
+        1.583333
+      ],
+      "right": "redist_projection",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.75,
+        0.0
+      ],
+      "diff_pp": -0.833333,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "successful_submit",
+      "n_repo_families": 40,
+      "p_unadjusted": 1.0,
+      "per_seed_diff_pp": [
+        0.0,
+        -2.5,
+        0.0,
+        0.0,
+        -2.5,
+        0.0
+      ],
+      "repo_ci95_pp": [
+        -2.5,
+        0.0
+      ],
+      "right": "redist_projection",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_tokens": [
+        -1813.564395,
+        -1009.207536
+      ],
+      "diff_tokens": -1446.577817,
+      "draws": 200000,
+      "extreme_draws": 0,
+      "left": "v2_projection",
+      "method": "monte_carlo_plus_one",
+      "metric": "generated_tokens",
+      "n_repo_families": 40,
+      "p_unadjusted": 4.9999750001249995e-06,
+      "per_seed_diff_tokens": [
+        -1631.035536,
+        -1531.244107,
+        -1459.566637,
+        -1665.503601,
+        -1817.827857,
+        -574.289167
+      ],
+      "repo_ci95_tokens": [
+        -1642.661903,
+        -1262.234477
+      ],
+      "right": "redist_projection",
+      "seed": 42,
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.25,
+        2.479167
+      ],
+      "diff_pp": 0.072917,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "working_tree",
+      "n_repo_families": 40,
+      "p_unadjusted": 0.9375,
+      "per_seed_diff_pp": [
+        0.0,
+        -1.5,
+        1.25,
+        1.1875,
+        -2.25,
+        1.75
+      ],
+      "repo_ci95_pp": [
+        -2.270833,
+        2.0625
+      ],
+      "right": "legacy_raw",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_pp": [
+        -3.541667,
+        0.833333
+      ],
+      "diff_pp": -0.625,
+      "left": "v2_projection",
+      "method": "exact_subset_sum",
+      "metric": "successful_submit",
+      "n_repo_families": 40,
+      "p_unadjusted": 1.0,
+      "per_seed_diff_pp": [
+        0.0,
+        -2.5,
+        1.25,
+        0.0,
+        -2.5,
+        0.0
+      ],
+      "repo_ci95_pp": [
+        -2.5,
+        0.625
+      ],
+      "right": "legacy_raw",
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    },
+    {
+      "crossed_repo_seed_ci95_tokens": [
+        -1044.833945,
+        -101.918382
+      ],
+      "diff_tokens": -587.37192,
+      "draws": 200000,
+      "extreme_draws": 18,
+      "left": "v2_projection",
+      "method": "monte_carlo_plus_one",
+      "metric": "generated_tokens",
+      "n_repo_families": 40,
+      "p_unadjusted": 9.499952500237499e-05,
+      "per_seed_diff_tokens": [
+        -376.806696,
+        -469.360774,
+        -822.220714,
+        -920.638601,
+        -1149.569435,
+        214.364702
+      ],
+      "repo_ci95_tokens": [
+        -860.418813,
+        -322.187069
+      ],
+      "right": "legacy_raw",
+      "seed": 42,
+      "seeds": [
+        42,
+        123,
+        777,
+        2027,
+        4099,
+        8191
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1010 @@
+{
+  "source_manifest": "test.json (raw problem_statement text retained in ${SHARED_DATA}; omitted from public Git repo)",
+  "source_manifest_sha256": "dc9655314f85ea455685f93c556117f9e55e0f2f53423e0a40963e1c8dd54d75",
+  "version": 2,
+  "experiment": "adaptive-nsp-v2-live-shared-turn0-r3-20261204",
+  "dataset_sha256": "ccf652c725857a0209efb3cfb2d1e1614b423d76f02ce15d925ec6e6a4f24b7f",
+  "exclusions_sha256": "2e7f21d33e80fa3b23f4dd1b19b47ab513969bfcd9106edb9e5d3b9e8acfce5c",
+  "review_sha256": "3dcd6fd92ed2b528faf6bd777ce75d12d3e7e3b56ed189ef1442d6e0f84e45f9",
+  "design_sha256": "b0e37efa3127d2f111a9cafc79c364a1ac69da5ba0858efa84b38ca477d376c6",
+  "eligible_test_issues": 114,
+  "eligible_test_families": 40,
+  "dev": [
+    {
+      "instance_id": "MechanicalSoup__MechanicalSoup-455",
+      "repo_family": "mechanicalsoup/mechanicalsoup",
+      "repo": "mechanicalsoup/mechanicalsoup",
+      "base_commit": "9261643ef90e83eee2212043763fdefa0e028eea",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.mechanicalsoup_1776_mechanicalsoup-455@sha256:8a55edeb504fdc3bff140faaed236b3a457a79355bc5a5d2f43bfe274a3a5b5d",
+      "problem_statement_sha256": "4cab25cba32cf39f0b125d5b8029018272ae289870d387285788b6602cac8655"
+    },
+    {
+      "instance_id": "spesmilo__electrum-10082",
+      "repo_family": "spesmilo/electrum",
+      "repo": "spesmilo/electrum",
+      "base_commit": "146a5438fff365f4cb5b813264510cd557176722",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.spesmilo_1776_electrum-10082@sha256:95bb15d39685c858926ab39f5ff37295bb917a67a10cfacb0ff61fcc56042667",
+      "problem_statement_sha256": "e8627990ff760ba4387b359f49fa7d4d11e8d5e1640fff2ba50fdccc4237b686"
+    },
+    {
+      "instance_id": "Kozea__Radicale-1766",
+      "repo_family": "kozea/radicale",
+      "repo": "kozea/radicale",
+      "base_commit": "600c82d9773a4f171dc4088790d9e0b260cddf8e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.kozea_1776_radicale-1766@sha256:c6fefa11e0f69111da158fc79a17dc7e7bb9ebd965edcf3952c768aff1141a2e",
+      "problem_statement_sha256": "9d43e90a65b17d7a4a2508f81a3eb6bb56846cca3d8af3657f85335fce49dbe8"
+    },
+    {
+      "instance_id": "octodns__octodns-1298",
+      "repo_family": "octodns/octodns",
+      "repo": "octodns/octodns",
+      "base_commit": "470df43b5a3631f72378a7d69c0091f2743eb0bc",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.octodns_1776_octodns-1298@sha256:70c28ed421e0b137be51e14a9140fd93de4680a4c4e235221fe242c1525fff17",
+      "problem_statement_sha256": "ad7093ffff4f4326d77f5c237ed0d79ef7dba2929afbcd2112708cfe5b65d317"
+    },
+    {
+      "instance_id": "aiogram__aiogram-1497",
+      "repo_family": "aiogram/aiogram",
+      "repo": "aiogram/aiogram",
+      "base_commit": "b5d94f17b567fbc49a1c809e9fee6e19931b977f",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aiogram_1776_aiogram-1497@sha256:9fecb537b3a99b902dabff2426766cc01eb494a41f364b543921b1c0a257b7fb",
+      "problem_statement_sha256": "219eeb4ebb2a9cb45fa9c794cda54613627acac3835e56f379ed1fa3ffcf5f7a"
+    },
+    {
+      "instance_id": "pvlib__pvlib-python-2048",
+      "repo_family": "pvlib/pvlib-python",
+      "repo": "pvlib/pvlib-python",
+      "base_commit": "1eecaa38e8cf07a013a6bf00ea7378c9b23ba65e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pvlib_1776_pvlib-python-2048@sha256:87a73cc55ce3c535ead9873208619c904fb6bc4c694f1c860d2b2a75f37b24cf",
+      "problem_statement_sha256": "b7ce3aef73c6c394c843d5f6c51133819059ab4a5abb53f4fe7b281466a93ef4"
+    },
+    {
+      "instance_id": "hynek__structlog-720",
+      "repo_family": "hynek/structlog",
+      "repo": "hynek/structlog",
+      "base_commit": "de3dfc8dce7c31c73064db5fdee7322f2b5f112b",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.hynek_1776_structlog-720@sha256:59459001fd92fc2d82cb558449f0415d84f923307c52c55c30ff38b5f54ed24b",
+      "problem_statement_sha256": "1e5dbd688824881f66aeb9d1e9d28abd4f71212f2f0e17b18f9326204c36bf20"
+    },
+    {
+      "instance_id": "jarun__buku-778",
+      "repo_family": "jarun/buku",
+      "repo": "jarun/buku",
+      "base_commit": "e757c8e5490673f7a682a481699cf6276036111c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.jarun_1776_buku-778@sha256:5e091327bccd7c7ed7f4ba81f78871a9b76619bbfea95c5ff5a98312776ba6f7",
+      "problem_statement_sha256": "32696445943f2230db0d14f57d950703ff783a7c0df1c007c7d309daa9148c41"
+    }
+  ],
+  "primary": [
+    {
+      "instance_id": "sissbruecker__linkding-863",
+      "repo_family": "sissbruecker/linkding",
+      "repo": "sissbruecker/linkding",
+      "base_commit": "ebed0c050d61366dc81aea41e75bbbf86bde0963",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.sissbruecker_1776_linkding-863@sha256:1d322f8a857d7cc1908f179107cc50e95c11460543b04841700464491c5efb69",
+      "problem_statement_sha256": "71ba97dd9da0f27559eae453e031b34710417aee50ececd2c061b08bf6f67cf4"
+    },
+    {
+      "instance_id": "django-json-api__django-rest-framework-json-api-1283",
+      "repo_family": "django-json-api/django-rest-framework-json-api",
+      "repo": "django-json-api/django-rest-framework-json-api",
+      "base_commit": "0394cf91b87f6d488be3da8ef585df325786c73a",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.django-json-api_1776_django-rest-framework-json-api-1283@sha256:04c140de8976b935b36e606477f08e32cc062f06b4c77202fe76a4caa28849b0",
+      "problem_statement_sha256": "bef0fa432492936edc3fa0bcfe3a6cd2828e41fe1894233ab88101304e5e531f"
+    },
+    {
+      "instance_id": "kubernetes-client__python-2187",
+      "repo_family": "kubernetes-client/python",
+      "repo": "kubernetes-client/python",
+      "base_commit": "df43d155d9252ab980bf5454e4b9574c5d5c7348",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.kubernetes-client_1776_python-2187@sha256:86634da338f7ffdea62508e60d16957c499d856c71d3bf7f7478ee102d3936ba",
+      "problem_statement_sha256": "9e023a24b5f017f727bb062c4bc5537fa43df4fc21bff9db33bc0f25ab17b7f0"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2257",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "6e33a336c6be430b231d7d5d99cdadc94ed6b906",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2257@sha256:650b4c32f2f37a6b7c94a29b9c42f62785704d6d5a8b42f4ef96f036b50015e7",
+      "problem_statement_sha256": "4563c9792f273fc5be9a204e7a021bcb802b8fcf323a232bb835a5776680854a"
+    },
+    {
+      "instance_id": "python-attrs__attrs-1410",
+      "repo_family": "python-attrs/attrs",
+      "repo": "python-attrs/attrs",
+      "base_commit": "6bde3618237cdae312e4e7fb006690be2a3ee0f6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.python-attrs_1776_attrs-1410@sha256:648178439757303b2b54b900113356215e1b433f6682d0d1a40f6112ebc98588",
+      "problem_statement_sha256": "2e5ddcb76ed5cb68dcd6d22a0ef62f9a9ca3eb13680508dda80cb0e051bee534"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2394",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "2dedca4a8fa7d9bd27e0b2942584009443524aee",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2394@sha256:dde2624bdba6be282761e0376c8e8726f76dd50b951f5dc1d6444db225fe1c4b",
+      "problem_statement_sha256": "a237d117cbb1ea8d5f05ec294c41c0a230f56023bc71eeed4390f161af4703a5"
+    },
+    {
+      "instance_id": "ipython__ipython-14941",
+      "repo_family": "ipython/ipython",
+      "repo": "ipython/ipython",
+      "base_commit": "4d0c438d617e49b77d68cd98208f7b2d371a1381",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.ipython_1776_ipython-14941@sha256:3d4fe7faab81ac6e004202fae0958676657f356230f0e575e393156bd2b2a81f",
+      "problem_statement_sha256": "bb497acd42eb26475bfc322560d83e5e4b06bd9142c0c1b54f1b867b7a84a5e7"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-849",
+      "repo_family": "piskvorky/smart_open",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "fba9ee50ae314c4fc05f419fcea096e0f8295452",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.piskvorky_1776_smart_open-849@sha256:0bfe5391fff659df669dc140cb8e49ee1fe2773091b101123cf92c98758aa0c9",
+      "problem_statement_sha256": "58c801f8157d25e86cc70b25ba6a2e498872b267cd29ea9434bcb0ac3216613b"
+    },
+    {
+      "instance_id": "icloud-photos-downloader__icloud_photos_downloader-1060",
+      "repo_family": "icloud-photos-downloader/icloud_photos_downloader",
+      "repo": "icloud-photos-downloader/icloud_photos_downloader",
+      "base_commit": "337ea77aefb5c1189681a2971c037caeeec43f51",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.icloud-photos-downloader_1776_icloud_photos_downloader-1060@sha256:2fe4a7e90552bf9780c26d0fba8d2265abb7d44719ec4d2b2d87ec25f3e379f9",
+      "problem_statement_sha256": "c75bb45bcf4cb1a1b0491deeec90e71b7599c7919b94bfc2c5bef818a36aa4fb"
+    },
+    {
+      "instance_id": "pytransitions__transitions-666",
+      "repo_family": "pytransitions/transitions",
+      "repo": "pytransitions/transitions",
+      "base_commit": "e3015425e295d39a4c5dec57604ece07a3cc4582",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pytransitions_1776_transitions-666@sha256:2015b7f4161a4faff355943c9537119f6a4c54dd9b3799e268df456870372dee",
+      "problem_statement_sha256": "f961eff58824d778ea4e1cd42e5f073a198a82350cf5222d2f9757a2852cde8a"
+    },
+    {
+      "instance_id": "django-guardian__django-guardian-899",
+      "repo_family": "django-guardian/django-guardian",
+      "repo": "django-guardian/django-guardian",
+      "base_commit": "0697e33c6d77b3b9181ebc38382d330cec8580c0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.django-guardian_1776_django-guardian-899@sha256:d57187048913601ecba37d24b68003eff4d60eee085e9f98ef0cb10a98294a9e",
+      "problem_statement_sha256": "534709684f82c1487bc44f14a1f4bd09a025b9420729c6319ed08b0d2dc26d10"
+    },
+    {
+      "instance_id": "gptme__gptme-70",
+      "repo_family": "gptme/gptme",
+      "repo": "gptme/gptme",
+      "base_commit": "209b623793ec179089fb298efb9bc51a9a4007f6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.gptme_1776_gptme-70@sha256:6bb4d4ab1fc427ddca6a1ef00ca1dd82e356bd61caeb02585e1f1246ca8164b5",
+      "problem_statement_sha256": "b5e92a16bd89f461893fe4a7f216179a8e7afade9b2cd079850f06688c494150"
+    },
+    {
+      "instance_id": "ag2ai__faststream-1288",
+      "repo_family": "ag2ai/faststream",
+      "repo": "ag2ai/faststream",
+      "base_commit": "a88c59072e24749b586a5fe38f29090782778a2d",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.ag2ai_1776_faststream-1288@sha256:d79d873c457c1ff2aabbd885558f62026aee947ef0f93d096fb6dfa9db114655",
+      "problem_statement_sha256": "fa7e8764ae41a4e33d29300f642c41bbac56dd9b6989930aca3d17723ecab269"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-8432",
+      "repo_family": "stanfordnlp/dspy",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "94299c7edbbe39cbb086cff892e3902e27cb2f1d",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.stanfordnlp_1776_dspy-8432@sha256:cd1fcd88959d959c308b0a8efaf374655ff7a0ec3c9a52d3712f5d5dca470416",
+      "problem_statement_sha256": "2444d5c06e90cbc036a4058437c88e8e3d2abaa1df782e6e58b47bc436e8830c"
+    },
+    {
+      "instance_id": "astronomer__dag-factory-488",
+      "repo_family": "astronomer/dag-factory",
+      "repo": "astronomer/dag-factory",
+      "base_commit": "f35955f23223f02ab7f5702468092470259ee320",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.astronomer_1776_dag-factory-488@sha256:b4b132bc7857a54bb9232da381326232104b4f208803308601324ea61088446b",
+      "problem_statement_sha256": "21d985f74c1576953e4321f753e2caa9fc2457c40bbda841307626189b8ee9c3"
+    },
+    {
+      "instance_id": "beancount__beancount-931",
+      "repo_family": "beancount/beancount",
+      "repo": "beancount/beancount",
+      "base_commit": "a0e6f445fbf0d101602a4b6d886d6320971587b6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.beancount_1776_beancount-931@sha256:b63a2b9b88ebce809b46113e66b1f5eee2e9593a5eadfc2141c7bb0bf09f031d",
+      "problem_statement_sha256": "51268fc5326eefb57b052aeba817c2991e72e75a108ce59cdb8b4d3224d958a4"
+    },
+    {
+      "instance_id": "Archmonger__django-dbbackup-606",
+      "repo_family": "archmonger/django-dbbackup",
+      "repo": "archmonger/django-dbbackup",
+      "base_commit": "f95be56c4d4425db41ab975d0f2eda90600ced2e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.archmonger_1776_django-dbbackup-606@sha256:36aa0953bcdd2e302d4121d3aa0a6edbbae3008c6dba7e7340cee25d98238d6d",
+      "problem_statement_sha256": "0f986a5a2ea83c073cfd2e273513ff9afbe3f1683547d9651557d63b84449198"
+    },
+    {
+      "instance_id": "celery__django-celery-beat-900",
+      "repo_family": "celery/django-celery-beat",
+      "repo": "celery/django-celery-beat",
+      "base_commit": "673dbc5590288f5a1f610c4569d4f4c797abefe0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.celery_1776_django-celery-beat-900@sha256:2b55599553c3ba4cbf96e4333e8a565dcdf28eec9d42da7b2f34a4e1c02f0833",
+      "problem_statement_sha256": "11e24a567bd422b73f418f8233e9874967af64656a9d3e8a96e2492f8acc1e5c"
+    },
+    {
+      "instance_id": "psf__black-4670",
+      "repo_family": "psf/black",
+      "repo": "psf/black",
+      "base_commit": "bbc36ea205292e213b0c9a448f630d19726605e4",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.psf_1776_black-4670@sha256:bc5a207be0a8bb344d4a468b9ef57de48b0b214a394bd816cc293f49812e28ff",
+      "problem_statement_sha256": "3a5f205891c9b38aae0d31e5cd7c11e90c7a450a0d1e2124e4ab53760b1998cc"
+    },
+    {
+      "instance_id": "scrapy-plugins__scrapy-splash-324",
+      "repo_family": "scrapy-plugins/scrapy-splash",
+      "repo": "scrapy-plugins/scrapy-splash",
+      "base_commit": "538f4d1df62f0169c3371c3ac5d46ee190de7906",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.scrapy-plugins_1776_scrapy-splash-324@sha256:b1c59553d7d84a408d67e01fa24f50becfa537cf60672cf1b7e0ca59d292e825",
+      "problem_statement_sha256": "7e5d25c8a564b9777081c81d408760f58ae33159db9b6e7114eda539d607df1e"
+    },
+    {
+      "instance_id": "hardbyte__python-can-1890",
+      "repo_family": "hardbyte/python-can",
+      "repo": "hardbyte/python-can",
+      "base_commit": "2b1f6f6d04fe3585dbd5b093e2fe52637378b624",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.hardbyte_1776_python-can-1890@sha256:46f595d8e38c2b524c3edae0422d0a37f00f012d8294adb5e62273dae6123ba2",
+      "problem_statement_sha256": "d20eafded60d0e2051aa873a1cc4fcb2086b6c6d740339df7396ff0aff8d248c"
+    },
+    {
+      "instance_id": "jupyterlab__jupyter-ai-711",
+      "repo_family": "jupyterlab/jupyter-ai",
+      "repo": "jupyterlab/jupyter-ai",
+      "base_commit": "2acfd4db274a27da66f5e51316bafd1a941a8de7",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.jupyterlab_1776_jupyter-ai-711@sha256:f0a8c7730a53445ba0f90d0a5d0865c0c30e0e00da85a0305b4d2e4b58ead8c9",
+      "problem_statement_sha256": "9705f791f0e46668af222549e3e7bba308aaaa589696ee3a2c0e5731fae09146"
+    },
+    {
+      "instance_id": "pwr-solaar__solaar-2463",
+      "repo_family": "pwr-solaar/solaar",
+      "repo": "pwr-solaar/solaar",
+      "base_commit": "704a87696febf8175e86c890ec66afd520d16d51",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pwr-solaar_1776_solaar-2463@sha256:68c11de9652353c559823c8cb95733e817a8d102076a356655b7bfd3b4fb9142",
+      "problem_statement_sha256": "519699b2658ac3242bdd52a95a674cbf8d3b4717fab7fbf584f66ae1ee9345dd"
+    },
+    {
+      "instance_id": "yt-dlp__yt-dlp-12714",
+      "repo_family": "yt-dlp/yt-dlp",
+      "repo": "yt-dlp/yt-dlp",
+      "base_commit": "9d5e6de2e7a47226d1f72c713ad45c88ba01db68",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.yt-dlp_1776_yt-dlp-12714@sha256:b068145cc14acc0a974687399faf6440806e8a80d52ee2bdbc2d90ff50f0ce24",
+      "problem_statement_sha256": "13d22f6ea839d39e81579726429b9887fe3dc749bcea8be0a068f1207a252277"
+    },
+    {
+      "instance_id": "wireservice__csvkit-1241",
+      "repo_family": "wireservice/csvkit",
+      "repo": "wireservice/csvkit",
+      "base_commit": "d00ea20b965548299f4724c6ef9f9a6bdb33e02d",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.wireservice_1776_csvkit-1241@sha256:8d554742c76659817be53195a55f440131185459dccdccee3e193b4d2203dafb",
+      "problem_statement_sha256": "601560616648f3c9d795b15e5859828966d4a77dac92dd92c02616029566f90e"
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-399",
+      "repo_family": "run-llama/llama_deploy",
+      "repo": "run-llama/llama_deploy",
+      "base_commit": "28d57468c36f224bc6e50dc7922f128498f3b58c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.run-llama_1776_llama_deploy-399@sha256:1b5e9e920baa380f21a53814dbb6c3b37c1afb622aa7313d2cb8cc9e12bfc03b",
+      "problem_statement_sha256": "7104f1f6b514a9b1f57d5a9785c5a62c8105c8d59a6ee14744c428a08d85bfd0"
+    },
+    {
+      "instance_id": "a2aproject__a2a-python-219",
+      "repo_family": "a2aproject/a2a-python",
+      "repo": "a2aproject/a2a-python",
+      "base_commit": "9dd778309ea83e357998cad15d9e0b145501145f",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.a2aproject_1776_a2a-python-219@sha256:22f1040833c0c58fedc7a39c1c54ef18b2c1aaf4572aed3b57b74b0bdffb8966",
+      "problem_statement_sha256": "f047ea4e7e26cc0477cae22fdb31a68a22a14afa9605b5cc8eb917dec3bbb8ac"
+    },
+    {
+      "instance_id": "dpkp__kafka-python-2608",
+      "repo_family": "dpkp/kafka-python",
+      "repo": "dpkp/kafka-python",
+      "base_commit": "26fbd2eed37224a6815cf61f4f302bf060945576",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.dpkp_1776_kafka-python-2608@sha256:fdf6ff6abe166e8ba542305e9f01202055e55d1b8eb1f08ac0022adcfff6672f",
+      "problem_statement_sha256": "885cb3da6c7219e5fbf38eccb1fae7ee07ca1f03349df16a15f60a8a0e061c90"
+    },
+    {
+      "instance_id": "pypa__twine-1188",
+      "repo_family": "pypa/twine",
+      "repo": "pypa/twine",
+      "base_commit": "873f33ed40bb38407a87abba6cd2a65f35eb6286",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pypa_1776_twine-1188@sha256:05b81b782603f31ffa7eda259b78a4c4a0f26d1e88a0b18593d36479b9e11957",
+      "problem_statement_sha256": "189b613a1f0c89cdfd0b8fe2fac3e9f8e65564f90e6f59190a6fa3d52e0f1f4c"
+    },
+    {
+      "instance_id": "delgan__loguru-1236",
+      "repo_family": "delgan/loguru",
+      "repo": "delgan/loguru",
+      "base_commit": "37f44eda5555ffed3b4c581925650fb939e55b94",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.delgan_1776_loguru-1236@sha256:387c171836c36d6d96aa086f84aab41d15ead704794caa4dab1b491b7ccb9b28",
+      "problem_statement_sha256": "59190048fe5031a27c4c51deb4d79cb70ba3680ae930e29bc76e84cc9a7dce04"
+    },
+    {
+      "instance_id": "authlib__authlib-800",
+      "repo_family": "authlib/authlib",
+      "repo": "authlib/authlib",
+      "base_commit": "731f618d0fb1d24a512e52179c07cc5f1591e68c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.authlib_1776_authlib-800@sha256:4acf363fca147dbdcc0a77655816c92e23accf9a4ef54b5951519d1a6ca8c476",
+      "problem_statement_sha256": "b8a542af11b7b0174cdf9b79ef965b12dfd6d9d6b08dffe2b16c7a25642dad1c"
+    },
+    {
+      "instance_id": "patroni__patroni-3094",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "7067d744c68a4358697336cb906a05cc4f9729b9",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3094@sha256:d0c37267ea2edf3035875f98e5b313025e67167bf51aabe16bfc520a5369fb07",
+      "problem_statement_sha256": "0756dc461b26f039999dc3aa76d25bbdebcb5af610997a30d97d0c3c4cb5105d"
+    },
+    {
+      "instance_id": "casbin__pycasbin-392",
+      "repo_family": "casbin/pycasbin",
+      "repo": "casbin/pycasbin",
+      "base_commit": "daf3827732d68d83605675a848c689bb6569a136",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.casbin_1776_pycasbin-392@sha256:28e6c5558cb4433d33e8252fd7e890e101ebf90b7a705d340abdba8bf9f73be3",
+      "problem_statement_sha256": "beb5a06f8f5b83835d7ae432b9a05090ba63d6594d1f5ee8c7127057f12a0a4f"
+    },
+    {
+      "instance_id": "celery__kombu-2300",
+      "repo_family": "celery/kombu",
+      "repo": "celery/kombu",
+      "base_commit": "867c243e8acb2b53ca240e5ab388c1582a21ff1c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.celery_1776_kombu-2300@sha256:899eb706dda746e5f7948521cc95accf398583d3bd0593fda20a116324e1ddeb",
+      "problem_statement_sha256": "efa46ff3b1eef7c038a92474c0ea0d01476b15d22a2d1c8ad756eb837ccae8fa"
+    },
+    {
+      "instance_id": "reflex-dev__reflex-2439",
+      "repo_family": "reflex-dev/reflex",
+      "repo": "reflex-dev/reflex",
+      "base_commit": "84858854ae2bc4a5b3b136e04b65b44fef26ebab",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reflex-dev_1776_reflex-2439@sha256:f95b524fcd093d0b23fe4eb37cad47f0ece5e6ed082256e2a2e553c2c6a1635b",
+      "problem_statement_sha256": "b7a7844ec803f6535b541d0dd9f7875b2fd42ac4b459d496599ae32f998d6899"
+    },
+    {
+      "instance_id": "reata__sqllineage-637",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "10442e52aed3d937b252293d556ed1d0afa8b622",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-637@sha256:bf012a84c227be3b2863200e389d86a4c1cdaf6676748b1601cc7db09dc69ebb",
+      "problem_statement_sha256": "19aa85000a4df04622e705fd249778839d201cd31b2bddac5c7ef7c6f7de86d7"
+    },
+    {
+      "instance_id": "scikit-learn-contrib__category_encoders-438",
+      "repo_family": "scikit-learn-contrib/category_encoders",
+      "repo": "scikit-learn-contrib/category_encoders",
+      "base_commit": "06e46db07ff15c362d7de5ad225bb0bffc245369",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.scikit-learn-contrib_1776_category_encoders-438@sha256:a07e1e0518b24df572bf4f52e72ffc76360354403956aa05b51f1dc0a5192ec5",
+      "problem_statement_sha256": "db2ecec8b14cd160d21da82e0304af8a57e8a434c5dd7b4f08af5923083ebf06"
+    },
+    {
+      "instance_id": "psf__requests-6644",
+      "repo_family": "psf/requests",
+      "repo": "psf/requests",
+      "base_commit": "382fc2c0c6c0ef0874bc65bc1175f97c073e5086",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.psf_1776_requests-6644@sha256:12c4adf314c986ba3fe449e5b3c493f8c774f2bc8b24611fa303e0ad95ce3c90",
+      "problem_statement_sha256": "244b710fe6850e00b6a9fb463af878efad0b1f0695c29e4ab9a9facef7579e00"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3390",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "3d9be79618e80095826882637f13ecf96af88639",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3390@sha256:ead2292060bf62e642983921916099ce79436bd17b5dbf3fa52828661de14856",
+      "problem_statement_sha256": "4dc22f0f0bc14feecce9d055ef1ae949bba5f348bc76a35beb0c8091c6754a37"
+    },
+    {
+      "instance_id": "dynaconf__dynaconf-1241",
+      "repo_family": "dynaconf/dynaconf",
+      "repo": "dynaconf/dynaconf",
+      "base_commit": "105e6312f8ce3414ba0bebf88ad6e35b3953df38",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.dynaconf_1776_dynaconf-1241@sha256:c5930010f69611e20ec838903de6d76a8bd61284ffdfb6237fbbc36d881bfed8",
+      "problem_statement_sha256": "ce23397d41861d78f74c453b5e018edc94e495c61312a695e8e94a44864fa7b2"
+    },
+    {
+      "instance_id": "sissbruecker__linkding-847",
+      "repo_family": "sissbruecker/linkding",
+      "repo": "sissbruecker/linkding",
+      "base_commit": "67f237c1dece2fd3c56b25c925dabedc3b6e40be",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.sissbruecker_1776_linkding-847@sha256:8eab9c31c45d3dd13dbbbb7b5b8dcb0df63b7be3534932f0072847b11920ee0a",
+      "problem_statement_sha256": "84ca7c5c04963bbf7a108125f685ae4a99a4e5e70e1b387732dca133f10ed6e9"
+    },
+    {
+      "instance_id": "django-json-api__django-rest-framework-json-api-1301",
+      "repo_family": "django-json-api/django-rest-framework-json-api",
+      "repo": "django-json-api/django-rest-framework-json-api",
+      "base_commit": "142c76edadf7bf4d6c6692da307c03355103b1f6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.django-json-api_1776_django-rest-framework-json-api-1301@sha256:31894f85b65cdb5144e29b6b79b40edfeeb1015a4a1063b3f54a706d4b20056c",
+      "problem_statement_sha256": "040ac7c5ff8e269c6bcf8880572fceafa678a0b26f1215ae2b0edf7ead754cb2"
+    },
+    {
+      "instance_id": "kubernetes-client__python-2303",
+      "repo_family": "kubernetes-client/python",
+      "repo": "kubernetes-client/python",
+      "base_commit": "4da83df8f0c0b97554e2f8a130218ca3b1396062",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.kubernetes-client_1776_python-2303@sha256:712420aa4b9eb90224e98d56fb9a2dc6d1a71bb95bc346f54ac42841cc647faf",
+      "problem_statement_sha256": "17d22a0dcbb253f3f8988be3f4271c181ccb7bf767b0ed8023a83fc63fc568f5"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2408",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "48f347efa674992d9904262252db2d1b135ed417",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2408@sha256:e4d5ef6d9d5ee755a56032fe0a430d71fca4b92e41cc73e697b578c21db408d4",
+      "problem_statement_sha256": "f2479fe1e89c055451e3c059f802a0903095b5d26bd5a8fa61308634870c3930"
+    },
+    {
+      "instance_id": "python-attrs__attrs-1448",
+      "repo_family": "python-attrs/attrs",
+      "repo": "python-attrs/attrs",
+      "base_commit": "6879ffd11d9c382782008a515e78765e46c178d6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.python-attrs_1776_attrs-1448@sha256:da8795781d24fe102a87b89eb877e95f2ade117855d670395198a2e06f22f443",
+      "problem_statement_sha256": "d4309a7c05602ece6412166eec5a0a9206492ffc2771220749c4ea224cc01258"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2632",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "d680bf4719933756a41cced3a4f17620e0be9381",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2632@sha256:0f316b769e94c906ecad31a7ad7bac322c97d3c808a4f5acdf7048fa3f60a09a",
+      "problem_statement_sha256": "736d459e5b3e1bcb79075ae43ba5c5c97aefff10f8176a96bcd8aeb0a34748f1"
+    },
+    {
+      "instance_id": "ipython__ipython-14503",
+      "repo_family": "ipython/ipython",
+      "repo": "ipython/ipython",
+      "base_commit": "78fea5f8d7bf6ca55796e82ed341e7fd291878f0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.ipython_1776_ipython-14503@sha256:91496a39e9b8cb7d1735dc7adcb164db4c73e7ff79a3f764ea4f6ca3e5efde23",
+      "problem_statement_sha256": "cbd2006f15dfc3be33902880dd4e640952233ff4f0a4950a63f4f1085c5c36d6"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-815",
+      "repo_family": "piskvorky/smart_open",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "75ddaffe4a2f4af6f83e840be9f456aa22a0104e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.piskvorky_1776_smart_open-815@sha256:d64212fec2db72ed91a1ae23b692499ff159a82ccece35e89d75d77afb0c4db9",
+      "problem_statement_sha256": "8ac56aafdd02bb9299dabaa0f01a6b2a080695b3eaddeba86101110c426de749"
+    },
+    {
+      "instance_id": "icloud-photos-downloader__icloud_photos_downloader-1082",
+      "repo_family": "icloud-photos-downloader/icloud_photos_downloader",
+      "repo": "icloud-photos-downloader/icloud_photos_downloader",
+      "base_commit": "b69c9a125d9202828ef7aa679d51a4b5365f10ba",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.icloud-photos-downloader_1776_icloud_photos_downloader-1082@sha256:5fbbe6b7521fecb73cd3da72001583ede8ae18bb36502ed5af69f464795543d5",
+      "problem_statement_sha256": "09d73264cc84cad64660c9225484d74950529feec99a29c2d183e37648f9a08d"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-8739",
+      "repo_family": "stanfordnlp/dspy",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "da482fdee1560de668f9ada9ecf764cb13c8548b",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.stanfordnlp_1776_dspy-8739@sha256:ef7dfe15e78c07e07abbf8fdc9f00dc2a38842df1c4afc235859434a64998472",
+      "problem_statement_sha256": "8175b83667ebcb0783d01578894ee0a9711cfb481ebc21d947f1cd8ad304bef2"
+    },
+    {
+      "instance_id": "astronomer__dag-factory-544",
+      "repo_family": "astronomer/dag-factory",
+      "repo": "astronomer/dag-factory",
+      "base_commit": "899a2e550de40cbb2a5ce080490b2bb064b7f0f6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.astronomer_1776_dag-factory-544@sha256:44f47692a48e8741e884533428f18f2566bac1e7682908ca5c44028f22d79365",
+      "problem_statement_sha256": "c0caeebea8f19878e3d9477649299f33d722a02804ef47bae572df52559182a6"
+    },
+    {
+      "instance_id": "beancount__beancount-799",
+      "repo_family": "beancount/beancount",
+      "repo": "beancount/beancount",
+      "base_commit": "8c99bf0c8b254275d23058d4cd703c98c373f67e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.beancount_1776_beancount-799@sha256:e28a1d0c052b1698c2d537aa8392d9df61ba61160ca7b5fbc90a3d0c043259e4",
+      "problem_statement_sha256": "ccdfac53acf96ca7cbbe8b5482777087a523c9d2200889215c2f3062bf5d5ea8"
+    },
+    {
+      "instance_id": "jupyterlab__jupyter-ai-989",
+      "repo_family": "jupyterlab/jupyter-ai",
+      "repo": "jupyterlab/jupyter-ai",
+      "base_commit": "7b4a708ad6e4cb0119102041bd86f98015bc4900",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.jupyterlab_1776_jupyter-ai-989@sha256:5fa9414a44f1f5eced894e89da30bc25d83efef0319f7845454a6e79fdc033af",
+      "problem_statement_sha256": "372f61ac5bf1c1e49f55db34281a921b1bce86b53564ec86552a262c1fa9161f"
+    },
+    {
+      "instance_id": "pwr-solaar__solaar-2745",
+      "repo_family": "pwr-solaar/solaar",
+      "repo": "pwr-solaar/solaar",
+      "base_commit": "382e0b6797af1dd7a3ec05365d23fe95f974c8c8",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pwr-solaar_1776_solaar-2745@sha256:67875101d088687c860b09d03afc13fa148db5454578aa3de7a7a5f480490071",
+      "problem_statement_sha256": "ec9a4d2330c27bbf566c08751287204af9d7f1b1861bf94ba375357503bef101"
+    },
+    {
+      "instance_id": "wireservice__csvkit-1281",
+      "repo_family": "wireservice/csvkit",
+      "repo": "wireservice/csvkit",
+      "base_commit": "d9ee9118884accc3cde5f3fd4dbf055d95446ff8",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.wireservice_1776_csvkit-1281@sha256:c5b41589106db06ceaaa98b4a0d10aa185bc2d32d9a002ce7559662f4aab64bd",
+      "problem_statement_sha256": "979982222c771d1ac959f9e6d30d7d933c09f8d6322b11178b32ad735e74ac43"
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-384",
+      "repo_family": "run-llama/llama_deploy",
+      "repo": "run-llama/llama_deploy",
+      "base_commit": "a8225996abf3e8c4706324fbdde2908e4dd777df",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.run-llama_1776_llama_deploy-384@sha256:2537fcf038bacd14905ddb51e0eac2189cf9d80f10b56d858a8d365f2762a1cf",
+      "problem_statement_sha256": "cf5f3ad1197829832445f8de88e93a7f2984905d0f8ebc6ea76de43e95a4507b"
+    },
+    {
+      "instance_id": "dpkp__kafka-python-2631",
+      "repo_family": "dpkp/kafka-python",
+      "repo": "dpkp/kafka-python",
+      "base_commit": "48dd596462be5fc7cda004c85b26db823c184a39",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.dpkp_1776_kafka-python-2631@sha256:e450d0b465695274f85d90fa1b256e9fd1cb537400acab35df284165b05c9aa3",
+      "problem_statement_sha256": "88f0e4f8d7095c137cbbad6ad6c2c0016b7616fa70f78cb8156c6b5fa1f48e14"
+    },
+    {
+      "instance_id": "pypa__twine-1112",
+      "repo_family": "pypa/twine",
+      "repo": "pypa/twine",
+      "base_commit": "c5887932a552c859376a53fb4dbe39f2ab17ba20",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pypa_1776_twine-1112@sha256:68159f6fddfbb8a3c9aac8b2ebed721e824e87066ca8070bbba3c922677b1841",
+      "problem_statement_sha256": "e98b54e2bb5086e3c876f5e2f01d273fd8ecdd17982c80bcb34237bb886f56ba"
+    },
+    {
+      "instance_id": "patroni__patroni-3018",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "b09af642e6a345c021860148fd9946e1698ad545",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3018@sha256:b2e87e6ae394791f0bbc88da8b4320c59e09921d1ba9c72d256d0c11a939db9c",
+      "problem_statement_sha256": "5aee7db5a2d63954175c3ab2bb0e04a011afdb618536c18f5813449f5d414343"
+    },
+    {
+      "instance_id": "reflex-dev__reflex-2457",
+      "repo_family": "reflex-dev/reflex",
+      "repo": "reflex-dev/reflex",
+      "base_commit": "4219a78e7c404a223ad791f3a9a4130b416a8418",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reflex-dev_1776_reflex-2457@sha256:dc275d24cbd8bf3cae415665a250cd3a58fee86dd43dbf4022822c495c99c58c",
+      "problem_statement_sha256": "1f2ae621d40cbb3b764fc14040adea79f9efb717fb4dd570a9d74434802bde12"
+    },
+    {
+      "instance_id": "reata__sqllineage-521",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "0e825c25972c4d2bae0b9910aae90e4d4ebac213",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-521@sha256:18149aef46026401adca30e9a3e8e795316f2ec9a6fde6c50fd35c4498042742",
+      "problem_statement_sha256": "43f372aa15872c64fb6599a91a3785602d1153c35be8475e4cd5a03415762596"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3450",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "36ff520aba444d75a9bcb34e1a12661ecece9ebf",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3450@sha256:402fe104ab91fd7facb50d91ff56dc222af6489723c0ddb38f881a97eb4d5b75",
+      "problem_statement_sha256": "5fd5ac280df3cb799cb531b0115394e8e724fe8dee081dd8234ef462944961c5"
+    },
+    {
+      "instance_id": "dynaconf__dynaconf-1040",
+      "repo_family": "dynaconf/dynaconf",
+      "repo": "dynaconf/dynaconf",
+      "base_commit": "6322c4dc4afe0c91160cbdfb069119ca815a60a1",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.dynaconf_1776_dynaconf-1040@sha256:2df0bee78f54f6170d26703a5617ed6262909c1139649d5cbcab64755d586941",
+      "problem_statement_sha256": "086e5c1313ed2ec1826a352f0ec4118b28f299940be3d7334d556d9d13c69135"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2389",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "4fa8ea313b82c649088d73f304ec44ce3e347f20",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2389@sha256:0f8c136f3719290fcc0acaeab5e36687e5748f3d0cfd4821e7b47ba34c80c427",
+      "problem_statement_sha256": "95bf9d0e9e632f19e012838c8d4e6ac69b79d1962239849f066873f37bd29937"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2418",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "4dc65a32312a3e37168a2f65c419046e4fea341e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2418@sha256:b667513a90dc30775f54edfd38d5267e62c56af63d33118b32e5a3f29636f370",
+      "problem_statement_sha256": "cf77b581ff246aa112a5558f7db468e0ef073f9070b079337a1c99a92e3be2b2"
+    },
+    {
+      "instance_id": "ipython__ipython-14943",
+      "repo_family": "ipython/ipython",
+      "repo": "ipython/ipython",
+      "base_commit": "4d0c438d617e49b77d68cd98208f7b2d371a1381",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.ipython_1776_ipython-14943@sha256:acfca91bebaba231a830b1a7b902e6910eadbaab45fe850348995963682b7007",
+      "problem_statement_sha256": "13c8e969c40f98b2d977b3e47d6123692037af89f4a9347ae9e7170cafcceda3"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-820",
+      "repo_family": "piskvorky/smart_open",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "b3d862106d1d22f891ec4bb1bacc9d092b42fcfe",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.piskvorky_1776_smart_open-820@sha256:85789d2b2ab62c4b95a86ca8d572bbf06f8e641abfb2afe509d961bd719c669a",
+      "problem_statement_sha256": "3bf4782e486bdf1b8c8c4ea70dcd03a5677f0d37880b95c5c47de16cb3d245a2"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-8607",
+      "repo_family": "stanfordnlp/dspy",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "aca8ebd4d7f0e4da249e7873d359fb730e709ddd",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.stanfordnlp_1776_dspy-8607@sha256:cbdf47938b376e748f453c7a5acb0fc14e5983732774b1acbc58300ce3ebcd50",
+      "problem_statement_sha256": "26bb1f3966b83389e23d607d95c9a7442c1f646cf026766d8631956929b81855"
+    },
+    {
+      "instance_id": "pwr-solaar__solaar-2438",
+      "repo_family": "pwr-solaar/solaar",
+      "repo": "pwr-solaar/solaar",
+      "base_commit": "8fbd643110a79edbb695cd1fa8181112897ee017",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pwr-solaar_1776_solaar-2438@sha256:c9eae8476babb82d7be5f6353f857cf1337835d704fa6536f921230dfd7c88a7",
+      "problem_statement_sha256": "35824a72ee57abc5f6d88b99a8ad53846eac771b76c04bda74e20702275af452"
+    },
+    {
+      "instance_id": "wireservice__csvkit-1274",
+      "repo_family": "wireservice/csvkit",
+      "repo": "wireservice/csvkit",
+      "base_commit": "bd6095d39bcd27ec227a8e802ff5329535df9a07",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.wireservice_1776_csvkit-1274@sha256:c6a359f796fc518fcf4cb3570380005449eece9cd1977075b7f9b2562d36080e",
+      "problem_statement_sha256": "dbbc65167f2f0ce1a1563eee7d7bf8924741ed8f6a9b5937d13813406068f56a"
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-301",
+      "repo_family": "run-llama/llama_deploy",
+      "repo": "run-llama/llama_deploy",
+      "base_commit": "5e7703e98faa8d682a679832872094258a172629",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.run-llama_1776_llama_deploy-301@sha256:4581cdef5f4249f3c4291c87c472803b40d0b5ab1b09d5235bf34f187b57ae4c",
+      "problem_statement_sha256": "0af79a8736ff509190d024e0f5b09c8533ee30ba7e6a1fcd767fcd053afa2f73"
+    },
+    {
+      "instance_id": "pypa__twine-1106",
+      "repo_family": "pypa/twine",
+      "repo": "pypa/twine",
+      "base_commit": "527f6d40b7ab6c541b82db69d68b9aea11ee0eca",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pypa_1776_twine-1106@sha256:5202f1e9060a4bc56497ea72195eaa75d0ed59ace70e80c8768cdfa9d13341d7",
+      "problem_statement_sha256": "2e82a5279bf49025d5a5208f1b1bc69f68bc2b5f10ff61d0c10808f48a94257a"
+    },
+    {
+      "instance_id": "patroni__patroni-3026",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "e131065d746a94b093bdef24713a0eb28c3158d8",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3026@sha256:7e0ba32c1952d8336b554a49e5dfbd487fe7452aabbf0652808d51292916c163",
+      "problem_statement_sha256": "b880e610620caf6c862c5837f5628fc5a826285f497d7022adfabb18fa9919a0"
+    },
+    {
+      "instance_id": "reata__sqllineage-694",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "e9e3048afae1705a4c3f80e4ca56dcc0c6df998e",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-694@sha256:de8a67940d2e127f5604aa5c2d84e588a1d5474d565ddc6824fdea658401d77f",
+      "problem_statement_sha256": "baf019edcf8a6ebc9a5b5411e05f3bc19a417ffc727a27bcaed33490a10888bd"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3400",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "ed39a193ba383ea966b4b8bda000d4828d0be7aa",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3400@sha256:8ec77e914c5ac8802353c23bf4ad44143958a9497d734d5cfea23db39dc82ea3",
+      "problem_statement_sha256": "78f1d0972424cc018fc434da0e90e14c742aa6dda25bb7fb7538941fc94024e7"
+    },
+    {
+      "instance_id": "dynaconf__dynaconf-1249",
+      "repo_family": "dynaconf/dynaconf",
+      "repo": "dynaconf/dynaconf",
+      "base_commit": "71ea887ade58f57cbc5b37f311188bfb7cda8ca5",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.dynaconf_1776_dynaconf-1249@sha256:0d360cf489eb690491a6b5d83bad5486dbdc66c043cb3e16cbd8a1cbcd6fa4b4",
+      "problem_statement_sha256": "038c14518f3117f0a31d3ecf566e55d7f13ecebd5a6e3eccf11cc9eb27ee1702"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2412",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "2de14bb19826da8d42bf8ad698577849fcd6529c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2412@sha256:28a3c672114f88b4c79976c05c7b6b2a278370107043abbfa7c6f2540fe2b1b5",
+      "problem_statement_sha256": "fa8e09aaca93737949964cb8ed89869653bd2458e8686a5abcad4d2bb4d93be0"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2351",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "b0a36ecb1f7178aefd6c1c8ed86c53e56baa86c8",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2351@sha256:3111fffde365bf4aecd57bfe5a2dca79f58920c5996861311843260d18ab2062",
+      "problem_statement_sha256": "741a4ec11e3214fe24c9b96a8c7eed9753dc5854ef0faa3542d9372e60b4c6e7"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-863",
+      "repo_family": "piskvorky/smart_open",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "a1a311099bf3b2b43233f3c616285da9448600ff",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.piskvorky_1776_smart_open-863@sha256:e9844b703ba55190f987c3487152668b7b1fd1dfca83640a41a54f28e46c8f23",
+      "problem_statement_sha256": "63c9d7a5798791093dd409f881507c9b2cd225e392e1df19d8d30be0d92924ba"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-8053",
+      "repo_family": "stanfordnlp/dspy",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "dd954e3cf2fbb119530ca2e6885b784bad9bace9",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.stanfordnlp_1776_dspy-8053@sha256:d0dbe65667a9f0c1d58c5bdb1172e6566f59dbd66a61417853a7daf00ffb2cb3",
+      "problem_statement_sha256": "0e408189c68db15a5f40833df55d2f7c550a06aa217869756c10939ca51e8c7a"
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-330",
+      "repo_family": "run-llama/llama_deploy",
+      "repo": "run-llama/llama_deploy",
+      "base_commit": "73ea5949bbb8e99bacd16d1cada2a444861a9cfa",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.run-llama_1776_llama_deploy-330@sha256:fd6066aa0a3fe0b81547df8b84625572b70a8019bcfc109795dadfc2d81028f1",
+      "problem_statement_sha256": "07df7fcedf89a3a0974baa576443e1bde144853f2cf52193624d670895587a82"
+    },
+    {
+      "instance_id": "pypa__twine-1240",
+      "repo_family": "pypa/twine",
+      "repo": "pypa/twine",
+      "base_commit": "4038f7bdfdad05697510a3f9657bd4fdc7c12d4b",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pypa_1776_twine-1240@sha256:2ab5c312bb0110e02241849dc9042fb74dc8ad438ff70b4f284e57a9c7057ade",
+      "problem_statement_sha256": "a8a5632ebde84323b337cc81cb1576a0a41c32e7a27aa81c775b858ef7da4607"
+    },
+    {
+      "instance_id": "patroni__patroni-3079",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "14a44e14ba839348bdad140fa6a8ac1ecfcfe0ad",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3079@sha256:f0931b52e680d38ecc84f99067383c138713b21581c9126ce4ace0a3875db5d3",
+      "problem_statement_sha256": "5bb56090bcd5f28a409e6bea0b4f8f5c24bb804e4992fe8b61bef39625dfad03"
+    },
+    {
+      "instance_id": "reata__sqllineage-565",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "4c6c65e7c94b87b50f26ad7f35ac26ed26a54cee",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-565@sha256:9880bee3769c18f17fcd66a49eee349ecc84bf904eb3940a77bd161d2d4f770a",
+      "problem_statement_sha256": "353fa0e1327c44907257d8d8b616fa923f5ad3fd9e86fca517e8e1854bb767d0"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3402",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "c446ec4cdf1f5227fb36bd68b2db9e63db94ad6a",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3402@sha256:ec5ce56a4845ba66cc3933a3524671b867d4a76b402acbed73e1e2ccf9d38906",
+      "problem_statement_sha256": "918aadd22cdb822bee6fdcf836391313777b6ec8391f2478c8574f5bfce4ac89"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2446",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "a34acbfad2043178e14de1a7068a8ec3784caf43",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2446@sha256:4f0064ef33545dbf18c3b29127a703415a5d1635d20564a02a36c99de21de572",
+      "problem_statement_sha256": "7f5fd34ad93cbe8ce1dd7302705c106b6e8b96ade0ed2fe021a5ea01574f8ac3"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2463",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "ef383c4edef8b2e13f40bfd28e9d149386577ff3",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2463@sha256:fcb78d68587bfd000987cf950c64c1d308abd1e2e07bff3f32a31672207bf318",
+      "problem_statement_sha256": "6a82eb961a65d796a3fbdc729cdf3aa9e5c8ff8011111cb1c1dc72a15dc1f0cc"
+    },
+    {
+      "instance_id": "piskvorky__smart_open-833",
+      "repo_family": "piskvorky/smart_open",
+      "repo": "piskvorky/smart_open",
+      "base_commit": "8a58abe5e751af5b72e219e1bf3a90bb54e13b12",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.piskvorky_1776_smart_open-833@sha256:fae8caab38ed969058f562a3a29db41a06b683d1267770c4190ae4e84b9b66f4",
+      "problem_statement_sha256": "b34255e7788c741561c0b753af5ff3b39c257744463f609977215e1ad00f48f0"
+    },
+    {
+      "instance_id": "stanfordnlp__dspy-8605",
+      "repo_family": "stanfordnlp/dspy",
+      "repo": "stanfordnlp/dspy",
+      "base_commit": "6259dc46e9c07fe79e2bc7f21506e8a8105f4634",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.stanfordnlp_1776_dspy-8605@sha256:6d3ab31e263b1ba18cbfde03ce90f3fef27fad3e70897cc8b57d8f8aa8c987e1",
+      "problem_statement_sha256": "9465a8fbdc69031607524f7ab698941983c90a2858048874e44a5c7912eb3f38"
+    },
+    {
+      "instance_id": "run-llama__llama_deploy-372",
+      "repo_family": "run-llama/llama_deploy",
+      "repo": "run-llama/llama_deploy",
+      "base_commit": "d7066e7457f782d26e9c1f74450d062310c97fe0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.run-llama_1776_llama_deploy-372@sha256:6bc4c8b83494a3905b12614abe5661f721893fe8eb037436247683ab466a7d5e",
+      "problem_statement_sha256": "25f41b1bba3db54e4b8eedebbafa8dd383c061b39048e924e9a77e673f93251b"
+    },
+    {
+      "instance_id": "pypa__twine-1249",
+      "repo_family": "pypa/twine",
+      "repo": "pypa/twine",
+      "base_commit": "4b6c50bf858604df5cab98f15c2c691eb3bf9dfe",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.pypa_1776_twine-1249@sha256:de419e495c1f2e01d94fb1082e49ab90234daf996004f236a046887dc56ae6c6",
+      "problem_statement_sha256": "7813dfe51551d6ee65ce02feee0bc370e52ca95c7a6754c46834c489f416a81c"
+    },
+    {
+      "instance_id": "patroni__patroni-3207",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "e1faa38e9024eadebc9274041887276164c215fd",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3207@sha256:60fbb50922fc706bbc259f4ee90a31ffc27d32db5cbfab651b3092240e5175b0",
+      "problem_statement_sha256": "87667964f7896f7b3f784303b7d90e2975ba2cc4360ae5c3e9e5c99a7e7d52b8"
+    },
+    {
+      "instance_id": "reata__sqllineage-524",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "4adcc8f46fe9c5f919c9d942e1e1a0cf7d342cc2",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-524@sha256:f706ff2cbac92411b1233bee6acda3d7bae06088d3ffd2dc4a33953a795a0fd8",
+      "problem_statement_sha256": "90048b636df7b86bccfac46d22ed550b2cc8931d9cfd106b8f267b70d0fa2baf"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3399",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "5d5e6c8f0e9cc6f37c73fc3b5967f8d4f3acaa22",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3399@sha256:a23b953ecc3f364ef07cc5ba737727d1ee993d19edc5bd2618ab61c9efbe9688",
+      "problem_statement_sha256": "64e971b0a1a7ae0c32f207289cc839ebc82e1be4b67cde6a511b6fd7e23a6fc9"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2418",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "0f0d54799d4a30b6ed8821dcd79f1703cef3a225",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2418@sha256:eaf4fb0526799c92c89c57ece0d036d45f6e6ab8320c31ecb8444121e2f436fe",
+      "problem_statement_sha256": "71c5d35babbdcd696d19c3629585f9dc2b03978266983171a6cd0c8232f20bfe"
+    },
+    {
+      "instance_id": "projectmesa__mesa-2523",
+      "repo_family": "projectmesa/mesa",
+      "repo": "projectmesa/mesa",
+      "base_commit": "dbb926408d96258e30f8139aeed7e1ce3ec20167",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.projectmesa_1776_mesa-2523@sha256:920389fd8e1b78fb631602739f181abf29ec825705a81beb235edd286a68ddb0",
+      "problem_statement_sha256": "e06f669acf4e771da7f2c92397c083ccf54a83dce3a7d593dfe48bba70c72c98"
+    },
+    {
+      "instance_id": "patroni__patroni-3373",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "2823adf747be78382dcc35c13228d9a7c12e8113",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3373@sha256:1d40cc1b6685da7239b236ada3701f2a3b4648a7bf627a1a9641dc98e3bf4f44",
+      "problem_statement_sha256": "5851b9f0774d4ad23e69d4b6ce0ef4c111b00c63aa18dbb30456ced661e3f982"
+    },
+    {
+      "instance_id": "reata__sqllineage-561",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "06a474b5e7d6a26994db18f97cf9058246cd24bd",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-561@sha256:5d396322336c886fdef2e2b54c25ea2b84d01a99222ef6b70a2c1e42c0a54272",
+      "problem_statement_sha256": "ad1c61450d34505bf1716ab252780c7fe1797c1e8b070d08a416614def1b1d68"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3367",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "4244af2c297c2aa3a666ef09b604f31c624d4d52",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3367@sha256:9aad3864fc2c79ee258af1ecb737cc07522cc6e1757b930c130fcd584675dc7b",
+      "problem_statement_sha256": "d6dd470fd52775bbb5086293032176e416be5432f9deb94b8f15c81acbf993e0"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2185",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "957ce046df906fe062995b49d90c3b3f04d6c050",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2185@sha256:16f3217e214ea43b422791c11dc189ea4de953f77ccfb08e53c2ab43a83f55c4",
+      "problem_statement_sha256": "c8ad3d44dea9b43f670e9373626cf07fb0aac4405110d7c72f066b2256d06a57"
+    },
+    {
+      "instance_id": "patroni__patroni-3045",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "9d231aeecdd69f4d06c75a702755fa70d8c2b5f6",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3045@sha256:618f69d37893cb4327b044dd061908b0aeb392638b82b5db60df73e4da9af0fc",
+      "problem_statement_sha256": "b4b02428f5211adab471a421f91330e4f78a5a8b119d27d29f20354710c564cc"
+    },
+    {
+      "instance_id": "reata__sqllineage-581",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "fb37edc8f114a2a2e68bdbba16013bd51b3e50ec",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-581@sha256:896f4a88dbe4a60e53bc4d3bfd0a24076d46f4eb85ac661d7dd9ccb8973a48ff",
+      "problem_statement_sha256": "858d19fb25e54a3a161c83ff0dc10da3179041c97ace06ed35af635f7c7495e2"
+    },
+    {
+      "instance_id": "aws-cloudformation__cfn-lint-3335",
+      "repo_family": "aws-cloudformation/cfn-lint",
+      "repo": "aws-cloudformation/cfn-lint",
+      "base_commit": "3289b0dd509d1c870917aff6f878ab56dd10d790",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.aws-cloudformation_1776_cfn-lint-3335@sha256:fc80025d8a6db19d85300786794d592cf55cb59b7cdaba396accf3fedb5246e6",
+      "problem_statement_sha256": "752034b85d1516c4e0b2e586a47b4edfc944f4e325906a06d81914b741ad252d"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2467",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "10da583f64568a1fdac426c71688dd604d3ff51d",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2467@sha256:b58e2bb6cad7f3beae24dee131f607b781d1fa4f7deb2982bfa391439c5655e5",
+      "problem_statement_sha256": "44a6aa024c20abf81ec7f552371b51be117adcc912edddd4e4b85a4eb803e151"
+    },
+    {
+      "instance_id": "patroni__patroni-3198",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "e8a8bfe42f8f96747b0d9f432aaed907ebcf1c10",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3198@sha256:52abb18aac814f279fbcd84de02e678f4b89ac9926fc9168b8b348b5b321ab3f",
+      "problem_statement_sha256": "f1d12764fac66febd689055ac90d71f670d331fe906d7fe53fa2da908c98aba8"
+    },
+    {
+      "instance_id": "reata__sqllineage-619",
+      "repo_family": "reata/sqllineage",
+      "repo": "reata/sqllineage",
+      "base_commit": "33b36ee82f39827ea7bd611d14104def888a768c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.reata_1776_sqllineage-619@sha256:e291bae4c1366002008103ad4785b6201b88b342b8b111a2697897c54c434275",
+      "problem_statement_sha256": "2104774c2151ca48042ccc6096c301334cdea697e8896edb8c9397913dacaf36"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2461",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "e30a46fac3f94cd493cb75018c496dd88119fbe5",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2461@sha256:84b26b6e2cca91c0f1680ad1cfa892886ba5a99ec17c5a4d0b8878fbfbc3db3e",
+      "problem_statement_sha256": "df49e17fc33b11a5498a13c9debb5291ae387d065a9dfc41ab76ad7035b53ce4"
+    },
+    {
+      "instance_id": "patroni__patroni-3139",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "6d65aa311a9601986ac7ac8564448edd15ddfdb0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3139@sha256:4fb51953035215f7c509b4ab0e2d94d4eaf64301e93ff51a2ad41a63ae87e8da",
+      "problem_statement_sha256": "64a385e7066b11439e0159dc87a7b1e810f6e0410f32ed54b9d9d144cc847938"
+    },
+    {
+      "instance_id": "koxudaxi__datamodel-code-generator-2396",
+      "repo_family": "koxudaxi/datamodel-code-generator",
+      "repo": "koxudaxi/datamodel-code-generator",
+      "base_commit": "9ea20d5f475adec43de2ba5db4aef7d160e09240",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.koxudaxi_1776_datamodel-code-generator-2396@sha256:6432601c4b1a44943c0c961b29088c0045ec2bf01440ba4c96f2b48987fa8179",
+      "problem_statement_sha256": "1e5e1f837ae4bf68f04b557e730a607cfba693378e97f98dd82fbee0058d8b3f"
+    },
+    {
+      "instance_id": "patroni__patroni-3119",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "ab9faf9471035f29c1cc83bbe77b4b9e7220af6c",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3119@sha256:73a9ce60f4a72649f3b227584d36d46284c0678881fb89a29c5cc24b13ef2bc2",
+      "problem_statement_sha256": "d31c58246425e876f66a1c0df74228f52bd4a8e203e2a066a09cda0da0e07124"
+    },
+    {
+      "instance_id": "patroni__patroni-3318",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "6938c21ff7afb407f6696dbd31ee1c02fb5c64e0",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3318@sha256:e2458e5a65917f0476716675dd28a4a92f205d763aa57e44473cc4445fafdad0",
+      "problem_statement_sha256": "85b817bdf36e65f5338a5d7d78555b0f9de08ba67e12b64dae5a214d4768378a"
+    },
+    {
+      "instance_id": "patroni__patroni-3310",
+      "repo_family": "patroni/patroni",
+      "repo": "patroni/patroni",
+      "base_commit": "5ed4d33f7da60a7780a5693c677bcb82249a92f5",
+      "docker_image": "docker.1ms.run/starryzhang/sweb.eval.x86_64.patroni_1776_patroni-3310@sha256:bb188f93897c233027a7a4e0a890025135036edeedc3a841dd325831efc142c6",
+      "problem_statement_sha256": "6601d03a701a0e7c7bebf959d0b3d0b40a138695a593f5f3feb459006feb5e83"
+    }
+  ],
+  "repeat_ids": [
+    "sissbruecker__linkding-863",
+    "django-json-api__django-rest-framework-json-api-1283",
+    "kubernetes-client__python-2187",
+    "koxudaxi__datamodel-code-generator-2257",
+    "python-attrs__attrs-1410",
+    "projectmesa__mesa-2394",
+    "ipython__ipython-14941",
+    "piskvorky__smart_open-849",
+    "icloud-photos-downloader__icloud_photos_downloader-1060",
+    "pytransitions__transitions-666",
+    "django-guardian__django-guardian-899",
+    "gptme__gptme-70",
+    "ag2ai__faststream-1288",
+    "stanfordnlp__dspy-8432",
+    "astronomer__dag-factory-488",
+    "beancount__beancount-931",
+    "Archmonger__django-dbbackup-606",
+    "celery__django-celery-beat-900",
+    "psf__black-4670",
+    "scrapy-plugins__scrapy-splash-324",
+    "hardbyte__python-can-1890",
+    "jupyterlab__jupyter-ai-711",
+    "pwr-solaar__solaar-2463",
+    "yt-dlp__yt-dlp-12714",
+    "wireservice__csvkit-1241",
+    "run-llama__llama_deploy-399",
+    "a2aproject__a2a-python-219",
+    "dpkp__kafka-python-2608",
+    "pypa__twine-1188",
+    "delgan__loguru-1236",
+    "authlib__authlib-800",
+    "patroni__patroni-3094"
+  ]
+}

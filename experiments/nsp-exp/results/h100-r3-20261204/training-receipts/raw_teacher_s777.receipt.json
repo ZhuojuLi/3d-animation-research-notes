@@ -1,0 +1,24 @@
+{
+  "arm": "raw_teacher",
+  "base": "Qwen/Qwen3-8B",
+  "corpus_sha256": "1d64c36df17524097f92e8bda602312255afed7a8190f32e4c22d30e20f8c25d",
+  "experiment": "adaptive-nsp-v2-live-shared-turn0-r3-20261204",
+  "seed": 777,
+  "sha256": {
+    "adapter/adapter_config.json": "f7fbb6dcdac56470987c3e99e796677578f901b89056183189c9bbaf423baab6",
+    "adapter/adapter_model.safetensors": "81184002527e5211787b2ca17d4c99a7b165c3cf98f66c99ed67427177c44629",
+    "train_diagnostics.json": "f9813b6f8ddaf7d7135845985fa83ceaa3a9d88bf7ebd2f2e8ad9d5a662b4bab"
+  },
+  "source": "fresh_fit",
+  "training_identity": {
+    "design.json": "b0e37efa3127d2f111a9cafc79c364a1ac69da5ba0858efa84b38ca477d376c6",
+    "training/assets.json": "a6a5f78d8bd870b6598b9de3b27919fc234f2f053a0b747f34c52f26aa58942f",
+    "training/thought_proj/__init__.py": "1762b1c43444fd69d790b5f11ff248428ef2276ff711e8ebdb78ffa5e6e8a123",
+    "training/thought_proj/adaptive_policy.py": "203a67aa8bfde856590bb0164118aa0ab49546a1bf73b60883555cb6e8ae1bcf",
+    "training/thought_proj/multifamily_templates.py": "7b6c6826500503dca5905593f8efe2e4608095c3874f78c7709c4fec4463f72d",
+    "training/thought_proj/schema.py": "4112b55fc24f3dc2e05d787816aed8addee1f1fb0644a4287dfacfe2d66eb30e",
+    "training/thought_proj/template.py": "3554918bd7807f4f5ce0885cb61d17669e33476f71609ab17f316b6899b8ed36",
+    "training/train_lora_sft.py": "ffbaddbaac7b2aa103082085a9953f6ffb05a9cb703f238b35b37102de9cc8e8",
+    "training/weights.py": "ce7414bf466c6ad2f3326087e7f242f293b5707a8760ea1851bdee9328b2f2e2"
+  }
+}

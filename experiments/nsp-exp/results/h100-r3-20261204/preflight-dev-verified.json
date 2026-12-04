@@ -1,0 +1,18 @@
+{
+  "backend_sha256": "9692ccb24b16f0627f6fa7bc4f07e824d9942c2ff6efe7fecad50e8be00665bb",
+  "dataset_sha256": "ccf652c725857a0209efb3cfb2d1e1614b423d76f02ce15d925ec6e6a4f24b7f",
+  "harness_commit": "9b4b11c5d77365107e91bc19d7a3aebbe8da76b7",
+  "instances": [
+    "Kozea__Radicale-1766",
+    "MechanicalSoup__MechanicalSoup-455",
+    "aiogram__aiogram-1497",
+    "hynek__structlog-720",
+    "jarun__buku-778",
+    "octodns__octodns-1298",
+    "pvlib__pvlib-python-2048",
+    "spesmilo__electrum-10082"
+  ],
+  "manifest_sha256": "3db75a0b073ff27d305b44b6a83b87d8d8000c4e74af81df65c528571b905466",
+  "noop_resolved": 0,
+  "reference_resolved": 8
+}

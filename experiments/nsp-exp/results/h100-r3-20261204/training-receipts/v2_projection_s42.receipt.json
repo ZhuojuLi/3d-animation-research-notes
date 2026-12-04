@@ -1,0 +1,24 @@
+{
+  "arm": "v2_projection",
+  "base": "Qwen/Qwen3-8B",
+  "corpus_sha256": "b863add031cf980b9afc8af6cea7023c40dcfd81d8e499d4b9c20cf1a612908e",
+  "experiment": "adaptive-nsp-v2-live-shared-turn0-r3-20261204",
+  "seed": 42,
+  "sha256": {
+    "adapter/adapter_config.json": "e7ee85b9bb7521cbdd24e436be0948a26ae29d3053ecf3fb3f698a877845702f",
+    "adapter/adapter_model.safetensors": "585d450e6df59d71f11e29bb87d08946dd881b4fe0376ad99fa57515956a64c7",
+    "train_diagnostics.json": "7b3a825a451965eda89152494229d45dd1c3634f67ac8f63949be9009f7d08d1"
+  },
+  "source": "fresh_fit",
+  "training_identity": {
+    "design.json": "b0e37efa3127d2f111a9cafc79c364a1ac69da5ba0858efa84b38ca477d376c6",
+    "training/assets.json": "a6a5f78d8bd870b6598b9de3b27919fc234f2f053a0b747f34c52f26aa58942f",
+    "training/thought_proj/__init__.py": "1762b1c43444fd69d790b5f11ff248428ef2276ff711e8ebdb78ffa5e6e8a123",
+    "training/thought_proj/adaptive_policy.py": "203a67aa8bfde856590bb0164118aa0ab49546a1bf73b60883555cb6e8ae1bcf",
+    "training/thought_proj/multifamily_templates.py": "7b6c6826500503dca5905593f8efe2e4608095c3874f78c7709c4fec4463f72d",
+    "training/thought_proj/schema.py": "4112b55fc24f3dc2e05d787816aed8addee1f1fb0644a4287dfacfe2d66eb30e",
+    "training/thought_proj/template.py": "3554918bd7807f4f5ce0885cb61d17669e33476f71609ab17f316b6899b8ed36",
+    "training/train_lora_sft.py": "ffbaddbaac7b2aa103082085a9953f6ffb05a9cb703f238b35b37102de9cc8e8",
+    "training/weights.py": "ce7414bf466c6ad2f3326087e7f242f293b5707a8760ea1851bdee9328b2f2e2"
+  }
+}
