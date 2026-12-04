@@ -66,6 +66,7 @@
     }
   },
   "private": true,
-  "repo": "lzhzju/nsp-v2-h100-qwen3-8b-base",
-  "revision": "a36a3869cd8c7f8e68dac21e31e8b1ba12950f28"
+  "repo": "lzhzju/nsp-exp",
+  "revision": "a36a3869cd8c7f8e68dac21e31e8b1ba12950f28",
+  "source_repo": "lzhzju/nsp-v2-h100-qwen3-8b-base"
 }

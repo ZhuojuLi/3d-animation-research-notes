@@ -106,6 +106,7 @@
     }
   },
   "private": true,
-  "repo": "lzhzju/nsp-round3-qwen3-8b-reference-lora",
-  "revision": "4e807ce0d3f6dead72340ac10cad11329f577c51"
+  "repo": "lzhzju/nsp-exp",
+  "revision": "4e807ce0d3f6dead72340ac10cad11329f577c51",
+  "source_repo": "lzhzju/nsp-round3-qwen3-8b-reference-lora"
 }

@@ -1,6 +1,8 @@
-# Round 3 八卡实验的权重与训练语料
+# NSP 实验权重与训练语料
 
 正式实验用同一份 Qwen3-8B BF16 底模和本仓库中的四份 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](runner/training/assets.json) · [冻结设计](runner/design.json)
+
+项目自有权重的目录入口为 `rounds/01/v1/base/` 与 `rounds/01/v1/reference/`。下面的下载命令通过同一仓内保留的原始提交读取冻结输入。第一轮归档中的最新 README 与训练时版本可分别核对。[第一轮合并收据与逐文件 SHA-256](rounds/01-h100-confirmation/receipts/modelscope-v1.json)
 
 ## 复用第一轮已训练的 24 个 LoRA
 
@@ -20,11 +22,11 @@ python modelscope_weights.py --bundle "$H100_BUNDLE" --corpora
 python training/weights.py check --bundle "$H100_BUNDLE"
 ```
 
-默认的底模下载需要项目私有底模仓的读取权限。选择 Qwen 官方公开底模时，在底模下载命令末尾加 `--source official`。项目底模固定提交为 `a36a3869cd8c7f8e68dac21e31e8b1ba12950f28`，官方版本为 `26028140be3ee69b82b1d1450179ab71bb1121b9`，两份模型及 tokenizer 的 12 个文件哈希一致。[项目底模](https://modelscope.cn/models/lzhzju/nsp-v2-h100-qwen3-8b-base) · [官方底模](https://modelscope.cn/models/Qwen/Qwen3-8B) · [底模收据](runner/modelscope-base.json)
+项目自有权重统一由私有仓 `lzhzju/nsp-exp` 提供。默认底模下载需要该仓的读取权限。选择 Qwen 官方公开底模时，在底模下载命令末尾加 `--source official`。项目底模固定提交为 `a36a3869cd8c7f8e68dac21e31e8b1ba12950f28`，官方版本为 `26028140be3ee69b82b1d1450179ab71bb1121b9`，两份模型及 tokenizer 的 12 个文件哈希一致。[项目底模](https://modelscope.cn/models/lzhzju/nsp-exp) · [官方底模](https://modelscope.cn/models/Qwen/Qwen3-8B) · [底模收据](runner/modelscope-base.json)
 
 ## 复核历史结果时下载参考 LoRA
 
-如要复核已做完的四臂分叉实验，使用有参考权重仓读取权限的账号，可另行获取四种方法各自的 42、123、777 三个种子，共 12 个原始 LoRA。命令从固定提交 `4e807ce0d3f6dead72340ac10cad11329f577c51` 下载，检查 12 对 PEFT 权重和配置，以及模型卡和清单，共 26 个文件，校验通过后才写入 `reference/`。正式训练从 `base/` 启动，正式服务按新训练收据从 `adapters/` 加载。[Round 3 参考权重私有仓](https://modelscope.cn/models/lzhzju/nsp-round3-qwen3-8b-reference-lora) · [逐文件收据与固定提交](runner/modelscope-round3-reference.json)
+如要复核已做完的四臂分叉实验，使用有项目仓读取权限的账号，可另行获取四种方法各自的 42、123、777 三个种子，共 12 个原始 LoRA。命令从固定提交 `4e807ce0d3f6dead72340ac10cad11329f577c51` 下载，检查 12 对 PEFT 权重和配置，以及模型卡和清单，共 26 个文件，校验通过后才写入 `reference/`。正式训练从 `base/` 启动，正式服务按新训练收据从 `adapters/` 加载。[项目权重仓](https://modelscope.cn/models/lzhzju/nsp-exp) · [逐文件收据与固定提交](runner/modelscope-round3-reference.json)
 
 ```bash
 python modelscope_weights.py --bundle "$H100_BUNDLE" --reference-adapters
@@ -75,11 +77,13 @@ python training/weights.py check --bundle "$H100_BUNDLE" --complete
 
 ## 归档新训练结果
 
-24 份正式训练收据全部校验通过后，在有写权限的发布端运行以下命令。默认目标私有仓名为 `lzhzju/nsp-h100-r3-qwen3-8b-confirmation-lora`。工具上传可移植 PEFT 配置、权重、模型卡和清单，并将固定提交与逐文件核验结果写回本地收据。[发布代码](runner/publish_weights.py)
+项目自有的新权重统一发布到 `lzhzju/nsp-exp`，采用 `rounds/NN/vK/组件/`。沿用四臂六种子配方时，工具先校验 24 份训练收据，再上传可移植 PEFT 配置、权重、模型卡和清单。发布人把生成的收据登记在 GitHub 对应轮次的交接页。[按轮发布与复核规范](COLLABORATION.md#modelscope-权重怎样按轮次交接) · [发布代码](runner/publish_weights.py)
 
-本次 2026-12-04 远端 8×H100 正式重训的 24 个 LoRA 已校验并发布至私有仓 [`GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora`](https://modelscope.cn/models/GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora)（固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`，50 个文件 SHA-256 核验通过），见 [正式 24 适配器收据](runner/modelscope-adapters.json) 与 [实测结果报告](RESULTS.md)。
+第一轮 2026-12-04 远端 8×H100 正式重训的 24 个 LoRA 已校验并发布至私有仓 [`GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora`](https://modelscope.cn/models/GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora)（固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`，50 个文件 SHA-256 核验通过），见 [正式 24 适配器收据](runner/modelscope-adapters.json) 与 [实测结果报告](RESULTS.md)。
 
 ```bash
-python publish_weights.py adapters --source "$H100_BUNDLE" --owner lzhzju \
-  --staging-parent "$WORK" --receipt "$WORK/modelscope-adapters.json"
+# 示例：第二轮确有新的自有适配器时，从 nsp-exp/runner 执行
+mkdir -p ../rounds/02-follow-up/receipts
+python publish_weights.py adapters --source "$H100_BUNDLE" --owner lzhzju --round 02 --version 1 \
+  --staging-parent "$WORK" --receipt ../rounds/02-follow-up/receipts/adapters-v1.json
 ```

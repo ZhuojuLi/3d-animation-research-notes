@@ -1,4 +1,4 @@
-"""Publish and verify weights from the matched experiment in dedicated private ModelScope repos."""
+"""Publish and verify weights from the matched experiment by round in the private lzhzju/nsp-exp repository."""
 import argparse
 import json
 import os
@@ -9,9 +9,7 @@ import tempfile
 
 from training import weights
 
-BASE_REPO = "nsp-v2-h100-qwen3-8b-base"
-LORA_REPO = "nsp-h100-r3-qwen3-8b-confirmation-lora"
-REFERENCE_REPO = "nsp-round3-qwen3-8b-reference-lora"
+PROJECT_REPO = "lzhzju/nsp-exp"
 REFERENCE_ARMS = {
     "v2_projection": ("method_variants/adaptive_nsp_v2/final_3seed", "combo_tw15_etw15_e3"),
     "raw_teacher": ("method_variants/matched_recipe_v2/combo68", "combo_raw_matched"),
@@ -85,43 +83,51 @@ def stage(args, folder):
 def publish(args, folder, files):
     from modelscope_hub import HubApi
     api = HubApi(endpoint="https://modelscope.cn")
-    user = api.whoami().username
-    if not user or (args.owner and user != args.owner):
-        raise ValueError("ModelScope login does not match the intended owner")
-    name = {"base": BASE_REPO, "reference": REFERENCE_REPO, "adapters": LORA_REPO}[args.kind]
-    repo = f"{user}/{name}"
-    if not api.repo_exists(repo, "model"):
-        api.create_repo(repo, "model", visibility="private")
+    repo = PROJECT_REPO
+    if args.owner and args.owner != repo.split("/")[0]:
+        raise ValueError("This publisher targets lzhzju/nsp-exp")
+    if not api.whoami().username:
+        raise ValueError("Sign in with a ModelScope account that can write to the project")
     info = api.get_repo(repo, "model")
-    if not (info.private is True or (info.private is not False and str(info.visibility).lower() in ("private", "1"))):
-        raise ValueError("A private dedicated repository is required")
+    if info.visibility != 1 and str(info.visibility).lower() not in ("private", "1"):
+        raise ValueError("Expected a private project repository")
+    prefix = f"rounds/{args.round_id}/v{args.version}/{args.kind}"
+
     def tree(revision):
-        return {item.path: item for item in api.list_repo_files(repo, "model", revision=revision, recursive=True)
-                if not item.is_dir}
-    current = tree("master")
-    if set(current) - set(files) - {".gitattributes", "configuration.json"}:
-        raise ValueError("Unrelated files exist at the destination")
-    def verified(item, local):
+        items = api.list_repo_files(repo, "model", revision=revision, recursive=True)
+        return {item.path.removeprefix(prefix + "/"): item for item in items
+                if not item.is_dir and item.path.startswith(prefix + "/")}
+
+    def verified(item, local, revision):
+        if item.size != local["bytes"]:
+            return False
         lfs = item.lfs if isinstance(item.lfs, dict) else {}
         digest = str(item.sha256 or lfs.get("sha256") or lfs.get("oid") or "").removeprefix("sha256:")
-        return item.size == local["bytes"] and digest == local["sha256"]
-    missing = [name for name, meta in files.items() if name not in current or not verified(current[name], meta)]
+        if digest:
+            return digest == local["sha256"]
+        with tempfile.TemporaryDirectory() as cache:
+            path = api.download_file(repo, "model", item.path, revision=revision, local_dir=cache)
+            return weights.sha(Path(path)) == local["sha256"]
+
+    current = tree("master")
+    if set(current) - set(files) - {".gitattributes"}:
+        raise ValueError(f"Unexpected existing files at {prefix}. Choose a new version.")
+    for name in current.keys() & files.keys():
+        if not verified(current[name], files[name], "master"):
+            raise ValueError(f"Published content differs at {prefix}/{name}. Choose a new version.")
+    missing = sorted(files.keys() - current.keys())
     if missing:
-        api.upload_folder(repo, "model", folder, allow_patterns=missing, use_cache=False,
-                          max_workers=4, disable_tqdm=True, commit_message=f"Freeze {args.kind} weights for matched NSP v2")
+        api.upload_folder(repo, "model", folder, path_in_repo=prefix, allow_patterns=missing,
+                          use_cache=False, max_workers=4, disable_tqdm=True,
+                          commit_message=f"Publish {prefix}")
     revision = next(r["Sha"] for r in api.list_repo_revisions(repo, "model") if r.get("Revision") == "master")
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("No immutable remote revision")
     remote = tree(revision)
-    with tempfile.TemporaryDirectory() as cache:
-        for name, meta in files.items():
-            if name not in remote or remote[name].size != meta["bytes"]:
-                raise ValueError(f"Remote file missing or wrong size: {name}")
-            if not verified(remote[name], meta):
-                path = api.download_file(repo, "model", name, revision=revision, local_dir=cache,
-                                         expected_sha256=meta["sha256"], force=True)
-                weights.checked(Path(path), meta["sha256"])
-    receipt = {"repo": repo, "revision": revision, "private": True, "files": files}
+    for name, meta in files.items():
+        if name not in remote or not verified(remote[name], meta, revision):
+            raise ValueError(f"Remote file missing or unverified: {prefix}/{name}")
+    receipt = {"repo": repo, "revision": revision, "path_prefix": prefix, "private": True, "files": files}
     weights.write_json(args.receipt, receipt)
     print(f"Verified {len(files)} remote files: https://modelscope.cn/models/{repo} at {revision}", flush=True)
 
@@ -132,8 +138,13 @@ def main():
     parser.add_argument("--source", required=True, type=Path, help="base directory, adaptive-nsp workspace for reference, or completed H100 fit bundle")
     parser.add_argument("--staging-parent", required=True, type=Path)
     parser.add_argument("--receipt", required=True, type=Path)
-    parser.add_argument("--owner", help="expected signed-in ModelScope username")
+    parser.add_argument("--owner", default="lzhzju", help="expected destination owner")
+    parser.add_argument("--round", dest="round_id", required=True, help="GitHub collaboration round, e.g. 02")
+    parser.add_argument("--version", type=int, default=1, help="positive release version within the round")
     args = parser.parse_args()
+    if not re.fullmatch(r"(?:0[1-9]|[1-9][0-9]+)", args.round_id) or args.version < 1:
+        parser.error("use a round such as 01 or 02 and a positive version")
+
     args.staging_parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.staging_parent) as tmp:
         folder = Path(tmp)

@@ -8,7 +8,7 @@
 |---|---|
 | 接手实验或发一条回复 | [轮次索引](rounds/README.md) · [双人协作规范](COLLABORATION.md) |
 | 看第一轮的结论和原始数字 | [第一轮交接](rounds/01-h100-confirmation/README.md) · [结果报告](RESULTS.md) · [机器可读结果](results/h100-r3-20261204/primary-run/summary.json) |
-| 核对第一轮怎么设计、如何复现 | [实验方案](rounds/01-h100-confirmation/PLAN.md) · [运行手册](runner/RUN.md) · [权重与语料](weights.md) |
+| 核对第一轮怎么设计、如何复现 | [实验方案](rounds/01-h100-confirmation/PLAN.md) · [运行手册](runner/RUN.md) · [权重与语料](weights.md) · [ModelScope 按轮交接规范](COLLABORATION.md#modelscope-权重怎样按轮次交接) |
 
 讨论和决定按轮归入 `rounds/`，运行脚本与测试在 `runner/`，机器可读的实验结果在 `results/`。从仓库根目录执行 `cd nsp-exp/runner` 即可使用运行手册里的命令。
 
