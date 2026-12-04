@@ -1,0 +1,1197 @@
+{
+  "status": "paused_for_collaborator_review",
+  "hardware": "8x H800 80GB (offline cluster node, vLLM 0.23.0+cu129, inflight=6/GPU)",
+  "arms_mode": 4,
+  "note": "4-arm frozen Round 01 LoRAs only; NOT a 6-arm confirmatory test (new ReDiST training controls not yet delivered).",
+  "interface_b_offline_replay": {
+    "dev_bash_calls": 664,
+    "dev_interface_a_accept_pct": 53.61,
+    "dev_interface_b_accept_pct": 98.19,
+    "dev_interface_a_regressions": 0,
+    "dev_recovery_rate_pct": 96.1,
+    "primary_bash_calls": 31383,
+    "primary_interface_a_accept_pct": 55.67,
+    "primary_interface_b_accept_pct": 93.02,
+    "primary_interface_a_regressions": 0,
+    "primary_recovery_rate_pct": 84.24
+  },
+  "dev8": {
+    "timing": {
+      "rollout_wall_seconds": 139.569,
+      "pairs": 128,
+      "episodes": 256,
+      "last_run_errors": 0,
+      "grade_wall_seconds": 3174.744,
+      "total_wall_seconds": 3314.313
+    },
+    "summary": {
+      "stage": "dev8",
+      "arms_mode": 4,
+      "episodes": 256,
+      "issues": 8,
+      "repository_families": 8,
+      "by_condition": {
+        "iface_A_cap_8/preserve": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 887.125,
+            "mean_generated_tokens": 887.125,
+            "tool_rejection_rate_pct": 21.65,
+            "stops": {
+              "tool_cap_reached": 11,
+              "parse_stop:expected_one_tool_call": 4,
+              "parse_stop:duplicate_or_unknown_argument": 1
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 1,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 647.625,
+            "mean_generated_tokens": 647.625,
+            "tool_rejection_rate_pct": 23.77,
+            "stops": {
+              "tool_cap_reached": 15,
+              "parse_stop:expected_one_tool_call": 1
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1747.5625,
+            "mean_generated_tokens": 1747.5625,
+            "tool_rejection_rate_pct": 40.16,
+            "stops": {
+              "tool_cap_reached": 15,
+              "parse_stop:missing_think_close": 1
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1378.875,
+            "mean_generated_tokens": 1378.875,
+            "tool_rejection_rate_pct": 69.64,
+            "stops": {
+              "tool_cap_reached": 14,
+              "parse_stop:expected_one_tool_call": 1,
+              "parse_stop:missing_think_close": 1
+            }
+          }
+        },
+        "iface_A_cap_8/strip": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 3,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2290.3125,
+            "mean_generated_tokens": 2290.3125,
+            "tool_rejection_rate_pct": 16.9,
+            "stops": {
+              "parse_stop:missing_think_close": 7,
+              "parse_stop:expected_one_tool_call": 6,
+              "tool_cap_reached": 3
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 513.0625,
+            "mean_generated_tokens": 513.0625,
+            "tool_rejection_rate_pct": 48.28,
+            "stops": {
+              "tool_cap_reached": 11,
+              "parse_stop:missing_think_close": 4,
+              "parse_stop:malformed_arguments": 1
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 6,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2386.1875,
+            "mean_generated_tokens": 2386.1875,
+            "tool_rejection_rate_pct": 30.47,
+            "stops": {
+              "tool_cap_reached": 16
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 2,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 3640.75,
+            "mean_generated_tokens": 3640.75,
+            "tool_rejection_rate_pct": 53.21,
+            "stops": {
+              "parse_stop:unknown_tool": 1,
+              "tool_cap_reached": 12,
+              "parse_stop:expected_one_tool_call": 1,
+              "parse_stop:missing_think_close": 2
+            }
+          }
+        },
+        "iface_B_cap_8/preserve": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 980.9375,
+            "mean_generated_tokens": 980.9375,
+            "tool_rejection_rate_pct": 5.56,
+            "stops": {
+              "parse_stop:expected_one_tool_call": 5,
+              "tool_cap_reached": 10,
+              "parse_stop:duplicate_or_unknown_argument": 1
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 2,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 868.125,
+            "mean_generated_tokens": 868.125,
+            "tool_rejection_rate_pct": 4.1,
+            "stops": {
+              "tool_cap_reached": 15,
+              "parse_stop:expected_one_tool_call": 1
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1851.75,
+            "mean_generated_tokens": 1851.75,
+            "tool_rejection_rate_pct": 5.47,
+            "stops": {
+              "tool_cap_reached": 16
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 3,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1628.875,
+            "mean_generated_tokens": 1628.875,
+            "tool_rejection_rate_pct": 5.88,
+            "stops": {
+              "parse_stop:expected_one_tool_call": 2,
+              "tool_cap_reached": 14
+            }
+          }
+        },
+        "iface_B_cap_8/strip": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 3,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2487.75,
+            "mean_generated_tokens": 2487.75,
+            "tool_rejection_rate_pct": 0.0,
+            "stops": {
+              "parse_stop:missing_think_close": 9,
+              "parse_stop:expected_one_tool_call": 5,
+              "tool_cap_reached": 2
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 653.3125,
+            "mean_generated_tokens": 653.3125,
+            "tool_rejection_rate_pct": 0.0,
+            "stops": {
+              "parse_stop:missing_think_close": 5,
+              "tool_cap_reached": 8,
+              "parse_stop:expected_one_tool_call": 3
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 1,
+            "episodes_with_changed_edit": 5,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2552.8125,
+            "mean_generated_tokens": 2552.8125,
+            "tool_rejection_rate_pct": 19.13,
+            "stops": {
+              "tool_cap_reached": 13,
+              "parse_stop:expected_one_tool_call": 2,
+              "submitted": 1
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 2,
+            "episodes_with_changed_edit": 6,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2723.1875,
+            "mean_generated_tokens": 2723.1875,
+            "tool_rejection_rate_pct": 2.75,
+            "stops": {
+              "tool_cap_reached": 12,
+              "parse_stop:expected_one_tool_call": 2,
+              "submitted": 2
+            }
+          }
+        }
+      },
+      "interface_b_minus_a_contrasts": [
+        {
+          "call_cap": 8,
+          "history": "preserve",
+          "metric": "working_tree",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 8,
+          "history": "preserve",
+          "metric": "successful_submit",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 8,
+          "history": "preserve",
+          "metric": "generated_tokens",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": false,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 85275,
+            "right_positive_or_sum": 74579,
+            "left_gt_right": 26,
+            "right_gt_left": 23,
+            "ties": 15,
+            "discordant_pairs": 49
+          },
+          "method": "exact_subset_sum",
+          "p_unadjusted": 0.140625,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_tokens": 167.125,
+          "per_seed_diff_tokens": [
+            289.75,
+            44.5
+          ],
+          "token_ratio": 1.143418,
+          "per_seed_token_ratio": [
+            1.247954,
+            1.038295
+          ],
+          "repo_ci95_tokens": [
+            -3.453125,
+            352.234375
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            -193.319531,
+            471.5
+          ],
+          "crossed_repo_seed_ci95_token_ratio": [
+            0.839134,
+            1.440551
+          ]
+        },
+        {
+          "call_cap": 8,
+          "history": "strip",
+          "metric": "working_tree",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 8,
+          "history": "strip",
+          "metric": "successful_submit",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 8,
+          "history": "strip",
+          "metric": "generated_tokens",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": false,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 134673,
+            "right_positive_or_sum": 141285,
+            "left_gt_right": 25,
+            "right_gt_left": 33,
+            "ties": 6,
+            "discordant_pairs": 58
+          },
+          "method": "exact_subset_sum",
+          "p_unadjusted": 0.53125,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_tokens": -103.3125,
+          "per_seed_diff_tokens": [
+            -67.1875,
+            -139.4375
+          ],
+          "token_ratio": 0.953201,
+          "per_seed_token_ratio": [
+            0.97167,
+            0.931766
+          ],
+          "repo_ci95_tokens": [
+            -406.644922,
+            198.71875
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            -423.710547,
+            236.4375
+          ],
+          "crossed_repo_seed_ci95_token_ratio": [
+            0.828675,
+            1.114157
+          ]
+        }
+      ]
+    }
+  },
+  "dev16": {
+    "timing": {
+      "rollout_wall_seconds": 247.565,
+      "pairs": 128,
+      "episodes": 256,
+      "last_run_errors": 0,
+      "grade_wall_seconds": 808.359,
+      "total_wall_seconds": 1055.924
+    },
+    "summary": {
+      "stage": "dev16",
+      "arms_mode": 4,
+      "episodes": 256,
+      "issues": 8,
+      "repository_families": 8,
+      "by_condition": {
+        "iface_A_cap_16/preserve": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1320.375,
+            "mean_generated_tokens": 1320.375,
+            "tool_rejection_rate_pct": 32.35,
+            "stops": {
+              "parse_stop:expected_one_tool_call": 5,
+              "tool_cap_reached": 10,
+              "parse_stop:duplicate_or_unknown_argument": 1
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 2,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1157.3125,
+            "mean_generated_tokens": 1157.3125,
+            "tool_rejection_rate_pct": 26.86,
+            "stops": {
+              "tool_cap_reached": 15,
+              "parse_stop:expected_one_tool_call": 1
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 3244.8125,
+            "mean_generated_tokens": 3244.8125,
+            "tool_rejection_rate_pct": 45.45,
+            "stops": {
+              "tool_cap_reached": 15,
+              "parse_stop:missing_think_close": 1
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 1,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 3385.625,
+            "mean_generated_tokens": 3385.625,
+            "tool_rejection_rate_pct": 70.34,
+            "stops": {
+              "parse_stop:missing_think_close": 2,
+              "token_budget_exhausted": 1,
+              "tool_cap_reached": 13
+            }
+          }
+        },
+        "iface_A_cap_16/strip": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 3,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 3442.5625,
+            "mean_generated_tokens": 3442.5625,
+            "tool_rejection_rate_pct": 19.75,
+            "stops": {
+              "parse_stop:missing_think_close": 8,
+              "parse_stop:expected_one_tool_call": 8
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 871.0625,
+            "mean_generated_tokens": 871.0625,
+            "tool_rejection_rate_pct": 52.79,
+            "stops": {
+              "parse_stop:missing_think_close": 6,
+              "tool_cap_reached": 10
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 3,
+            "episodes_with_changed_edit": 6,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 4197.5,
+            "mean_generated_tokens": 4197.5,
+            "tool_rejection_rate_pct": 33.83,
+            "stops": {
+              "tool_cap_reached": 7,
+              "parse_stop:unknown_tool": 3,
+              "parse_stop:missing_think_close": 3,
+              "submitted": 3
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 3,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 6266.375,
+            "mean_generated_tokens": 6266.375,
+            "tool_rejection_rate_pct": 56.29,
+            "stops": {
+              "tool_cap_reached": 3,
+              "parse_stop:missing_think_close": 10,
+              "parse_stop:expected_one_tool_call": 2,
+              "parse_stop:unknown_tool": 1
+            }
+          }
+        },
+        "iface_B_cap_16/preserve": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1201.4375,
+            "mean_generated_tokens": 1201.4375,
+            "tool_rejection_rate_pct": 16.76,
+            "stops": {
+              "parse_stop:expected_one_tool_call": 4,
+              "tool_cap_reached": 11,
+              "parse_stop:duplicate_or_unknown_argument": 1
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 2,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1444.9375,
+            "mean_generated_tokens": 1444.9375,
+            "tool_rejection_rate_pct": 1.3,
+            "stops": {
+              "tool_cap_reached": 14,
+              "parse_stop:expected_one_tool_call": 2
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 3485.6875,
+            "mean_generated_tokens": 3485.6875,
+            "tool_rejection_rate_pct": 1.17,
+            "stops": {
+              "tool_cap_reached": 16
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 1,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 1687.8125,
+            "mean_generated_tokens": 1687.8125,
+            "tool_rejection_rate_pct": 13.04,
+            "stops": {
+              "tool_cap_reached": 14,
+              "parse_stop:expected_one_tool_call": 2
+            }
+          }
+        },
+        "iface_B_cap_16/strip": {
+          "legacy_raw": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 0,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 2448.75,
+            "mean_generated_tokens": 2448.75,
+            "tool_rejection_rate_pct": 0.0,
+            "stops": {
+              "parse_stop:missing_think_close": 10,
+              "parse_stop:expected_one_tool_call": 6
+            }
+          },
+          "raw_teacher": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 0,
+            "episodes_with_changed_edit": 1,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 929.4375,
+            "mean_generated_tokens": 929.4375,
+            "tool_rejection_rate_pct": 0.59,
+            "stops": {
+              "parse_stop:missing_think_close": 6,
+              "tool_cap_reached": 8,
+              "parse_stop:expected_one_tool_call": 2
+            }
+          },
+          "redist_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 1,
+            "episodes_with_changed_edit": 7,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 4382.625,
+            "mean_generated_tokens": 4382.625,
+            "tool_rejection_rate_pct": 20.1,
+            "stops": {
+              "tool_cap_reached": 10,
+              "parse_stop:unknown_tool": 1,
+              "parse_stop:expected_one_tool_call": 2,
+              "submitted": 1,
+              "parse_stop:duplicate_or_unknown_argument": 2
+            }
+          },
+          "v2_projection": {
+            "episodes": 16,
+            "resolved": 0,
+            "successful_submit": 0,
+            "explicitly_submitted": 3,
+            "episodes_with_changed_edit": 5,
+            "repo_equal_working_tree_pct": 0.0,
+            "repo_equal_successful_submit_pct": 0.0,
+            "repo_equal_mean_generated_tokens": 5176.5625,
+            "mean_generated_tokens": 5176.5625,
+            "tool_rejection_rate_pct": 16.27,
+            "stops": {
+              "parse_stop:missing_think_close": 5,
+              "parse_stop:expected_one_tool_call": 4,
+              "tool_cap_reached": 3,
+              "submitted": 3,
+              "parse_stop:invalid_array": 1
+            }
+          }
+        }
+      },
+      "interface_b_minus_a_contrasts": [
+        {
+          "call_cap": 16,
+          "history": "preserve",
+          "metric": "working_tree",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 16,
+          "history": "preserve",
+          "metric": "successful_submit",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 16,
+          "history": "preserve",
+          "metric": "generated_tokens",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": false,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 125118,
+            "right_positive_or_sum": 145730,
+            "left_gt_right": 20,
+            "right_gt_left": 29,
+            "ties": 15,
+            "discordant_pairs": 49
+          },
+          "method": "exact_subset_sum",
+          "p_unadjusted": 0.0703125,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_tokens": -322.0625,
+          "per_seed_diff_tokens": [
+            -305.46875,
+            -338.65625
+          ],
+          "token_ratio": 0.85856,
+          "per_seed_token_ratio": [
+            0.872575,
+            0.842983
+          ],
+          "repo_ci95_tokens": [
+            -575.828125,
+            -66.633984
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            -711.095312,
+            57.375
+          ],
+          "crossed_repo_seed_ci95_token_ratio": [
+            0.711767,
+            1.028094
+          ]
+        },
+        {
+          "call_cap": 16,
+          "history": "strip",
+          "metric": "working_tree",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 16,
+          "history": "strip",
+          "metric": "successful_submit",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": true,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 0,
+            "right_positive_or_sum": 0,
+            "left_gt_right": 0,
+            "right_gt_left": 0,
+            "ties": 64,
+            "discordant_pairs": 0
+          },
+          "method": "exact_zero_observed",
+          "p_unadjusted": 1.0,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_pp": 0.0,
+          "per_seed_diff_pp": [
+            0.0,
+            0.0
+          ],
+          "repo_ci95_pp": [
+            0.0,
+            0.0
+          ],
+          "crossed_repo_seed_ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "call_cap": 16,
+          "history": "strip",
+          "metric": "generated_tokens",
+          "arms_included": [
+            "legacy_raw",
+            "raw_teacher",
+            "redist_projection",
+            "v2_projection"
+          ],
+          "both_zero_insufficient_information": false,
+          "counts": {
+            "paired_units": 64,
+            "left_positive_or_sum": 206998,
+            "right_positive_or_sum": 236440,
+            "left_gt_right": 25,
+            "right_gt_left": 31,
+            "ties": 8,
+            "discordant_pairs": 56
+          },
+          "method": "exact_subset_sum",
+          "p_unadjusted": 0.15625,
+          "n_repo_families": 8,
+          "seeds": [
+            42,
+            2027
+          ],
+          "diff_tokens": -460.03125,
+          "per_seed_diff_tokens": [
+            -497.40625,
+            -422.65625
+          ],
+          "token_ratio": 0.875478,
+          "per_seed_token_ratio": [
+            0.875414,
+            0.875553
+          ],
+          "repo_ci95_tokens": [
+            -932.90625,
+            113.796875
+          ],
+          "crossed_repo_seed_ci95_tokens": [
+            -1030.84375,
+            202.282812
+          ],
+          "crossed_repo_seed_ci95_token_ratio": [
+            0.735954,
+            1.064554
+          ]
+        }
+      ]
+    }
+  },
+  "old8_core_partial_before_pause": {
+    "offline_preflight_audit": {
+      "source_stage_slice": "old8_core (first 32 issues of Round 01 primary in round02-v1 order)",
+      "preflight_verified_count": 28,
+      "offline_excluded_ids": [
+        "astronomer__dag-factory-544",
+        "aws-cloudformation__cfn-lint-3399",
+        "psf__requests-6644",
+        "stanfordnlp__dspy-8739"
+      ],
+      "offline_exclusion_reasons": {
+        "astronomer__dag-factory-544": "official test_emit_usage_metrics_succeeds requires live internet telemetry",
+        "aws-cloudformation__cfn-lint-3399": "official test_quickstart_templates depends on 2024/2025 wall-clock deprecation date (host date 2026-12)",
+        "psf__requests-6644": "official test_connect_timeout expects 10.255.255.1 blackhole but internal corporate network returns immediate ECONNREFUSED",
+        "stanfordnlp__dspy-8739": "official test_adapter_image fetches live URLs from images.dog.ceo / www.w3.org on offline node"
+      },
+      "verified_instances": [
+        "ag2ai__faststream-1288",
+        "beancount__beancount-799",
+        "casbin__pycasbin-392",
+        "celery__django-celery-beat-900",
+        "celery__kombu-2300",
+        "delgan__loguru-1236",
+        "django-guardian__django-guardian-899",
+        "django-json-api__django-rest-framework-json-api-1301",
+        "dpkp__kafka-python-2631",
+        "dynaconf__dynaconf-1241",
+        "gptme__gptme-70",
+        "icloud-photos-downloader__icloud_photos_downloader-1060",
+        "ipython__ipython-14941",
+        "jupyterlab__jupyter-ai-711",
+        "kubernetes-client__python-2303",
+        "patroni__patroni-3139",
+        "piskvorky__smart_open-820",
+        "projectmesa__mesa-2351",
+        "psf__black-4670",
+        "pwr-solaar__solaar-2745",
+        "pypa__twine-1106",
+        "reata__sqllineage-581",
+        "reflex-dev__reflex-2439",
+        "run-llama__llama_deploy-399",
+        "scikit-learn-contrib__category_encoders-438",
+        "scrapy-plugins__scrapy-splash-324",
+        "sissbruecker__linkding-863",
+        "yt-dlp__yt-dlp-12714"
+      ]
+    },
+    "rollout_timing": {
+      "rollout_wall_seconds": 1202.61,
+      "pairs": 1344,
+      "episodes": 2688,
+      "last_run_errors": 0
+    },
+    "patch_grade_cache_entries_graded": 250,
+    "patch_grade_cache_resolved_true": 4,
+    "resolved_instance_ids_observed": [
+      "icloud-photos-downloader__icloud_photos_downloader-1060"
+    ]
+  }
+}
