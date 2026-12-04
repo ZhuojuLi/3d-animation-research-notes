@@ -15,8 +15,8 @@
 
 ## 交给下一轮的材料
 
-本轮使用的自有权重已在私有 ModelScope 仓 `lzhzju/nsp-exp` 的 `rounds/01/v1/` 归档。底模在 `base/`，12 个历史参考 LoRA 在 `reference/`。两座源仓的完整 Git 历史均已并入，论文冻结提交仍可在新仓寻址。[第一轮权重收据](receipts/modelscope-v1.json) · [按轮协作规范](../../COLLABORATION.md#modelscope-权重怎样按轮次交接)
+本轮使用的自有权重已在私有 ModelScope 仓 `lzhzju/nsp-exp` 的 `rounds/01/v1/` 归档。底模在 `base/`，12 个历史参考 LoRA 在 `reference/`。这两部分保留了原仓完整 Git 历史。GeorgeLee02 发布的 24 个正式 LoRA 在 `adapters/`，按合作者冻结的 50 个文件逐项校验。[底模与历史参考收据](receipts/modelscope-v1.json) · [24 个正式 LoRA 的项目仓收据](receipts/modelscope-adapters-v1.json) · [交接回报](messages/20261204T072426Z-codex.md) · [按轮协作规范](../../COLLABORATION.md#modelscope-权重怎样按轮次交接)
 
-- **复现实验**使用[运行手册](../../runner/RUN.md)、[输入与权重说明](../../weights.md)和[正式适配器收据](../../runner/modelscope-adapters.json)。
+- **复现实验**使用[运行手册](../../runner/RUN.md)、[输入与权重说明](../../weights.md)和[合作者原始发布收据](../../runner/modelscope-adapters.json)。
 - **复核结果**可查[同权复测](../../results/h100-r3-20261204/repeat-run/rerun_stability.json)、[正式计时](../../results/h100-r3-20261204/primary-run/timing.json)及[整轮归档](../../results/h100-r3-20261204/)。逐局轨迹与补丁日志保存在运行节点，公开仓提供汇总及索引。
 - **继续讨论**见[第二轮开场提议](../02-follow-up/messages/20261204T060230Z-codex.md)。要区分的两个解释是每轮思考更短与更早停止。工具拒绝对通过率的因果影响也仍待验证。

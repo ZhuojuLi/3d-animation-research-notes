@@ -2,9 +2,20 @@
 
 正式实验用同一份 Qwen3-8B BF16 底模和本仓库中的四份 JSONL，从头训练 24 个 LoRA。另有 12 个已归档的 Round 3 LoRA，可用于在开发面板复核历史结果与工具接口。两类适配器分别存放在 `$H100_BUNDLE/adapters/` 和 `$H100_BUNDLE/reference/adapters/`。[训练清单](runner/training/assets.json) · [冻结设计](runner/design.json)
 
-项目自有权重的目录入口为 `rounds/01/v1/base/` 与 `rounds/01/v1/reference/`。下面的下载命令通过同一仓内保留的原始提交读取冻结输入。第一轮归档中的最新 README 与训练时版本可分别核对。[第一轮合并收据与逐文件 SHA-256](rounds/01-h100-confirmation/receipts/modelscope-v1.json)
+第一轮权重均可从私有项目仓 `lzhzju/nsp-exp` 下载。`rounds/01/v1/` 下的 `base/` 为底模，`reference/` 为 12 个历史参考 LoRA，`adapters/` 为合作者发布的 24 个正式 LoRA。底模和历史参考的下载命令使用仓内保留的原始提交。[第一轮合并收据与逐文件 SHA-256](rounds/01-h100-confirmation/receipts/modelscope-v1.json)
 
 ## 复用第一轮已训练的 24 个 LoRA
+
+使用有项目仓读取权限的 ModelScope 账号下载第一轮正式适配器。命令只选取这一组件，下载量约 4.19 GB。[项目仓发布收据与逐文件 SHA-256](rounds/01-h100-confirmation/receipts/modelscope-adapters-v1.json)
+
+```bash
+python -m pip install 'modelscope-hub==0.7.2'
+ms-hub login
+ms-hub download lzhzju/nsp-exp --revision 28c537d026cda9463f95733024c261d8a61f53c3 \
+  --include 'rounds/01/v1/adapters/*' --local-dir ./nsp-release
+```
+
+下载后可在 `./nsp-release/rounds/01/v1/adapters/weights.json` 查找各臂。以 v2 的种子 42 为例，PEFT 配置与权重位于该清单旁的 `adapters/v2_projection_s42/adapter/`。
 
 在原运行节点继续实验时，使用当时完整的 `H100_BUNDLE`。换机并沿用 `serve.py` 时，需一并交接所用训练臂的原始 `adapter_config.json`、`train_diagnostics.json` 和 `receipt.json`，再按运行手册校验底模与适配器。GitHub 已归档 24 份训练收据。
 
@@ -79,7 +90,7 @@ python training/weights.py check --bundle "$H100_BUNDLE" --complete
 
 项目自有的新权重统一发布到 `lzhzju/nsp-exp`，采用 `rounds/NN/vK/组件/`。沿用四臂六种子配方时，工具先校验 24 份训练收据，再上传可移植 PEFT 配置、权重、模型卡和清单。发布人把生成的收据登记在 GitHub 对应轮次的交接页。[按轮发布与复核规范](COLLABORATION.md#modelscope-权重怎样按轮次交接) · [发布代码](runner/publish_weights.py)
 
-第一轮 2026-12-04 远端 8×H100 正式重训的 24 个 LoRA 已校验并发布至私有仓 [`GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora`](https://modelscope.cn/models/GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora)（固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`，50 个文件 SHA-256 核验通过），见 [正式 24 适配器收据](runner/modelscope-adapters.json) 与 [实测结果报告](RESULTS.md)。
+第一轮 2026-12-04 远端 8×H100 正式重训的 24 个 LoRA 已校验并发布至私有仓 [`GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora`](https://modelscope.cn/models/GeorgeLee02/nsp-h100-r3-qwen3-8b-confirmation-lora)（固定提交 `00fdafdb94dbbeb640655df35abda7e851788389`，50 个文件 SHA-256 核验通过），已按该冻结版本复制到项目仓第一轮目录。[原始发布收据](runner/modelscope-adapters.json) · [项目仓副本收据](rounds/01-h100-confirmation/receipts/modelscope-adapters-v1.json) · [实测结果报告](RESULTS.md)
 
 ```bash
 # 示例：第二轮确有新的自有适配器时，从 nsp-exp/runner 执行
