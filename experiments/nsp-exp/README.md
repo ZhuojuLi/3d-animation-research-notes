@@ -1,6 +1,10 @@
 # Adaptive-NSP v2 在全新 Python 仓库上的闭环修复实验
 
-**8 × H100 80 GB，48 小时预算。2026-12-04 版，远端确认实验已完成（24 LoRA + 112 题 / 40 族 / 6,016 局，0 基础设施错误；PRESERVE 生成成本检验显著通过，`token_ratio=0.7571`，`p_holm=1.00e-5`，显式提交检验无差异）。** 这次用 SWE-bench-Live 的真实项目检验两个具体结果。保留模型自己的历史思考时，v2 能否比旧配方强 Raw 更经常**修好问题并显式提交**？与等配方 ReDiST 相比，v2 能否用**更少的生成 token**完成一次尝试？工作树通过率与这两个终点一并报告。[实测结果与诊断](RESULTS.md) · [24 适配器收据](modelscope-adapters.json) · [机器可读方案](design.json) · [运行命令](RUN.md) · [权重与语料交接](weights.md)
+**双人协作入口**　[实验轮次](rounds/README.md) · [协作规范](COLLABORATION.md) · [第 02 轮讨论与回复](rounds/02-follow-up/README.md)
+
+## 第 01 轮八卡实验方案与归档
+
+**8 × H100 80 GB，48 小时预算。2026-12-04 版，远端确认实验已完成（24 LoRA + 112 题 / 40 族 / 6,016 局，0 基础设施错误。PRESERVE 下 v2/ReDiST 每局生成 token 比为 0.7571，`p_holm=1.00e-5`。v2 与强 Raw 的成功显式提交均为 0/672）。** 这次用 SWE-bench-Live 的真实项目检验两个具体结果。保留模型自己的历史思考时，v2 能否比旧配方强 Raw 更经常**修好问题并显式提交**？与等配方 ReDiST 相比，v2 能否用**更少的生成 token**完成一次尝试？工作树通过率与这两个终点一并报告。[实测结果与诊断](RESULTS.md) · [24 适配器收据](modelscope-adapters.json) · [机器可读方案](design.json) · [运行命令](RUN.md) · [权重与语料交接](weights.md)
 
 ## 本地证据决定了这次测什么
 
