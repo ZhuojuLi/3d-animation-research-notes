@@ -1,6 +1,6 @@
 # 八张 H100、48 小时的运行顺序
 
-从本目录运行。为此次实验设置新的绝对路径 `WORK`（数据、评分及输出）和 `H100_BUNDLE`（训练输入及适配器）。控制环境需要 Python 3.10+ 与 NumPy，拉取官方数据另需 datasets 和 huggingface_hub。训练、vLLM 和官方评分器可使用各自的解释器。先准备官方 Docker 镜像、临时磁盘和评分 CPU 资源，再分配 GPU。[训练输入与环境](weights.md)
+在仓库根目录执行 `cd nsp-exp`，再运行下列命令。为此次实验设置新的绝对路径 `WORK`（数据、评分及输出）和 `H100_BUNDLE`（训练输入及适配器）。控制环境需要 Python 3.10+ 与 NumPy，拉取官方数据另需 datasets 和 huggingface_hub。训练、vLLM 和官方评分器可使用各自的解释器。先准备官方 Docker 镜像、临时磁盘和评分 CPU 资源，再分配 GPU。[训练输入与环境](weights.md)
 
 ## 1. 固定开发题、候选池和官方评分器
 

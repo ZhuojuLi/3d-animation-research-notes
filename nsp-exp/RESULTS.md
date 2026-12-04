@@ -115,7 +115,7 @@
 
 ## 6. 归档清单与校验和
 
-以下机器可读收据与汇总文件已随本仓库归档；完整含第三方题面原文的 `test.json`（原始 SHA-256 `dc9655314f85ea455685f93c556117f9e55e0f2f53423e0a40963e1c8dd54d75`，其中 `pypa__twine-1240` 原题面含示例 PyPI token 字符串）、大体积原始逐局轨迹（`episodes/`）、官方判题容器日志（`grades/`）与 `official.jsonl` 保留于 `${SHARED_DATA}`（本地附件未发布，遵循 [PROVENANCE.md](../../PROVENANCE.md)）；公开仓改为收录去题面原文的 [test-panel-index.json](results/h100-r3-20261204/test-panel-index.json)（保留全部题目 ID、仓库族、提交 SHA、固定镜像摘要、`repeat_ids`、逐题题面 SHA-256 及原始 `test.json` SHA-256）。
+以下机器可读收据与汇总文件已随本仓库归档；完整含第三方题面原文的 `test.json`（原始 SHA-256 `dc9655314f85ea455685f93c556117f9e55e0f2f53423e0a40963e1c8dd54d75`，其中 `pypa__twine-1240` 原题面含示例 PyPI token 字符串）、大体积原始逐局轨迹（`episodes/`）、官方判题容器日志（`grades/`）与 `official.jsonl` 保留于 `${SHARED_DATA}`（本地附件未发布，遵循 [PROVENANCE.md](../PROVENANCE.md)）；公开仓改为收录去题面原文的 [test-panel-index.json](results/h100-r3-20261204/test-panel-index.json)（保留全部题目 ID、仓库族、提交 SHA、固定镜像摘要、`repeat_ids`、逐题题面 SHA-256 及原始 `test.json` SHA-256）。
 
 | 文件 | SHA-256 |
 |---|---|

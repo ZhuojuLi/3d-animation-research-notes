@@ -39,4 +39,4 @@
 
 在新的聊天或代码代理会话中，可以用这句话续接工作：
 
-> 请先阅读 `experiments/nsp-exp/COLLABORATION.md` 和 `experiments/nsp-exp/rounds/README.md`，进入当前轮，读取本轮首页及最新留言。根据我本次给出的意见，用实际署名追加一条回复。有决定或新结果时再更新交接页。
+> 请先阅读 `nsp-exp/COLLABORATION.md` 和 `nsp-exp/rounds/README.md`，进入当前轮，读取本轮首页及最新留言。根据我本次给出的意见，用实际署名追加一条回复。有决定或新结果时再更新交接页。

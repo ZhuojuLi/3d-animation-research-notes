@@ -4,7 +4,7 @@
 
 ## 下载底模并导入正式训练语料
 
-在目标节点克隆本公开仓库后，进入 `experiments/nsp-exp/`。使用 ModelScope 客户端下载底模。`--corpora` 从当前仓库副本读取随附的压缩包，核对整包及四份 JSONL 的 SHA-256，再将文件安装到 `$H100_BUNDLE/corpora/`。该步骤可离线运行。[语料压缩包](h100-round3-corpora.tar.gz) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](training/assets.json)
+在目标节点克隆本公开仓库后，进入 `nsp-exp/`。使用 ModelScope 客户端下载底模。`--corpora` 从当前仓库副本读取随附的压缩包，核对整包及四份 JSONL 的 SHA-256，再将文件安装到 `$H100_BUNDLE/corpora/`。该步骤可离线运行。[语料压缩包](h100-round3-corpora.tar.gz) · [固定提交与整包摘要](github-corpora.json) · [逐文件摘要](training/assets.json)
 
 ```bash
 python -m pip install 'modelscope-hub==0.7.2'

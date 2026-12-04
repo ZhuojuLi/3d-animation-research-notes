@@ -10,7 +10,7 @@
 | --- | --- |
 | **RSIGym 架构深拆与 2026 H2 SFT 后思维链过长治理（2026-12-03 新增）**：`RSIGym`（`2610.10310`）EaaS 五微服务/三轨/`RSI-Index` 精确验算，以及 `StratEdit`/`Concise-9B`/`PRFT`/`Muted Distillation`/`AES`/`DASH`/`STP` 与 `2607.09786` 监控红线 | [**总览与工程裁决**](research/rsigym-and-post-sft-cot-length-control-20261203/README.md) · [01 · RSIGym 深拆](research/rsigym-and-post-sft-cot-length-control-20261203/01-rsigym-deep-dive.md) · [02 · 2026 H2 CoT 控长全景](research/rsigym-and-post-sft-cot-length-control-20261203/02-post-sft-cot-length-control-2026h2.md) |
 | **SII × GAIR-NLP RSI 精读与红蓝后训练 RSI 知识库（2026-12-03 新增）**：`801-30B` 39 页全文精读、`Nex-N3`/`Nex-N2.6`/`ASI-Evolve`/`DataOrchestra` 核验与 27B 迁移裁决 | [**SII / GAIR-NLP RSI 精读**](research/sii-801-30b-rsi-2026/README.md) · [**Red-Blue 后训练 RSI 闭环知识库**](research/red-blue-post-training-rsi-flywheel-2026h2.md) |
-| **NSP 双人实验协作**。第 01 轮八卡实验已完成。保留历史时，v2 每次尝试比 ReDiST 少生成 24.3% 的 token，v2 与强 Raw 各有 0/672 次成功显式提交。第 02 轮正在讨论如何解释这两个结果。 | [**按轮次接手**](experiments/nsp-exp/rounds/README.md) · [协作规范](experiments/nsp-exp/COLLABORATION.md) · [第一轮结果](experiments/nsp-exp/RESULTS.md) · [第二轮讨论](experiments/nsp-exp/rounds/02-follow-up/README.md) |
+| **NSP 双人实验协作**。第 01 轮八卡实验已完成。保留历史时，v2 每次尝试比 ReDiST 少生成 24.3% 的 token，v2 与强 Raw 各有 0/672 次成功显式提交。第 02 轮正在讨论如何解释这两个结果。 | [**按轮次接手**](nsp-exp/rounds/README.md) · [协作规范](nsp-exp/COLLABORATION.md) · [第一轮结果](nsp-exp/RESULTS.md) · [第二轮讨论](nsp-exp/rounds/02-follow-up/README.md) |
 | **2026-11-29 实证实验最新突破：`256K+HCPF-Lite` 全参反杀 `384K`、10% 通用零增量包防遗忘、Frontier v3.0 与 `core20` 超时根因** | [**24 小时三大核心决策验证报告（Exp #1–#3）**](3d-animation-agent/reports/exp-24h-20261129/REPORT.md) · [result.json](3d-animation-agent/reports/exp-24h-20261129/result.json) · [9B 有界 Loss 加权 Mini-A/B](3d-animation-agent/reports/exp-9b-loss-weight-gpu38-20261129/REPORT.md) |
 | 论文列表、分类与 42 篇单篇精读 | [Paper list](PAPERS.md) |
 | 从项目与同源文献提炼的实战避坑经验 | [经验导读](LESSONS.md) |
@@ -25,7 +25,7 @@
 
 ## 目录分工
 
-研究笔记在 `research/`，3D 工程方案、配置和实验报告在 `3d-animation-agent/`，来源与论文索引在 `catalog/`，早期笔记在 `history/`。两人共同进行的 NSP 实验集中在 `experiments/nsp-exp/`，每轮的问题、对话、决定和结果由[轮次索引](experiments/nsp-exp/rounds/README.md)串起来。
+研究笔记在 `research/`，3D 工程方案、配置和实验报告在 `3d-animation-agent/`，来源与论文索引在 `catalog/`，早期笔记在 `history/`。两人共同进行的 NSP 实验集中在 `nsp-exp/`，每轮的问题、对话、决定和结果由[轮次索引](nsp-exp/rounds/README.md)串起来。
 
 ## 推荐阅读路线
 
@@ -48,7 +48,7 @@
 
 这是按成文时点保留的研究资料集。论文报告的数字、本地实验结果、待验证建议分别看待；旧笔记里的“当前”“下一步”不代表此刻状态。部分文档来自 AI 辅助调研与并发子智能体全文+附录精读，阅读状态和已有边界保留在原文中。
 
-仓库保留原有相对目录，方便从研究结论追到工程方案和实验报告。3D 研究笔记使用环境路径占位符，原始会话、运行日志、凭据、模型、训练数据、论文全文 HTML/PDF 和第三方源码快照未收录。未发布附件已明确标注，上游论文与代码使用公开链接。NSP 八卡实验目录随附正式训练所用的四份 JSONL。[NSP 语料压缩包](experiments/nsp-exp/h100-round3-corpora.tar.gz)
+仓库保留原有相对目录，方便从研究结论追到工程方案和实验报告。3D 研究笔记使用环境路径占位符，原始会话、运行日志、凭据、模型、训练数据、论文全文 HTML/PDF 和第三方源码快照未收录。未发布附件已明确标注，上游论文与代码使用公开链接。NSP 八卡实验目录随附正式训练所用的四份 JSONL。[NSP 语料压缩包](nsp-exp/h100-round3-corpora.tar.gz)
 
 详见 [整理与来源说明](PROVENANCE.md)、[文档来源清单](catalog/import-manifest.json) 与 [论文引用索引](catalog/papers.json)。
 
