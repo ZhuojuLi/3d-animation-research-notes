@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Octagonal Jade-Glass Pedestal Bell</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0a0c10; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0c10);
+scene.fog = new THREE.Fog(0x0a0c10, 16, 38);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(4.5, 3.0, 5.3);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.95, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3.5;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.update();
+
+/* custom dark studio environment: dark room + controlled softboxes
+   (bright side strips give crisp rim reflections; dim ceiling avoids blowouts) */
+function studioEnvScene() {
+  const env = new THREE.Scene();
+  const room = new THREE.Mesh(
+    new THREE.BoxGeometry(20, 12, 20),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.02, 0.025, 0.035), side: THREE.BackSide })
+  );
+  env.add(room);
+  const panel = (w, h, color, x, y, z, rx, ry) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+    );
+    m.position.set(x, y, z);
+    m.rotation.set(rx || 0, ry || 0, 0);
+    env.add(m);
+  };
+  panel(6, 6, new THREE.Color(1.6, 1.55, 1.45), 0, 5.9, 0, Math.PI / 2, 0); // overhead softbox, facing down
+  panel(1.5, 8, new THREE.Color(1.6, 2.2, 3.0), -7, 3, -4, 0, Math.PI / 2); // cool rim strip
+  panel(1.2, 7, new THREE.Color(2.6, 1.8, 1.0), 7, 3, -3, 0, -Math.PI / 2); // warm kicker strip
+  panel(5, 3, new THREE.Color(0.35, 0.4, 0.5), 0, 2.5, 8, 0, Math.PI);      // faint front fill card
+  return env;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(studioEnvScene(), 0.04).texture;
+scene.environmentIntensity = 1.0;
+
+/* ---------------- procedural canvas textures ---------------- */
+function noiseTexture(size, base, spread, speckles, speckleColor) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = base;
+  g.fillRect(0, 0, size, size);
+  const img = g.getImageData(0, 0, size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const n = (Math.random() - 0.5) * spread;
+    img.data[i] += n; img.data[i + 1] += n; img.data[i + 2] += n;
+  }
+  g.putImageData(img, 0, 0);
+  g.fillStyle = speckleColor;
+  for (let i = 0; i < speckles; i++) {
+    const r = Math.random() * 2.2 + 0.4;
+    g.globalAlpha = 0.15 + Math.random() * 0.45;
+    g.beginPath();
+    g.arc(Math.random() * size, Math.random() * size, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function bronzePatinaTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, '#a06c34');
+  grad.addColorStop(0.5, '#8d5a28');
+  grad.addColorStop(1, '#a87840');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  // green patina blotches
+  for (let i = 0; i < 90; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512, r = 6 + Math.random() * 34;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(72,128,92,0.28)');
+    rg.addColorStop(1, 'rgba(72,128,92,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  // grain
+  for (let i = 0; i < 9000; i++) {
+    g.globalAlpha = Math.random() * 0.12;
+    g.fillStyle = Math.random() < 0.5 ? '#3d2412' : '#c99a5e';
+    g.fillRect(Math.random() * 512, Math.random() * 512, 1.6, 1.6);
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function floorTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(512, 512, 60, 512, 512, 512);
+  rg.addColorStop(0, '#1a1e25');
+  rg.addColorStop(0.45, '#12151a');
+  rg.addColorStop(1, '#0a0c10');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, 1024, 1024);
+  // subtle stone grain
+  for (let i = 0; i < 24000; i++) {
+    g.globalAlpha = Math.random() * 0.05;
+    g.fillStyle = Math.random() < 0.5 ? '#000' : '#5a626e';
+    g.fillRect(Math.random() * 1024, Math.random() * 1024, 2, 2);
+  }
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ---------------- materials ---------------- */
+const basaltMap = noiseTexture(512, '#191c21', 26, 900, '#0b0d10');
+basaltMap.repeat.set(3, 3);
+const basaltRough = noiseTexture(512, '#d2d2d2', 50, 0, '#000');
+basaltRough.repeat.set(3, 3);
+basaltRough.colorSpace = THREE.NoColorSpace;
+
+const basaltMat = new THREE.MeshStandardMaterial({
+  map: basaltMap,
+  roughnessMap: basaltRough,
+  color: 0xffffff,
+  roughness: 1.0,
+  metalness: 0.05,
+  envMapIntensity: 0.15
+});
+
+const bronzeMap = bronzePatinaTexture();
+const bronzeRough = noiseTexture(512, '#6e6e6e', 70, 0, '#000');
+bronzeRough.colorSpace = THREE.NoColorSpace;
+const bronzeMat = new THREE.MeshStandardMaterial({
+  map: bronzeMap,
+  roughnessMap: bronzeRough,
+  color: 0xffffff,
+  roughness: 0.45,
+  metalness: 0.9,
+  envMapIntensity: 1.3
+});
+
+// rougher cast-bronze variant for upward-facing surfaces (avoids mirror-white env reflection)
+const crownMat = bronzeMat.clone();
+crownMat.roughness = 0.55;
+crownMat.metalness = 0.7;
+crownMat.envMapIntensity = 0.4;
+crownMat.color = new THREE.Color(0x9a7a58); // darker albedo so upward facets stay bronze
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x17c07a,
+  metalness: 0.0,
+  roughness: 0.14,
+  transmission: 0.92,
+  thickness: 1.1,
+  ior: 1.55,
+  attenuationColor: new THREE.Color(0x0a7a4a),
+  attenuationDistance: 1.0,
+  clearcoat: 0.9,
+  clearcoatRoughness: 0.12,
+  emissive: 0x0c5c38,
+  emissiveIntensity: 0.25,
+  side: THREE.DoubleSide,
+  flatShading: true
+});
+
+const glowMat = new THREE.MeshStandardMaterial({
+  color: 0x0d7a4a,
+  emissive: 0x2ee890,
+  emissiveIntensity: 1.2,
+  roughness: 0.4,
+  metalness: 0.0,
+  transparent: true,
+  opacity: 0.92,
+  flatShading: true
+});
+
+const floorMat = new THREE.MeshStandardMaterial({
+  map: floorTexture(),
+  color: 0xffffff,
+  roughness: 0.95,
+  metalness: 0.02,
+  envMapIntensity: 0.12
+});
+
+/* ---------------- geometry helpers ---------------- */
+function octagonPoints(shape, r, offset) {
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + (offset || Math.PI / 8);
+    const x = Math.cos(a) * r, y = Math.sin(a) * r;
+    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  }
+  shape.closePath();
+}
+
+/* chamfered octagonal ring (beveled extrusion) */
+function makeRing(rOuter, rInner, h, mat) {
+  const shape = new THREE.Shape();
+  octagonPoints(shape, rOuter, Math.PI / 8);
+  const hole = new THREE.Path();
+  octagonPoints(hole, rInner, Math.PI / 8);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: h, bevelEnabled: true,
+    bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 1
+  });
+  geo.rotateX(-Math.PI / 2); // extrusion (+z) becomes +y
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function octPrism(rTop, rBottom, h, mat) {
+  const geo = new THREE.CylinderGeometry(rTop, rBottom, h, 8, 1);
+  geo.rotateY(Math.PI / 8); // flat faces aligned with ribs
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/* ---------------- floor ---------------- */
+const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------------- stepped basalt plinth (static) ---------------- */
+const plinth = new THREE.Group();
+const step1 = octPrism(2.20, 2.38, 0.30, basaltMat); step1.position.y = 0.15;
+const step2 = octPrism(1.85, 1.98, 0.28, basaltMat); step2.position.y = 0.30 + 0.14;
+const step3 = octPrism(1.50, 1.62, 0.24, basaltMat); step3.position.y = 0.58 + 0.12;
+plinth.add(step1, step2, step3);
+scene.add(plinth);
+const PLINTH_TOP = 0.58 + 0.24; // 0.82
+
+/* ---------------- bell assembly (rotating) ---------------- */
+const bell = new THREE.Group();
+bell.position.y = PLINTH_TOP;
+
+// mounting baseplate — rests flush on plinth top
+const basePlate = octPrism(1.28, 1.34, 0.10, bronzeMat);
+basePlate.position.y = 0.05;
+bell.add(basePlate);
+
+// lower ring (beveled/chamfered)
+const ringLow = makeRing(1.22, 0.86, 0.16, bronzeMat);
+ringLow.position.y = 0.10; // 0.10 .. 0.26
+bell.add(ringLow);
+
+// central hub + stem so the glass core sits on the frame, not floating
+const hub = octPrism(0.46, 0.54, 0.10, bronzeMat);
+hub.position.y = 0.15;
+const stem = octPrism(0.14, 0.20, 0.34, bronzeMat);
+stem.position.y = 0.10 + 0.17;
+bell.add(hub, stem);
+
+// eight chamfered vertical ribs along the octagon edges
+const RIB_R = 0.99;                 // distance from axis to rib face center
+const EDGE = 2 * RIB_R * Math.sin(Math.PI / 8); // edge length at that radius
+const ribGeo = new THREE.BoxGeometry(EDGE * 0.40, 2.30, 0.14);
+const postGeo = new THREE.BoxGeometry(0.13, 2.34, 0.13);
+const POST_R = RIB_R / Math.cos(Math.PI / 8); // octagon corner radius
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2;
+  const rib = new THREE.Mesh(ribGeo, bronzeMat);
+  rib.position.set(Math.sin(a) * RIB_R, 1.20, Math.cos(a) * RIB_R);
+  rib.rotation.y = a;
+  rib.castShadow = true;
+  rib.receiveShadow = true;
+  bell.add(rib);
+  // chamfer caps top & bottom of each rib (angled little wedges)
+  const capGeo = new THREE.BoxGeometry(EDGE * 0.42, 0.09, 0.12);
+  const capTop = new THREE.Mesh(capGeo, bronzeMat);
+  capTop.position.set(Math.sin(a) * RIB_R, 2.40, Math.cos(a) * RIB_R);
+  capTop.rotation.y = a; capTop.rotation.x = 0.5;
+  capTop.castShadow = true;
+  const capBot = new THREE.Mesh(capGeo, bronzeMat);
+  capBot.position.set(Math.sin(a) * RIB_R, 0.30, Math.cos(a) * RIB_R);
+  capBot.rotation.y = a; capBot.rotation.x = -0.5;
+  capBot.castShadow = true;
+  bell.add(capTop, capBot);
+  // corner posts at the octagon vertices (chamfered frame corners)
+  const ac = a + Math.PI / 8;
+  const post = new THREE.Mesh(postGeo, bronzeMat);
+  post.position.set(Math.sin(ac) * POST_R, 1.20, Math.cos(ac) * POST_R);
+  post.rotation.y = ac;
+  post.castShadow = true;
+  post.receiveShadow = true;
+  bell.add(post);
+}
+
+// upper ring
+const ringTop = makeRing(1.22, 0.86, 0.16, bronzeMat);
+ringTop.position.y = 2.30; // 2.30 .. 2.46
+bell.add(ringTop);
+
+// crown roof + finial
+const crown = octPrism(0.50, 1.20, 0.20, crownMat);
+crown.position.y = 2.56; // 2.46 .. 2.66
+const finStem = octPrism(0.055, 0.075, 0.14, bronzeMat);
+finStem.position.y = 2.66 + 0.07;
+const finial = new THREE.Mesh(new THREE.OctahedronGeometry(0.135, 0), bronzeMat);
+finial.position.y = 2.80 + 0.10;
+finial.castShadow = true;
+bell.add(crown, finStem, finial);
+
+/* faceted emerald glass bell core (8-segment lathe, flat facets) */
+const profile = [
+  new THREE.Vector2(0.001, 2.24),
+  new THREE.Vector2(0.28, 2.20),
+  new THREE.Vector2(0.50, 1.96),
+  new THREE.Vector2(0.62, 1.58),
+  new THREE.Vector2(0.68, 1.14),
+  new THREE.Vector2(0.75, 0.72),
+  new THREE.Vector2(0.80, 0.46),
+  new THREE.Vector2(0.80, 0.38)
+];
+const glassGeo = new THREE.LatheGeometry(profile, 8).toNonIndexed();
+glassGeo.computeVertexNormals();
+glassGeo.rotateY(Math.PI / 8);
+const glass = new THREE.Mesh(glassGeo, glassMat);
+glass.castShadow = false;
+glass.receiveShadow = false;
+bell.add(glass);
+
+// inner glowing core (slightly smaller, same facets)
+const glowGeo = new THREE.LatheGeometry(
+  profile.map(p => new THREE.Vector2(p.x * 0.68, p.y * 0.92 + 0.08)), 8
+).toNonIndexed();
+glowGeo.computeVertexNormals();
+glowGeo.rotateY(Math.PI / 8);
+const glow = new THREE.Mesh(glowGeo, glowMat);
+bell.add(glow);
+
+// breathing point light inside the glass
+const glowLight = new THREE.PointLight(0x2ee890, 6, 7, 2);
+glowLight.position.set(0, 1.35, 0);
+bell.add(glowLight);
+
+scene.add(bell);
+
+/* ---------------- lighting rig ---------------- */
+// key light (warm, casts shadows)
+const key = new THREE.DirectionalLight(0xfff1dd, 3.0);
+key.position.set(5, 8, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -7; key.shadow.camera.right = 7;
+key.shadow.camera.top = 8; key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 1; key.shadow.camera.far = 26;
+key.shadow.bias = -0.0004;
+key.shadow.radius = 4;
+scene.add(key);
+
+// cool studio rim light from behind
+const rim = new THREE.DirectionalLight(0x9fc8ff, 4.5);
+rim.position.set(-6, 5, -7);
+scene.add(rim);
+
+// second rim / kicker from the other side
+const rim2 = new THREE.DirectionalLight(0xbfe0ff, 1.0);
+rim2.position.set(6, 3, -6);
+scene.add(rim2);
+
+// soft fill
+const fill = new THREE.DirectionalLight(0x8899aa, 0.8);
+fill.position.set(-5, 2, 6);
+scene.add(fill);
+
+scene.add(new THREE.HemisphereLight(0x33404f, 0x0b0d10, 0.4));
+
+// studio overhead spot pooling light on the plinth
+const spot = new THREE.SpotLight(0xfff4e2, 18, 26, 0.52, 0.65, 1.9);
+spot.position.set(3.5, 8.5, 4.0);
+spot.target.position.set(0, 1.2, 0);
+scene.add(spot, spot.target);
+
+/* ---------------- animation ---------------- */
+const clock = new THREE.Clock();
+let ready = false;
+
+function tick() {
+  const t = clock.getElapsedTime();
+
+  // slow, smooth axial turntable rotation of the bell assembly
+  bell.rotation.y = t * 0.28;
+
+  // gentle breathing emissive glow
+  const breathe = 0.5 + 0.5 * Math.sin(t * 1.35);
+  glowMat.emissiveIntensity = 0.6 + breathe * 1.1;
+  glowLight.intensity = 4 + breathe * 6;
+  glassMat.emissiveIntensity = 0.16 + breathe * 0.22;
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  if (!ready) { ready = true; window.SCENE_READY = true; }
+  requestAnimationFrame(tick);
+}
+tick();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

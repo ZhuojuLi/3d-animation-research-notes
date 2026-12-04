@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dutch Canal Bascule Drawbridge — Golden Hour</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #1a120c; height: 100%; }
+  canvas { display: block; }
+  #hud { position: fixed; left: 12px; top: 10px; color: #ffe6c2; font: 13px/1.4 system-ui, sans-serif;
+         text-shadow: 0 1px 3px rgba(0,0,0,.7); pointer-events: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">Dutch Canal Bascule Drawbridge · Golden Hour — drag to orbit</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================== Renderer / Scene ============================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xe8a468, 80, 320);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 900);
+camera.position.set(15.5, 6.2, 23);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-1, 3.2, -2);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 8;
+controls.maxDistance = 90;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.update();
+
+/* ============================== Procedural textures ============================== */
+function canvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  t.anisotropy = 4;
+  return t;
+}
+
+// Dutch brick (red-orange, mortar joints, per-brick tint variation)
+const brickTex = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#b6a494'; ctx.fillRect(0, 0, w, h);          // mortar
+  const bw = 32, bh = 14, gap = 3;
+  for (let row = 0; row * (bh + gap) < h + bh; row++) {
+    const off = (row % 2) * (bw / 2);
+    for (let col = -1; col * (bw + gap) < w + bw; col++) {
+      const x = col * (bw + gap) + off, y = row * (bh + gap);
+      const r = 150 + Math.floor(Math.random() * 50);
+      const g = 58 + Math.floor(Math.random() * 34);
+      const b = 34 + Math.floor(Math.random() * 22);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x, y, bw, bh);
+      ctx.fillStyle = 'rgba(0,0,0,0.10)';
+      ctx.fillRect(x, y + bh - 3, bw, 3);
+    }
+  }
+}, 6, 2);
+
+// Quay paving (cobbles)
+const paveTex = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#8a7f72'; ctx.fillRect(0, 0, w, h);
+  const s = 16;
+  for (let row = 0; row < h / s; row++) {
+    const off = (row % 2) * (s / 2);
+    for (let col = -1; col < w / s + 1; col++) {
+      const v = 120 + Math.floor(Math.random() * 46);
+      ctx.fillStyle = `rgb(${v},${v - 8},${v - 20})`;
+      ctx.fillRect(col * s + off + 1, row * s + 1, s - 2, s - 2);
+    }
+  }
+}, 10, 60);
+
+// White-painted wooden bridge planks
+const plankTex = canvasTexture(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#e9e4d8'; ctx.fillRect(0, 0, w, h);
+  const rows = 8;
+  for (let i = 0; i < rows; i++) {
+    const y = (i + 0.5) * (h / rows);
+    const shade = 218 + Math.floor(Math.random() * 20);
+    ctx.fillStyle = `rgb(${shade},${shade - 4},${shade - 14})`;
+    ctx.fillRect(0, y - h / rows / 2 + 2, w, h / rows - 4);
+    ctx.strokeStyle = 'rgba(90,84,72,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    // grain streaks
+    ctx.strokeStyle = 'rgba(150,140,124,0.35)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 5; k++) {
+      const gy = y - h / rows / 2 + 4 + Math.random() * (h / rows - 8);
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy + (Math.random() - 0.5) * 4); ctx.stroke();
+    }
+  }
+}, 2, 3);
+
+// Sky gradient (golden hour)
+const skyTex = canvasTexture(4, 512, (ctx, w, h) => {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0.0, '#2c3d58');
+  g.addColorStop(0.42, '#7a5a55');
+  g.addColorStop(0.62, '#d98a52');
+  g.addColorStop(0.78, '#ffcf8a');
+  g.addColorStop(1.0, '#ffe3ae');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+});
+
+/* ============================== Lights ============================== */
+const hemi = new THREE.HemisphereLight(0xffd7b0, 0x33261c, 0.75);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xffb46b, 2.8);
+sun.position.set(-60, 34, -95);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -40; sun.shadow.camera.right = 40;
+sun.shadow.camera.top = 40;  sun.shadow.camera.bottom = -40;
+sun.shadow.camera.near = 1;  sun.shadow.camera.far = 260;
+sun.shadow.bias = -0.0006;
+scene.add(sun);
+scene.add(sun.target);
+
+/* ============================== Sky dome + sun disc ============================== */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 24, 16),
+  new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+);
+scene.add(sky);
+
+const sunDir = sun.position.clone().normalize();
+const sunDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(15, 32),
+  new THREE.MeshBasicMaterial({ color: 0xfff3d0, fog: false, transparent: true, opacity: 1.0 })
+);
+sunDisc.position.copy(sunDir).multiplyScalar(380);
+sunDisc.lookAt(0, 0, 0);
+scene.add(sunDisc);
+const sunGlow = new THREE.Mesh(
+  new THREE.CircleGeometry(42, 32),
+  new THREE.MeshBasicMaterial({ color: 0xffa057, fog: false, transparent: true, opacity: 0.5 })
+);
+sunGlow.position.copy(sunDir).multiplyScalar(379);
+sunGlow.lookAt(0, 0, 0);
+scene.add(sunGlow);
+
+/* ============================== Shared materials ============================== */
+const matBrick = new THREE.MeshStandardMaterial({ map: brickTex, bumpMap: brickTex, bumpScale: 0.06, roughness: 0.9 });
+const matPave  = new THREE.MeshStandardMaterial({ map: paveTex, roughness: 0.95 });
+const matStone = new THREE.MeshStandardMaterial({ color: 0xcfc8ba, roughness: 0.85 });
+const matWhite = new THREE.MeshStandardMaterial({ color: 0xf2efe4, roughness: 0.55 });
+const matIron  = new THREE.MeshStandardMaterial({ color: 0x2e2e33, roughness: 0.5, metalness: 0.6 });
+const matPlank = new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.65 });
+const matGlowWin = new THREE.MeshStandardMaterial({ color: 0x2a1808, emissive: 0xffb36b, emissiveIntensity: 2.4 });
+const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x6b4526, roughness: 0.7 });
+const matRoof = new THREE.MeshStandardMaterial({ color: 0x3c3230, roughness: 0.9 });
+
+function box(w, h, d, mat, x, y, z, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+/* ============================== Quays (both banks) ============================== */
+const QW = 140; // canal length
+for (const side of [-1, 1]) {
+  // brick quay wall down to below waterline
+  box(1.2, 4.6, QW, matBrick, side * 7.6, -0.1, 0);
+  // stone coping along waterline (overhangs slightly)
+  box(1.5, 0.45, QW, matStone, side * 7.65, 2.425, 0);
+  // quay deck (paved)
+  box(16, 0.5, QW, matPave, side * 16, 2.35, 0);
+  // street receding behind the quay
+  const street = box(70, 0.4, QW, matPave, side * 59, 2.2, 0, scene, false);
+  street.receiveShadow = true;
+
+  // mooring bollards
+  for (let z = -40; z <= 40; z += 10) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.95, 10), matIron);
+    b.position.set(side * 8.6, 3.05, z);
+    b.castShadow = true; b.receiveShadow = true;
+    scene.add(b);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), matIron);
+    cap.position.set(side * 8.6, 3.55, z);
+    cap.castShadow = true;
+    scene.add(cap);
+  }
+}
+
+/* ============================== Water (animated) ============================== */
+const waterGeo = new THREE.PlaneGeometry(15.2, QW + 20, 44, 132);
+waterGeo.rotateX(-Math.PI / 2);
+const waterMat = new THREE.MeshStandardMaterial({
+  color: 0x286078, roughness: 0.18, metalness: 0.45,
+  emissive: 0x1a2c3a, emissiveIntensity: 0.7
+});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.receiveShadow = true;
+scene.add(water);
+
+const waterPos = waterGeo.attributes.position;
+const waterBase = waterPos.array.slice();
+
+function waveH(x, z, t) {
+  let y = Math.sin(z * 0.55 + t * 1.1) * 0.06
+        + Math.sin(x * 0.8 + z * 0.32 - t * 0.8) * 0.045
+        + Math.sin((x + z) * 0.9 + t * 1.7) * 0.028;
+  // boat wake swell behind the hull
+  const d = boatZ - z;
+  if (d > 0 && d < 22) {
+    const env = Math.exp(-d * 0.28) * Math.exp(-(x * x) / 6);
+    y += Math.sin(d * 2.4 - t * 6.0) * 0.14 * env;
+  }
+  return y;
+}
+
+/* ============================== Bascule bridge ============================== */
+const PIVOT_X = 7.4, PIVOT_Y = 3.0, LEAF_L = 7.5, BEAM_L = 6.0, BEAM_TILT = 0.5;
+const bridge = new THREE.Group();
+scene.add(bridge);
+const leafGroups = new Map();
+const beamGroups = new Map();
+
+for (const side of [-1, 1]) {
+  // brick pier on the quay deck
+  box(1.8, 0.8, 5.6, matBrick, side * 8.0, 2.6, 0, bridge);
+  // pivot pin
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 4.8, 12), matIron);
+  pin.rotation.x = Math.PI / 2;
+  pin.position.set(side * PIVOT_X, PIVOT_Y, 0);
+  pin.castShadow = true;
+  bridge.add(pin);
+  // white A-frame towers framing the pivot
+  for (const zz of [-2.1, 2.1]) {
+    box(0.26, 4.7, 0.26, matWhite, side * PIVOT_X, 5.3, zz, bridge);
+  }
+  box(0.24, 0.24, 4.46, matWhite, side * PIVOT_X, 7.62, 0, bridge);
+  box(0.2, 3.4, 0.2, matWhite, side * PIVOT_X, 4.9, -2.1, bridge).rotation.x = 0;
+  // diagonals
+  for (const zz of [-2.1, 2.1]) {
+    const diag = box(0.16, 3.6, 0.16, matWhite, side * PIVOT_X, 5.0, zz * 0.5, bridge);
+    diag.rotation.y = Math.atan2(zz * 0.5, 2.0);
+  }
+
+  // ---- rotating leaf (deck) ----
+  const leaf = new THREE.Group();
+  leaf.position.set(side * PIVOT_X, PIVOT_Y, 0);
+  bridge.add(leaf);
+  const cx = -side * LEAF_L / 2; // toward canal centre
+  box(LEAF_L, 0.35, 4.5, matPlank, cx, 0.175, 0, leaf);                       // deck
+  box(LEAF_L, 0.32, 0.14, matWhite, cx, 0.51, -2.18, leaf);                   // parapets
+  box(LEAF_L, 0.32, 0.14, matWhite, cx, 0.51, 2.18, leaf);
+  box(LEAF_L, 0.07, 0.07, matWhite, cx, 0.44, -2.18, leaf);                   // mid rails
+  box(LEAF_L, 0.07, 0.07, matWhite, cx, 0.44, 2.18, leaf);
+  // balusters
+  for (let i = 0; i <= 8; i++) {
+    const bx = -side * (0.3 + i * (LEAF_L - 0.6) / 8);
+    box(0.06, 0.28, 0.06, matWhite, bx, 0.5, -2.18, leaf);
+    box(0.06, 0.28, 0.06, matWhite, bx, 0.5, 2.18, leaf);
+  }
+  leafGroups.set(side, leaf);
+
+  // ---- rotating counter-beam (counterweight) ----
+  const beam = new THREE.Group();
+  beam.position.set(side * PIVOT_X, PIVOT_Y, 0);
+  bridge.add(beam);
+  box(0.3, BEAM_L, 0.3, matWhite, 0, BEAM_L / 2, 0, beam);
+  box(0.18, BEAM_L * 0.7, 0.18, matWhite, -side * 0.22, BEAM_L / 2, 0, beam);
+  const cw = box(1.05, 1.25, 1.3, matWhite, 0, BEAM_L + 0.55, 0, beam);       // counterweight
+  cw.material = new THREE.MeshStandardMaterial({ color: 0x8d8d92, roughness: 0.5, metalness: 0.4 });
+  beamGroups.set(side, beam);
+}
+
+// suspension chains (sagging lines from counterweight to leaf tip)
+function makeChain() {
+  const n = 16;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x23232a }));
+  bridge.add(line);
+  return { line, geo, n };
+}
+const chains = [-1, 1].map(makeChain);
+
+const _v = new THREE.Vector3();
+function updateChain(chain, side) {
+  const leaf = leafGroups.get(side);
+  const th = BEAM_TILT + leafAngle;
+  const p0 = new THREE.Vector3(side * (PIVOT_X + BEAM_L * Math.sin(th)),
+                               PIVOT_Y + BEAM_L * Math.cos(th) + 0.6, 0); // counterweight centre
+  const p1 = leaf.localToWorld(new THREE.Vector3(-side * LEAF_L * 0.82, 0.78, 0)); // near leaf tip
+  const mid = p0.clone().lerp(p1, 0.5);
+  mid.y -= 0.14 * p0.distanceTo(p1);
+  const pos = chain.geo.attributes.position;
+  for (let i = 0; i < chain.n; i++) {
+    const t = i / (chain.n - 1);
+    const a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+    _v.set(
+      a * p0.x + b * mid.x + c * p1.x,
+      a * p0.y + b * mid.y + c * p1.y,
+      a * p0.z + b * mid.z + c * p1.z
+    );
+    pos.setXYZ(i, _v.x, _v.y, _v.z);
+  }
+  pos.needsUpdate = true;
+}
+
+/* ============================== Canal houses (west bank) ============================== */
+const winTex = canvasTexture(64, 64, (ctx, w, h) => {
+  ctx.fillStyle = '#ffb36b'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 5;
+  ctx.strokeRect(3, 3, w - 6, h - 6);
+  ctx.beginPath(); ctx.moveTo(w / 2, 3); ctx.lineTo(w / 2, h - 3);
+  ctx.moveTo(3, h / 2); ctx.lineTo(w - 3, h / 2); ctx.stroke();
+});
+
+function canalHouse(zc) {
+  const g = new THREE.Group();
+  g.position.set(0, 0, zc);
+  const X0 = -16.5, X1 = -8.75;      // depth: back .. canal front
+  const halfW = 2.0;                  // narrow facade, along z
+  const y0 = 2.6, wallH = 5.0, ridgeH = 1.8;
+  // main brick walls
+  box(X1 - X0, wallH, halfW * 2, matBrick, (X0 + X1) / 2, y0 + wallH / 2, 0, g);
+  // crow-stepped gable (bricks stepped up the ridge, full depth)
+  let yy = y0 + wallH;
+  for (const [hw, hh] of [[1.95, 0.6], [1.25, 0.6], [0.55, 0.6]]) {
+    box(X1 - X0, hh, hw * 2, matBrick, (X0 + X1) / 2, yy + hh / 2, 0, g);
+    yy += hh;
+  }
+  // roof slabs sloping down toward the ±z eaves
+  const slopeAng = Math.atan2(ridgeH, halfW);
+  const roofF = box(X1 - X0 + 0.5, 0.12, 2.85, matRoof, (X0 + X1) / 2, y0 + wallH + ridgeH / 2, halfW / 2 + 0.05, g);
+  roofF.rotation.x = slopeAng;
+  const roofB = box(X1 - X0 + 0.5, 0.12, 2.85, matRoof, (X0 + X1) / 2, y0 + wallH + ridgeH / 2, -halfW / 2 - 0.05, g);
+  roofB.rotation.x = -slopeAng;
+  // chimney
+  box(0.6, 1.6, 0.6, matBrick, X0 + 1.4, y0 + wallH + 0.7, 0.9, g);
+  // glowing windows — facade gable face (+x, toward canal)
+  const frame = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.8 });
+  for (const wy of [4.1, 6.2]) {
+    for (const wz of [-0.95, 0.95]) {
+      box(0.12, 1.28, 0.95, frame, X1 - 0.03, wy, wz, g, false);
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.15), matGlowWin);
+      win.position.set(X1 + 0.03, wy, wz);
+      win.rotation.y = Math.PI / 2;
+      g.add(win);
+    }
+  }
+  // windows along both long walls
+  for (const wy of [4.1, 6.0]) {
+    for (const wx of [-13.9, -11.6, -9.6]) {
+      for (const sz of [-1, 1]) {
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.0), matGlowWin);
+        win.position.set(wx, wy, sz * (halfW + 0.03));
+        win.rotation.y = sz > 0 ? 0 : Math.PI;
+        g.add(win);
+      }
+    }
+  }
+  scene.add(g);
+}
+canalHouse(9);
+canalHouse(-9);
+
+// warm window spill
+const houseGlow1 = new THREE.PointLight(0xffa057, 18, 15, 2);
+houseGlow1.position.set(-8.0, 5.5, 9);
+scene.add(houseGlow1);
+const houseGlow2 = new THREE.PointLight(0xffa057, 18, 15, 2);
+houseGlow2.position.set(-8.0, 5.5, -9);
+scene.add(houseGlow2);
+
+/* ============================== Streetlamps ============================== */
+function streetLamp(x, z, armDir) {
+  const g = new THREE.Group();
+  g.position.set(x, 2.6, z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 4.4, 10), matIron);
+  pole.position.y = 2.2; pole.castShadow = true;
+  g.add(pole);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.3, 10), matIron);
+  base.position.y = 0.15; g.add(base);
+  const arm = box(0.9, 0.09, 0.09, matIron, armDir * 0.42, 4.35, 0, g);
+  const lantern = box(0.3, 0.42, 0.3, new THREE.MeshStandardMaterial({
+    color: 0x553311, emissive: 0xffcf8a, emissiveIntensity: 5.0
+  }), armDir * 0.85, 4.15, 0, g, false);
+  const light = new THREE.PointLight(0xffb066, 60, 26, 2);
+  light.position.set(armDir * 0.85, 4.0, 0);
+  g.add(light);
+  scene.add(g);
+}
+streetLamp(9.6, -20, -1);
+streetLamp(9.6, 20, -1);
+streetLamp(-9.6, -19, 1);
+streetLamp(-9.6, 21, 1);
+
+/* ============================== Canal boat ============================== */
+const boat = new THREE.Group();
+boat.scale.setScalar(1.18);
+scene.add(boat);
+{
+  const hull = box(1.6, 0.7, 5.4, matDarkWood, 0, 0.35, -0.4, boat);
+  // bow wedge (extruded triangle, pointed +z)
+  const shape = new THREE.Shape();
+  shape.moveTo(2.3, 0.06); shape.lineTo(2.3, 0.7); shape.lineTo(3.9, 0.34); shape.closePath();
+  const bowGeo = new THREE.ExtrudeGeometry(shape, { depth: 1.55, bevelEnabled: false });
+  bowGeo.rotateY(-Math.PI / 2);
+  const bow = new THREE.Mesh(bowGeo, matDarkWood);
+  bow.position.set(0.775, 0, 0);
+  bow.castShadow = true;
+  boat.add(bow);
+  // gunwale trim
+  box(1.72, 0.09, 5.6, new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.7 }), 0, 0.7, -0.4, boat);
+  // cabin
+  box(1.25, 0.85, 2.2, matDarkWood, 0, 1.12, -1.6, boat);
+  box(1.4, 0.09, 2.35, new THREE.MeshStandardMaterial({ color: 0x3a2818, roughness: 0.8 }), 0, 1.58, -1.6, boat);
+  for (const sx of [-0.63, 0.63]) {
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.55), matGlowWin);
+    win.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+    win.position.set(sx, 1.15, -1.6);
+    boat.add(win);
+  }
+  // bow lantern
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.85, 6), matIron);
+  mast.position.set(0, 1.15, 1.35); boat.add(mast);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8),
+    new THREE.MeshStandardMaterial({ color: 0x332211, emissive: 0xffd9a0, emissiveIntensity: 3.5 }));
+  lamp.position.set(0, 1.62, 1.35); boat.add(lamp);
+}
+
+/* ============================== Wake ripples ============================== */
+const ripples = [];
+const rippleGeo = new THREE.RingGeometry(0.82, 1.0, 40);
+rippleGeo.rotateX(-Math.PI / 2);
+let rippleTimer = 0;
+function spawnRipple(z, scale = 1) {
+  const m = new THREE.Mesh(rippleGeo, new THREE.MeshBasicMaterial({
+    color: 0xd8ecf5, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false
+  }));
+  m.position.set(0, 0.04, z);
+  m.scale.setScalar(scale);
+  scene.add(m);
+  ripples.push({ m, life: 0 });
+  if (ripples.length > 24) {
+    const old = ripples.shift();
+    scene.remove(old.m);
+    old.m.material.dispose();
+  }
+}
+
+/* ============================== Animation ============================== */
+const clock = new THREE.Clock();
+let boatZ = -30;
+const BOAT_SPEED = 6.5;
+let leafAngle = 0;   // current raised angle (rad)
+let bridgeS = 0;     // 0..1 open/close state
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // --- boat glide ---
+  boatZ += BOAT_SPEED * dt;
+  if (boatZ > 34) boatZ = -30;
+  boat.position.set(0, waveH(0, boatZ, t) * 0.55, boatZ);
+  boat.rotation.z = Math.sin(t * 1.3) * 0.02;
+  boat.rotation.x = Math.sin(t * 0.9 + 1) * 0.015;
+
+  // --- bridge open/close driven by boat proximity ---
+  const wantOpen = Math.abs(boatZ) < 26;
+  const target = wantOpen ? 1 : 0;
+  bridgeS += (target - bridgeS) * Math.min(1, dt * 0.9);
+  const s = bridgeS * bridgeS * (3 - 2 * bridgeS); // smoothstep
+  leafAngle = s * (68 * Math.PI / 180);
+  // left pivot at -PIVOT_X extends toward +x: +z rotation lifts its tip; right side mirrors
+  leafGroups.get(-1).rotation.z = leafAngle;
+  leafGroups.get(1).rotation.z = -leafAngle;
+  // counter-beams tilt the opposite way: tips swing down toward the quays as leaves rise
+  for (const side of [-1, 1]) {
+    beamGroups.get(side).rotation.z = -side * (BEAM_TILT + leafAngle);
+  }
+  for (const side of [-1, 1]) updateChain(chainOf(side), side);
+
+  // --- water waves ---
+  for (let i = 0; i < waterPos.count; i++) {
+    const x = waterBase[i * 3], z = waterBase[i * 3 + 2];
+    waterPos.setY(i, waveH(x, z, t));
+  }
+  waterPos.needsUpdate = true;
+  waterGeo.computeVertexNormals();
+
+  // --- wake rings ---
+  rippleTimer -= dt;
+  if (rippleTimer <= 0 && Math.abs(boatZ) < 34) {
+    spawnRipple(boatZ - 3.6);
+    rippleTimer = 0.28;
+  }
+  for (let i = ripples.length - 1; i >= 0; i--) {
+    const r = ripples[i];
+    r.life += dt;
+    const k = r.life / 2.6;
+    if (k >= 1) {
+      scene.remove(r.m); r.m.material.dispose();
+      ripples.splice(i, 1);
+    } else {
+      r.m.scale.setScalar(0.6 + k * 5.2);
+      r.m.material.opacity = 0.42 * (1 - k) * (1 - k);
+    }
+  }
+
+  // gentle lamp flicker
+  houseGlow1.intensity = 18 + Math.sin(t * 7.3) * 1.8 + Math.sin(t * 13.1) * 1.0;
+  houseGlow2.intensity = 18 + Math.sin(t * 6.1 + 2) * 1.8 + Math.sin(t * 11.7) * 1.0;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+const chainMap = new Map(chains.map((c, i) => [i === 0 ? -1 : 1, c]));
+function chainOf(side) { return chainMap.get(side); }
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>

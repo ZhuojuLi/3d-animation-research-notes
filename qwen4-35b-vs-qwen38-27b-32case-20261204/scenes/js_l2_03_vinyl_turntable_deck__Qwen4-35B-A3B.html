@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Audiophile Direct-Drive Vinyl Turntable</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#0b0b0e;}
+  canvas{display:block;}
+  #hud{position:fixed;left:12px;bottom:10px;color:#8a8f98;font:12px/1.4 monospace;pointer-events:none;}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">Direct-Drive Turntable &middot; drag to orbit &middot; scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0b0e);
+scene.fog = new THREE.Fog(0x0b0b0e, 14, 30);
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(4.8, 3.8, 6.4);
+
+/* environment for believable metal / acrylic reflections */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.72, 0.1);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3;
+controls.maxDistance = 18;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+/* ---------------- lighting ---------------- */
+scene.add(new THREE.HemisphereLight(0x9aa3b8, 0x2a2118, 0.75));
+
+const key = new THREE.DirectionalLight(0xfff1e0, 2.7);
+key.position.set(5, 8, 4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 6;   key.shadow.camera.bottom = -6;
+key.shadow.camera.near = 1;  key.shadow.camera.far = 25;
+key.shadow.bias = -0.0004;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0x8fb2ff, 0.8);
+rim.position.set(-6, 4, -5);
+scene.add(rim);
+
+const fill = new THREE.DirectionalLight(0xffe6c8, 0.5);
+fill.position.set(-3, 2.5, 6);
+scene.add(fill);
+
+/* ---------------- procedural canvas textures ---------------- */
+function makeCanvas(w, h){ const c = document.createElement('canvas'); c.width=w; c.height=h; return c; }
+
+/* satin walnut */
+function walnutTexture(){
+  const c = makeCanvas(1024, 512), g = c.getContext('2d');
+  g.fillStyle = '#4a2f1c'; g.fillRect(0,0,1024,512);
+  for(let i=0;i<220;i++){
+    const y = Math.random()*512;
+    const w = 1 + Math.random()*5;
+    const shade = 0.5 + Math.random()*0.5;
+    g.strokeStyle = `rgba(${Math.floor(90*shade+40)},${Math.floor(52*shade+24)},${Math.floor(28*shade+12)},${0.25+Math.random()*0.4})`;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(0, y);
+    for(let x=0;x<=1024;x+=32){
+      g.lineTo(x, y + Math.sin(x*0.012 + i)*6 + Math.sin(x*0.003 + i*2)*10);
+    }
+    g.stroke();
+  }
+  // pores / figure
+  for(let i=0;i<2600;i++){
+    g.fillStyle = `rgba(30,18,8,${Math.random()*0.25})`;
+    g.fillRect(Math.random()*1024, Math.random()*512, 2+Math.random()*4, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* brushed aluminum */
+function brushedTexture(base='#b9bcc2', streak='rgba(255,255,255,0.10)', dark='rgba(40,42,48,0.16)'){
+  const c = makeCanvas(512, 512), g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0,0,512,512);
+  for(let i=0;i<2200;i++){
+    const y = Math.random()*512;
+    g.strokeStyle = Math.random()<0.5 ? streak : dark;
+    g.lineWidth = 0.5 + Math.random()*1.2;
+    g.beginPath();
+    const x0 = Math.random()*512;
+    g.moveTo(x0, y);
+    g.lineTo(x0 + 40 + Math.random()*220, y + (Math.random()-0.5)*2);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* vinyl record top: grooves + red center label */
+function recordTexture(){
+  const S = 1024, c = makeCanvas(S,S), g = c.getContext('2d');
+  const cx = S/2, cy = S/2, R = S/2 - 4;
+  // vinyl body
+  g.fillStyle = '#0a0a0b'; g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.fill();
+  // groove field (radius 0.35..1.45 of 1.5 -> px)
+  const rIn = (0.38/1.5)*R, rOut = (1.44/1.5)*R;
+  for(let r=rIn; r<rOut; r+=1.5){
+    const a = 0.14 + 0.24*Math.abs(Math.sin(r*0.9));
+    g.strokeStyle = `rgba(${160+Math.random()*80|0},${160+Math.random()*80|0},${170+Math.random()*80|0},${a})`;
+    g.lineWidth = 1.0;
+    g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
+  }
+  // subtle light sheen sweep
+  const sheen = g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
+  sheen.addColorStop(0,'rgba(255,255,255,0.0)');
+  sheen.addColorStop(0.45,'rgba(255,255,255,0.05)');
+  sheen.addColorStop(0.5,'rgba(255,255,255,0.10)');
+  sheen.addColorStop(0.55,'rgba(255,255,255,0.05)');
+  sheen.addColorStop(1,'rgba(255,255,255,0.0)');
+  g.fillStyle = sheen; g.beginPath(); g.arc(cx,cy,R,0,Math.PI*2); g.fill();
+  // lead-in / lead-out rings
+  g.strokeStyle='rgba(200,200,205,0.25)'; g.lineWidth=2;
+  g.beginPath(); g.arc(cx,cy,rOut+8,0,Math.PI*2); g.stroke();
+  // red center label
+  const lr = (0.34/1.5)*R;
+  const lg = g.createRadialGradient(cx,cy,lr*0.1,cx,cy,lr);
+  lg.addColorStop(0,'#c8202a'); lg.addColorStop(0.75,'#b0161f'); lg.addColorStop(1,'#8c1018');
+  g.fillStyle = lg; g.beginPath(); g.arc(cx,cy,lr,0,Math.PI*2); g.fill();
+  g.strokeStyle='rgba(240,220,180,0.85)'; g.lineWidth=3;
+  g.beginPath(); g.arc(cx,cy,lr*0.92,0,Math.PI*2); g.stroke();
+  g.beginPath(); g.arc(cx,cy,lr*0.42,0,Math.PI*2); g.stroke();
+  // label text
+  g.fillStyle = '#f5e9d0';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.font = `bold ${lr*0.16}px Georgia, serif`;
+  g.fillText('AUDIOPHILE', cx, cy - lr*0.62);
+  g.font = `${lr*0.11}px Georgia, serif`;
+  g.fillText('DIRECT DRIVE · 33⅓ RPM', cx, cy + lr*0.60);
+  g.font = `italic ${lr*0.10}px Georgia, serif`;
+  g.fillText('Side A — Stereo', cx, cy + lr*0.78);
+  // spindle hole
+  g.fillStyle='#08080a'; g.beginPath(); g.arc(cx,cy,lr*0.075,0,Math.PI*2); g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/* strobe dot band for platter rim */
+function strobeDotsTexture(){
+  const c = makeCanvas(512, 64), g = c.getContext('2d');
+  g.fillStyle = '#17191f'; g.fillRect(0,0,512,64);
+  for(let i=0;i<32;i++){
+    const x = i*16 + 8;
+    g.fillStyle = '#ffffff';
+    g.fillRect(x-6, 10, 12, 17);
+    g.fillStyle = '#c8ccd6';
+    g.fillRect(x-6, 35, 12, 17);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(14, 1);
+  return t;
+}
+
+/* studio floor */
+function floorTexture(){
+  const c = makeCanvas(512,512), g = c.getContext('2d');
+  const rg = g.createRadialGradient(256,256,40,256,256,256);
+  rg.addColorStop(0,'#232329'); rg.addColorStop(0.6,'#17171b'); rg.addColorStop(1,'#0b0b0e');
+  g.fillStyle = rg; g.fillRect(0,0,512,512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const woodTex = walnutTexture();
+const alumTex = brushedTexture();
+const alumDarkTex = brushedTexture('#6f737c','rgba(255,255,255,0.06)','rgba(20,22,26,0.2)');
+
+/* ---------------- materials ---------------- */
+const matWalnut = new THREE.MeshPhysicalMaterial({
+  map: woodTex, color: 0xffffff, roughness: 0.42, metalness: 0.0,
+  clearcoat: 0.55, clearcoatRoughness: 0.35
+});
+const matAlum = new THREE.MeshStandardMaterial({
+  map: alumTex, color: 0xd6d9de, roughness: 0.34, metalness: 0.9
+});
+const matAlumDark = new THREE.MeshStandardMaterial({
+  map: alumDarkTex, color: 0xaeb2ba, roughness: 0.45, metalness: 0.85
+});
+const matRubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.95, metalness: 0.0 });
+const matChrome = new THREE.MeshStandardMaterial({ color: 0xe8eaee, roughness: 0.15, metalness: 1.0 });
+const matBlackPlastic = new THREE.MeshStandardMaterial({ color: 0x101013, roughness: 0.5, metalness: 0.1 });
+const matVinylEdge = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.35, metalness: 0.0 });
+
+/* ---------------- floor ---------------- */
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(16, 64),
+  new THREE.MeshStandardMaterial({ map: floorTexture(), roughness: 0.9, metalness: 0.0 })
+);
+floor.rotation.x = -Math.PI/2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ---------------- turntable ---------------- */
+const tt = new THREE.Group();
+scene.add(tt);
+
+const PLINTH_W = 4.2, PLINTH_D = 3.4, PLINTH_H = 0.34;
+const FOOT_H = 0.13;
+const TOP_Y = FOOT_H + PLINTH_H;            // 0.47 plinth top (aluminum deck sits here)
+const PLATTER_R = 1.58, PLATTER_H = 0.16;
+const REC_R = 1.5, REC_T = 0.028;
+const REC_X = -0.5, REC_Z = 0.15;           // platter/record center on deck
+const PLATTER_TOP = TOP_Y + PLATTER_H;      // 0.63
+const REC_TOP = PLATTER_TOP + REC_T;        // 0.658
+
+function shadowed(m, cast=true, recv=true){ m.castShadow=cast; m.receiveShadow=recv; return m; }
+
+/* rubber isolation feet */
+const footGeo = new THREE.CylinderGeometry(0.16, 0.19, FOOT_H, 24);
+const footRingGeo = new THREE.TorusGeometry(0.165, 0.028, 12, 28);
+const footXZ = [[-1.75,-1.35],[1.75,-1.35],[-1.75,1.35],[1.75,1.35]];
+for(const [fx,fz] of footXZ){
+  const foot = shadowed(new THREE.Mesh(footGeo, matRubber));
+  foot.position.set(fx, FOOT_H/2, fz);
+  tt.add(foot);
+  const ring = shadowed(new THREE.Mesh(footRingGeo, matAlumDark), false);
+  ring.rotation.x = Math.PI/2;
+  ring.position.set(fx, FOOT_H - 0.02, fz);
+  tt.add(ring);
+}
+
+/* walnut plinth + brushed aluminum top deck */
+const plinth = shadowed(new THREE.Mesh(new THREE.BoxGeometry(PLINTH_W, PLINTH_H, PLINTH_D), matWalnut));
+plinth.position.y = FOOT_H + PLINTH_H/2;
+tt.add(plinth);
+
+const deck = shadowed(new THREE.Mesh(new THREE.BoxGeometry(PLINTH_W - 0.02, 0.045, PLINTH_D - 0.02), matAlum));
+deck.position.y = TOP_Y - 0.0225 + 0.001;   // flush with TOP_Y
+deck.position.y = TOP_Y + 0.0225 - 0.0225;  // top face exactly at TOP_Y
+tt.add(deck);
+const deckTop = TOP_Y; // top face of deck
+
+/* --- platter + vinyl + label + spindle (rotating group) --- */
+const platterGroup = new THREE.Group();
+platterGroup.position.set(REC_X, 0, REC_Z);
+tt.add(platterGroup);
+
+/* beveled platter via lathe profile */
+const prof = [];
+prof.push(new THREE.Vector2(0.001, 0));
+prof.push(new THREE.Vector2(PLATTER_R - 0.06, 0));
+prof.push(new THREE.Vector2(PLATTER_R, 0.045));
+prof.push(new THREE.Vector2(PLATTER_R, PLATTER_H - 0.05));
+prof.push(new THREE.Vector2(PLATTER_R - 0.05, PLATTER_H));   // bevel top edge
+prof.push(new THREE.Vector2(0.001, PLATTER_H));
+const platter = shadowed(new THREE.Mesh(new THREE.LatheGeometry(prof, 96), matAlum));
+platter.position.y = TOP_Y;
+platterGroup.add(platter);
+
+/* strobe dot band around rim */
+const dotBand = new THREE.Mesh(
+  new THREE.CylinderGeometry(PLATTER_R + 0.004, PLATTER_R + 0.004, 0.11, 96, 1, true),
+  new THREE.MeshStandardMaterial({ map: strobeDotsTexture(), roughness: 0.5, metalness: 0.6 })
+);
+dotBand.position.y = TOP_Y + PLATTER_H/2;
+platterGroup.add(dotBand);
+
+/* vinyl LP */
+const recTex = recordTexture();
+const recTopMat = new THREE.MeshPhysicalMaterial({
+  map: recTex, roughness: 0.45, metalness: 0.0,
+  clearcoat: 0.4, clearcoatRoughness: 0.32
+});
+const vinyl = shadowed(new THREE.Mesh(
+  new THREE.CylinderGeometry(REC_R, REC_R, REC_T, 128),
+  [matVinylEdge, recTopMat, matVinylEdge]
+));
+vinyl.position.y = PLATTER_TOP + REC_T/2;
+platterGroup.add(vinyl);
+
+/* spindle */
+const spindle = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.14, 16), matChrome));
+spindle.position.y = PLATTER_TOP + 0.07;
+platterGroup.add(spindle);
+
+/* --- tonearm (gimballed S-shape) --- */
+const armGroup = new THREE.Group();
+tt.add(armGroup);
+
+const PIVOT = new THREE.Vector3(1.42, 0.84, -1.02);   // gimbal center height
+/* arm base column on deck */
+const armBase = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.24, PIVOT.y - deckTop, 28), matAlumDark));
+armBase.position.set(PIVOT.x, deckTop + (PIVOT.y - deckTop)/2, PIVOT.z);
+armGroup.add(armBase);
+/* gimbal ring */
+const gimbal = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 12, 40), matChrome));
+gimbal.position.copy(PIVOT);
+gimbal.rotation.x = Math.PI/2;
+armGroup.add(gimbal);
+
+/* S-shaped tube arm: local +z points toward record, yaw applied on inner group */
+const armYaw = new THREE.Group();
+armYaw.position.copy(PIVOT);
+armGroup.add(armYaw);
+
+const armPts = [
+  new THREE.Vector3( 0.00,  0.00, -0.10),
+  new THREE.Vector3( 0.00,  0.03,  0.18),
+  new THREE.Vector3( 0.22,  0.05,  0.62),
+  new THREE.Vector3( 0.16,  0.02,  1.20),
+  new THREE.Vector3(-0.10, -0.05,  1.62),
+  new THREE.Vector3(-0.12, -0.10,  1.83)
+];
+const armCurve = new THREE.CatmullRomCurve3(armPts, false, 'catmullrom', 0.6);
+const armTube = shadowed(new THREE.Mesh(new THREE.TubeGeometry(armCurve, 80, 0.042, 20), matAlum));
+armYaw.add(armTube);
+
+/* counterweight at back of pivot */
+const cw = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 28), matChrome));
+cw.rotation.x = Math.PI/2;
+cw.position.set(0, 0.0, -0.30);
+armYaw.add(cw);
+const cwStem = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.16,14), matAlumDark));
+cwStem.rotation.x = Math.PI/2;
+cwStem.position.set(0, 0.0, -0.16);
+armYaw.add(cwStem);
+
+/* headshell + cartridge + stylus at tube end (stylus tip ~ record surface) */
+const head = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.055, 0.26), matAlumDark));
+head.position.set(-0.12, -0.055, 1.92);
+armYaw.add(head);
+const cart = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 0.16), matBlackPlastic));
+cart.position.set(-0.12, -0.115, 1.96);
+armYaw.add(cart);
+const stylus = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.05, 10), matChrome), false);
+stylus.rotation.x = Math.PI;
+stylus.position.set(-0.12, -0.165, 1.98);   // tip at local y -0.19 -> world 0.65 ≈ REC_TOP
+armYaw.add(stylus);
+
+/* yaw the arm so the headshell (at ~2.0 reach) lands on the groove circle:
+   solve triangle pivot–spindle–tip, pick the front-side solution */
+{
+  const REACH = 1.98, r = 1.08;
+  const dx = REC_X - PIVOT.x, dz = REC_Z - PIVOT.z;
+  const L = Math.hypot(dx, dz);
+  const cosA = (L*L + REACH*REACH - r*r) / (2*L*REACH);
+  const a = Math.acos(THREE.MathUtils.clamp(cosA, -1, 1));
+  const base = Math.atan2(dx, dz);
+  // two solutions; choose the one whose tip is nearer the front (+z) viewer side
+  const tipZ = s => PIVOT.z + REACH * Math.cos(base + s*a);
+  armYaw.rotation.y = base + (tipZ(+1) >= tipZ(-1) ? a : -a);
+}
+
+/* arm rest cradle (holds nothing—arm is cued on record, cradle sits beside) */
+const restPost = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.30,16), matAlumDark));
+restPost.position.set(1.72, deckTop + 0.15, -0.15);
+armGroup.add(restPost);
+const restFork = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.018, 10, 24, Math.PI), matChrome));
+restFork.position.set(1.72, deckTop + 0.30, -0.15);
+restFork.rotation.y = Math.PI/2;
+armGroup.add(restFork);
+
+/* --- pitch fader slider (right side of deck) --- */
+const faderGroup = new THREE.Group();
+faderGroup.position.set(1.72, deckTop, 0.95);
+tt.add(faderGroup);
+const faderSlot = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.02, 0.85), matBlackPlastic), false);
+faderSlot.position.y = 0.011;
+faderGroup.add(faderSlot);
+const faderTrack = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.024, 0.8), matRubber), false);
+faderTrack.position.y = 0.014;
+faderGroup.add(faderTrack);
+const faderLever = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.10, 0.05), matBlackPlastic));
+faderLever.position.set(0, 0.06, 0.12);
+faderGroup.add(faderLever);
+const faderCap = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.045, 0.11), matAlum));
+faderCap.position.set(0, 0.115, 0.12);
+faderGroup.add(faderCap);
+/* scale marks */
+for(let i=0;i<9;i++){
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.006,0.012), matChrome);
+  mark.position.set(0.14, 0.012, -0.36 + i*0.09);
+  faderGroup.add(mark);
+}
+
+/* --- glowing amber strobe lamp (front-left of platter) --- */
+const lampGroup = new THREE.Group();
+lampGroup.position.set(REC_X - PLATTER_R - 0.18, deckTop, REC_Z + 0.55);
+tt.add(lampGroup);
+const lampPost = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.06,0.34,16), matAlumDark));
+lampPost.position.y = 0.17;
+lampGroup.add(lampPost);
+const lampHousing = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.09, 20), matBlackPlastic));
+lampHousing.position.y = 0.36;
+lampGroup.add(lampHousing);
+const lampBulb = new THREE.Mesh(
+  new THREE.SphereGeometry(0.06, 20, 16),
+  new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff9a1f, emissiveIntensity: 2.6, roughness: 0.3 })
+);
+lampBulb.position.y = 0.44;
+lampGroup.add(lampBulb);
+const strobeLight = new THREE.PointLight(0xffa030, 3.6, 6.0, 2);
+strobeLight.position.set(0, 0.48, 0);
+lampGroup.add(strobeLight);
+
+/* --- speed / start buttons on deck --- */
+const btn33 = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.035,20), matAlum));
+btn33.position.set(0.95, deckTop + 0.017, 1.35);
+tt.add(btn33);
+const btnRing = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.10,0.015,10,26), matChrome), false);
+btnRing.rotation.x = Math.PI/2;
+btnRing.position.set(0.95, deckTop + 0.01, 1.35);
+tt.add(btnRing);
+
+/* --- hinged tinted acrylic dust cover, propped open at 45° --- */
+const cover = new THREE.Group();
+cover.position.set(0, deckTop, -PLINTH_D/2);       // hinge line at back edge of deck
+cover.rotation.x = -Math.PI/4;                     // propped open 45°
+tt.add(cover);
+
+const covW = PLINTH_W - 0.10, covD = PLINTH_D - 0.10, covH = 1.0;
+const acrylic = new THREE.MeshPhysicalMaterial({
+  color: 0x9fb4c8, transmission: 0.92, transparent: true, opacity: 0.55,
+  roughness: 0.08, metalness: 0.0, thickness: 0.25, ior: 1.49,
+  side: THREE.DoubleSide, depthWrite: false
+});
+/* build open-front acrylic shell: back, two sides, top */
+function covPanel(w,h,d,x,y,z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), acrylic);
+  m.position.set(x,y,z);
+  m.renderOrder = 10;
+  cover.add(m);
+  return m;
+}
+covPanel(covW, covH, 0.03, 0, covH/2, 0.015);            // back panel on hinge
+covPanel(0.03, covH, covD, -covW/2+0.015, covH/2, covD/2); // left side
+covPanel(0.03, covH, covD,  covW/2-0.015, covH/2, covD/2); // right side
+covPanel(covW, 0.03, covD, 0, covH-0.015, covD/2);         // top
+/* aluminum frame edges on cover */
+const frameMat = matAlumDark;
+function covBar(w,h,d,x,y,z){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), frameMat);
+  m.position.set(x,y,z); m.castShadow = true;
+  cover.add(m);
+}
+covBar(covW+0.04, 0.05, 0.05, 0, covH, covD);       // top front edge
+covBar(covW+0.04, 0.05, 0.05, 0, 0.02, covD);       // bottom front edge (opening lip)
+covBar(0.05, covH, 0.05, -covW/2, covH/2, covD);
+covBar(0.05, covH, 0.05,  covW/2, covH/2, covD);
+/* hinges */
+for(const hx of [-1.3, 1.3]){
+  const hinge = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.34,18), matChrome));
+  hinge.rotation.z = Math.PI/2;
+  hinge.position.set(hx, deckTop + 0.01, -PLINTH_D/2 + 0.05);
+  tt.add(hinge);
+}
+
+/* whole turntable slightly forward for framing */
+tt.position.z = 0.15;
+
+/* ---------------- animation ---------------- */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const dt = clock.getDelta ? 0 : 0;
+
+  /* continuous platter + vinyl rotation (33⅓ RPM ≈ 0.576 rev/s) */
+  platterGroup.rotation.y = -t * (33.333/60) * Math.PI * 2;
+
+  /* subtle warm strobe glow pulse + gentle flicker */
+  const pulse = 1.0 + 0.22*Math.sin(t*4.2) + 0.08*Math.sin(t*11.7);
+  strobeLight.intensity = 3.6 * pulse;
+  lampBulb.material.emissiveIntensity = 2.6 * pulse;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

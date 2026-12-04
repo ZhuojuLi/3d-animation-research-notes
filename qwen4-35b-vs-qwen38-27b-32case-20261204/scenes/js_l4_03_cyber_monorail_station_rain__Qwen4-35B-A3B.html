@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rainy Neon Cyberpunk Elevated Monorail Station — Diorama</title>
+<style>
+  :root{ --neon-cyan:#39f5ff; --neon-mag:#ff2fa0; --neon-amb:#ffb020;
+    --panel:rgba(8,12,20,.72); --edge:rgba(57,245,255,.35); }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#05070c;overflow:hidden;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe9f2}
+  #app{position:fixed;inset:0} canvas{display:block}
+  #hud{position:fixed;left:14px;top:14px;width:252px;z-index:10;
+    background:var(--panel);backdrop-filter:blur(9px) saturate(1.2);
+    border:1px solid var(--edge);border-radius:10px;padding:11px 12px 12px;
+    box-shadow:0 0 0 1px rgba(255,47,160,.14) inset,0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(57,245,255,.10);
+    user-select:none}
+  #hud h1{margin:0 0 2px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--neon-cyan);text-shadow:0 0 8px rgba(57,245,255,.65)}
+  #hud .sub{margin:0 0 9px;font-size:9.5px;letter-spacing:.1em;color:#7f93a6}
+  .row{margin:9px 0 0}
+  .row label{display:flex;justify-content:space-between;font-size:9.5px;
+    letter-spacing:.12em;text-transform:uppercase;color:#9fb6c6;margin-bottom:5px}
+  .row label b{color:var(--neon-amb);font-weight:600;text-shadow:0 0 7px rgba(255,176,32,.5)}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:3px;
+    background:linear-gradient(90deg,var(--neon-mag),var(--neon-cyan));box-shadow:0 0 8px rgba(57,245,255,.35)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-4.5px;border-radius:50%;
+    background:#eafcff;border:1px solid #2ad0e0;box-shadow:0 0 10px rgba(57,245,255,.9)}
+  input[type=range]::-moz-range-track{height:4px;border-radius:3px;background:linear-gradient(90deg,var(--neon-mag),var(--neon-cyan))}
+  input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#eafcff;border:1px solid #2ad0e0;box-shadow:0 0 10px rgba(57,245,255,.9)}
+  .btns{display:flex;gap:7px;margin-top:11px}
+  button{flex:1;font:inherit;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:7px 4px;border-radius:6px;
+    cursor:pointer;color:#d8f6ff;background:linear-gradient(180deg,rgba(57,245,255,.16),rgba(57,245,255,.05));
+    border:1px solid rgba(57,245,255,.4);transition:.15s}
+  button:hover{background:rgba(57,245,255,.26);box-shadow:0 0 12px rgba(57,245,255,.35)}
+  button.alt{border-color:rgba(255,47,160,.45);color:#ffd9ec;background:linear-gradient(180deg,rgba(255,47,160,.16),rgba(255,47,160,.04))}
+  button.alt:hover{background:rgba(255,47,160,.26);box-shadow:0 0 12px rgba(255,47,160,.35)}
+  #read{margin-top:9px;font-size:9px;color:#6f8595;letter-spacing:.06em;line-height:1.5}
+  #err{position:fixed;left:14px;bottom:14px;z-index:20;max-width:70vw;font-size:11px;color:#ff8fb8;
+    background:rgba(40,0,14,.8);border:1px solid #ff2fa0;border-radius:6px;padding:6px 9px;display:none;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <h1>Monorail · Sector 07</h1>
+  <p class="sub">RAIN / NEON / ELEVATED LINE</p>
+  <div class="row"><label for="rain">Rain Intensity <b id="rainVal">0.70</b></label>
+    <input id="rain" type="range" min="0" max="1" step="0.01" value="0.70" /></div>
+  <div class="row"><label for="spd">Train Speed <b id="spdVal">1.00×</b></label>
+    <input id="spd" type="range" min="0" max="2.4" step="0.02" value="1.0" /></div>
+  <div class="btns"><button id="pause">⏸ Pause</button><button id="view" class="alt">⟳ View</button></div>
+  <div id="read"><span id="rTrain">pos 0.00 m · 0.0 km/h</span><br /><span id="rFps">fps — · draws —</span></div>
+</div>
+<div id="err"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const errBox = document.getElementById('err');
+function fail(e){ errBox.style.display='block'; errBox.textContent='ERR: '+(e&&e.stack||e); console.error(e); }
+window.addEventListener('error', ev=>fail(ev.error||ev.message));
+window.addEventListener('unhandledrejection', ev=>fail(ev.reason));
+
+/* ===== 1. LAYOUT CONSTANTS (metres; X along line, Y up, Z across street) ===== */
+const L = {
+  streetY:0.0, sidewalkY:0.22, groundHalf:96, roadHalf:13,
+  beamBotY:13.4, beamTopY:15.2,
+  platTopY:15.6, platHalf:54, platZ0:2.7, platZ1:9.3,   // side platform at train floor
+  carLen:17.0, carW:3.5, carH:3.55, gap:1.5, trackEnd:150,
+};
+const railTop = L.beamTopY - 0.25;
+
+/* ===== 2. RENDERER / SCENE / CAMERA ===== */
+const host = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.45;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070a12);
+scene.fog = new THREE.FogExp2(0x0a1020, 0.0125);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth/innerHeight, 0.4, 900);
+const CAM_HOME = new THREE.Vector3(86, 24, 16);
+const TGT_HOME = new THREE.Vector3(-20, 14, -1);
+camera.position.copy(CAM_HOME);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(TGT_HOME);
+controls.enableDamping = true; controls.dampingFactor = 0.055;
+controls.minDistance = 16; controls.maxDistance = 210;
+controls.maxPolarAngle = Math.PI*0.495;
+controls.update();
+
+/* ===== 3. LIGHTING ===== */
+scene.add(new THREE.HemisphereLight(0x2a4a72, 0x080a10, 0.95));
+const key = new THREE.DirectionalLight(0x9fc4ff, 0.9);
+key.position.set(48, 76, 54);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.near=8; key.shadow.camera.far=260;
+key.shadow.camera.left=-95; key.shadow.camera.right=95;
+key.shadow.camera.top=70; key.shadow.camera.bottom=-40;
+key.shadow.bias=-0.0009; key.shadow.normalBias=0.03;
+scene.add(key);
+
+const accents = [];
+function addAccent(x,y,z,hex,intensity=2.2,dist=42){
+  const p=new THREE.PointLight(hex,intensity,dist,2);
+  p.position.set(x,y,z); scene.add(p);
+  accents.push({light:p, base:intensity, phase:Math.random()*6.28, spd:1.4+Math.random()*3.2});
+  return p;
+}
+addAccent(-26, 18.5,  0, 0x39f5ff, 2.6, 40);
+addAccent( 10, 18.5,  0, 0xff2fa0, 2.2, 38);
+addAccent( 34, 18.5,  0, 0xffb020, 2.0, 36);
+addAccent(  0,  3.2, -13, 0x39f5ff, 2.4, 46);
+addAccent(  0,  3.2,  13, 0xff2fa0, 2.0, 46);
+addAccent(-52,  6.0, -18, 0x7c4dff, 1.7, 40);
+addAccent( 52,  6.0,  18, 0x2fd6a8, 1.7, 40);
+addAccent(-40,  3.4, -13, 0x7c4dff, 3.2, 52);
+addAccent( 40,  3.4,  13, 0x2fd6a8, 3.0, 52);
+addAccent(-12,  3.4,  13, 0xffb020, 2.8, 48);
+addAccent( 24,  3.4, -13, 0x39f5ff, 2.8, 48);
+
+/* ===== 4. PROCEDURAL TEXTURES ===== */
+const rnd = (()=>{ let s=20261204; return ()=> (s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff; })();
+function cv(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c, c.getContext('2d')]; }
+function tex(canvas, rx=1, ry=1, srgb=true){
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx,ry);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function makeAsphalt(){
+  const S=512, [c,g]=cv(S,S);
+  g.fillStyle='#14161c'; g.fillRect(0,0,S,S);
+  for(let i=0;i<26000;i++){
+    const v=Math.floor(rnd()*46)+16;
+    g.fillStyle=`rgba(${v},${v+2},${v+7},${0.10+rnd()*0.35})`;
+    g.fillRect(rnd()*S, rnd()*S, 1+rnd()*1.6, 1+rnd()*1.6);
+  }
+  for(let i=0;i<44;i++){
+    const x=rnd()*S,y=rnd()*S,r=18+rnd()*72;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(5,7,12,0.80)'); gr.addColorStop(1,'rgba(5,7,12,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill();
+  }
+  return c;
+}
+function makeAsphaltRough(){
+  const S=512, [c,g]=cv(S,S);
+  g.fillStyle='#c8c8c8'; g.fillRect(0,0,S,S);
+  for(let i=0;i<44;i++){
+    const x=rnd()*S,y=rnd()*S,r=18+rnd()*72;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,'rgba(8,8,8,1)'); gr.addColorStop(0.72,'rgba(20,20,20,0.9)'); gr.addColorStop(1,'rgba(200,200,200,0)');
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill();
+  }
+  return c;
+}
+function makeConcrete(base='#4a4e57'){
+  const S=512, [c,g]=cv(S,S);
+  g.fillStyle=base; g.fillRect(0,0,S,S);
+  for(let i=0;i<18000;i++){
+    const v=Math.floor(rnd()*40)-20;
+    g.fillStyle=`rgba(${80+v},${84+v},${92+v},0.16)`;
+    g.fillRect(rnd()*S,rnd()*S,1+rnd()*2,1+rnd()*2);
+  }
+  for(let i=0;i<70;i++){
+    const x=rnd()*S, w=1+rnd()*5, h=40+rnd()*300;
+    g.fillStyle=`rgba(${20+rnd()*30},${24+rnd()*30},${32+rnd()*34},${0.06+rnd()*0.16})`;
+    g.fillRect(x, rnd()*S, w, h);
+  }
+  g.strokeStyle='rgba(18,20,26,0.55)'; g.lineWidth=2;
+  for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(0,i*S/4); g.lineTo(S,i*S/4); g.stroke(); }
+  return c;
+}
+const WINDOW_PALETTE = ['#ffe6b0','#9ff2ff','#ff8ecb','#b9c8ff','#ffd27a','#7ef7d8'];
+function makeFacade(cols, rows, lit=0.55, tint='#1a1f2b'){
+  const CW=16, CH=22, PAD=7;
+  const [c,g]=cv(cols*CW+PAD*2, rows*CH+PAD*2);
+  g.fillStyle=tint; g.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<9000;i++){
+    const v=Math.floor(rnd()*26)-13;
+    g.fillStyle=`rgba(${26+v},${31+v},${43+v},0.35)`;
+    g.fillRect(rnd()*c.width, rnd()*c.height, 1+rnd()*2,1+rnd()*2);
+  }
+  for(let r=0;r<rows;r++){
+    for(let col=0;col<cols;col++){
+      const x=PAD+col*CW, y=PAD+r*CH;
+      if(rnd()<lit){
+        g.fillStyle = WINDOW_PALETTE[(rnd()*WINDOW_PALETTE.length)|0];
+        g.globalAlpha=0.28+rnd()*0.55;
+        g.fillRect(x+1,y+1,CW-3,CH-5);
+        g.globalAlpha=1;
+        g.fillStyle='rgba(10,12,18,0.85)'; g.fillRect(x+CW*0.52,y+1,1.4,CH-5);
+      } else {
+        g.fillStyle='rgba(9,11,17,0.95)'; g.fillRect(x+1,y+1,CW-3,CH-5);
+      }
+    }
+  }
+  return c;
+}
+const GLYPHS = '未来都市電光鉄道雨夜光霓虹地下層速線門';
+function makeSign(text, hex, opts={}){
+  const W=opts.w||160, H=opts.h||512;
+  const [c,g]=cv(W,H);
+  g.fillStyle='rgba(4,6,12,0.94)'; g.fillRect(0,0,W,H);
+  g.strokeStyle=hex; g.lineWidth=4; g.globalAlpha=0.85; g.strokeRect(6,6,W-12,H-12); g.globalAlpha=1;
+  const chars=(text||'').split(''); const n=Math.max(chars.length,1);
+  const cellH=(H-32)/n; const fs=Math.min(W*0.66, cellH*0.82);
+  g.textAlign='center'; g.textBaseline='middle';
+  for(let i=0;i<n;i++){
+    const y=16+cellH*(i+0.5);
+    g.shadowColor=hex; g.shadowBlur=26; g.fillStyle=hex;
+    g.font=`700 ${fs}px "Segoe UI",system-ui,sans-serif`;
+    g.fillText(chars[i], W/2, y);
+    g.shadowBlur=10; g.fillStyle='#ffffff'; g.globalAlpha=0.9; g.fillText(chars[i], W/2, y); g.globalAlpha=1;
+  }
+  g.shadowBlur=0;
+  if(opts.scan){ g.globalAlpha=0.16; g.fillStyle='#000'; for(let y=0;y<H;y+=4) g.fillRect(0,y,W,2); g.globalAlpha=1; }
+  return c;
+}
+function makeBanner(text, hex, sub=''){
+  const W=1024,H=180, [c,g]=cv(W,H);
+  g.fillStyle='rgba(4,6,12,0.9)'; g.fillRect(0,0,W,H);
+  g.strokeStyle=hex; g.lineWidth=5; g.strokeRect(8,8,W-16,H-16);
+  g.textAlign='center'; g.textBaseline='middle';
+  g.shadowColor=hex; g.shadowBlur=30; g.fillStyle=hex;
+  g.font='800 92px "Segoe UI",system-ui,sans-serif';
+  g.fillText(text, W/2, sub?H*0.42:H*0.5);
+  g.shadowBlur=8; g.fillStyle='#fff'; g.globalAlpha=.92;
+  g.font='800 92px "Segoe UI",system-ui,sans-serif';
+  g.fillText(text, W/2, sub?H*0.42:H*0.5);
+  g.globalAlpha=1; g.shadowBlur=0;
+  if(sub){ g.font='600 30px ui-monospace,monospace'; g.fillStyle=hex; g.globalAlpha=.85;
+    g.fillText(sub, W/2, H*0.78); g.globalAlpha=1; }
+  return c;
+}
+function makeGlow(hex='#7ff6ff'){
+  const S=128,[c,g]=cv(S,S);
+  const gr=g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);
+  gr.addColorStop(0,'rgba(255,255,255,1)'); gr.addColorStop(0.18,hex);
+  gr.addColorStop(0.55,'rgba(90,200,255,0.20)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr; g.fillRect(0,0,S,S);
+  return c;
+}
+function makeStreak(){
+  const W=8,H=256,[c,g]=cv(W,H);
+  const gr=g.createLinearGradient(0,0,0,H);
+  gr.addColorStop(0,'rgba(190,235,255,0)'); gr.addColorStop(0.45,'rgba(210,245,255,0.85)'); gr.addColorStop(1,'rgba(190,235,255,0)');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  return c;
+}
+const TEX = {
+  asphalt   : tex(makeAsphalt(), 26, 6),
+  asphaltR  : tex(makeAsphaltRough(), 26, 6, false),
+  concrete  : tex(makeConcrete('#4b4f59'), 4, 4),
+  concreteD : tex(makeConcrete('#3a3e47'), 3, 3),
+  signA     : tex(makeSign('雨電光地下線門','#39f5ff',{scan:true}),1,1),
+  signB     : tex(makeSign('未來都市鉄道','#ff2fa0',{scan:true}),1,1),
+  signC     : tex(makeSign('霓虹層速雨夜','#ffb020',{scan:true}),1,1),
+  bannerA   : tex(makeBanner('MONORAIL 07','#39f5ff','SECTOR 07 · LINE EASTBOUND'),1,1),
+  bannerB   : tex(makeBanner('拉面 · RAMEN','#ff2fa0','OPEN 24H · 拉麵'),1,1),
+  bannerC   : tex(makeBanner('HOTEL 星','#ffb020','VACANCY · 空室'),1,1),
+  glowC     : tex(makeGlow('#7ff6ff'),1,1),
+  glowM     : tex(makeGlow('#ff7ac4'),1,1),
+  glowA     : tex(makeGlow('#ffd27a'),1,1),
+  streak    : tex(makeStreak(),1,1),
+};
+for(const k of ['signA','signB','signC','bannerA','bannerB','bannerC','glowC','glowM','glowA']){
+  TEX[k].wrapS = TEX[k].wrapT = THREE.ClampToEdgeWrapping;
+}
+
+/* ===== 5. SHARED MATERIALS ===== */
+const M = {
+  concrete : new THREE.MeshStandardMaterial({map:TEX.concrete,  roughness:0.86, metalness:0.04, color:0xbfc4cd}),
+  concreteD: new THREE.MeshStandardMaterial({map:TEX.concreteD,roughness:0.9,  metalness:0.03, color:0x9aa0aa}),
+  steel    : new THREE.MeshStandardMaterial({color:0x8d99ab, roughness:0.34, metalness:0.92}),
+  steelDk  : new THREE.MeshStandardMaterial({color:0x39414f, roughness:0.45, metalness:0.85}),
+  asphalt  : new THREE.MeshStandardMaterial({map:TEX.asphalt, roughnessMap:TEX.asphaltR,
+               roughness:0.95, metalness:0.30, color:0xa8adba, envMapIntensity:0.7}),
+  glass    : new THREE.MeshPhysicalMaterial({color:0x9fd8ff, roughness:0.08, metalness:0.0,
+               transparent:true, opacity:0.20, side:THREE.DoubleSide, clearcoat:1.0, clearcoatRoughness:0.05}),
+  hull     : new THREE.MeshStandardMaterial({color:0xe8eef6, roughness:0.42, metalness:0.28}),
+  hullDark : new THREE.MeshStandardMaterial({color:0x232a3a, roughness:0.45, metalness:0.5}),
+  trainGlass:new THREE.MeshPhysicalMaterial({color:0x0d1a26, roughness:0.06, metalness:0.4,
+               transparent:true, opacity:0.86, clearcoat:1}),
+  paintMag : new THREE.MeshStandardMaterial({color:0xff2fa0, roughness:0.4, metalness:0.5, emissive:0xff2fa0, emissiveIntensity:1.6}),
+  paintCyn : new THREE.MeshStandardMaterial({color:0x39f5ff, roughness:0.4, metalness:0.5, emissive:0x39f5ff, emissiveIntensity:1.6}),
+  hvac     : new THREE.MeshStandardMaterial({color:0x6e7683, roughness:0.62, metalness:0.6}),
+};
+const flickers = [];
+function neonMat(hex, strength=2.6){
+  const m = new THREE.MeshStandardMaterial({ color:0x000000, emissive:new THREE.Color(hex),
+    emissiveIntensity:strength, roughness:0.4, metalness:0.0 });
+  flickers.push({mat:m, base:strength, ph:rnd()*6.28, sp:2.0+rnd()*5.0, amt:0.06+rnd()*0.22});
+  return m;
+}
+function glowSprite(hexKey, size, opacity=0.75){
+  const map = hexKey==='m'?TEX.glowM : hexKey==='a'?TEX.glowA : TEX.glowC;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent:true, opacity, depthWrite:false, blending:THREE.AdditiveBlending }));
+  s.scale.setScalar(size);
+  return s;
+}
+function box(w,h,d, mat, x,y,z, parent=scene){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true;
+  parent.add(m); return m;
+}
+
+/* ===== 6. TWO-LEVEL WET ASPHALT STREET ===== */
+const ground = new THREE.Group(); scene.add(ground);
+const road = box(L.groundHalf*2, 0.5, L.roadHalf*2, M.asphalt, 0, L.streetY-0.25, 0, ground);
+road.castShadow=false;
+const paintMat = new THREE.MeshStandardMaterial({color:0xd9c25a, roughness:0.7, metalness:0.1, emissive:0x6b5c14, emissiveIntensity:0.35});
+for(const zz of [-0.55,0.55]){
+  const p = box(L.groundHalf*2, 0.02, 0.28, paintMat, 0, L.streetY+0.012, zz, ground); p.castShadow=false;
+}
+const dashMat = new THREE.MeshStandardMaterial({color:0xcfd6e0, roughness:0.75, emissive:0x2a2f38, emissiveIntensity:0.3});
+for(let x=-L.groundHalf+3; x<L.groundHalf; x+=9){
+  for(const zz of [-6.6, 6.6]){
+    const d=box(4.2,0.02,0.3, dashMat, x, L.streetY+0.012, zz, ground); d.castShadow=false;
+  }
+}
+const zebra=new THREE.MeshStandardMaterial({color:0xd8dee8, roughness:0.72, emissive:0x30363f, emissiveIntensity:0.3});
+for(let x=44; x<52; x+=2.2){
+  for(const s of [-1,1]){
+    const z=box(1.1,0.02,5.4, zebra, x, L.streetY+0.012, s*7.0, ground); z.castShadow=false;
+  }
+}
+const SW_D = 26;
+for(const s of [-1,1]){
+  const zc = s*(L.roadHalf + SW_D/2);
+  const sw = box(L.groundHalf*2, L.sidewalkY+0.5, SW_D, M.concreteD, 0, (L.sidewalkY-0.5)/2, zc, ground);
+  sw.receiveShadow=true; sw.castShadow=false;
+  const curb = box(L.groundHalf*2, 0.34, 0.5, M.concrete, 0, L.sidewalkY-0.17, s*(L.roadHalf+0.25), ground);
+  curb.castShadow=false;
+  const edge = box(L.groundHalf*2, 0.06, 0.14, neonMat(s<0?0x39f5ff:0xff2fa0, 1.5), 0, L.sidewalkY+0.03, s*(L.roadHalf+0.62), ground);
+  edge.castShadow=false;
+}
+const puddleGeo = new THREE.CircleGeometry(1, 22);
+const puddles = [];
+const puddleMat = new THREE.MeshStandardMaterial({ color:0x05070d, roughness:0.055, metalness:1.0,
+  envMapIntensity:1.0, transparent:true, opacity:0.92 });
+for(let i=0;i<70;i++){
+  const p=new THREE.Mesh(puddleGeo, puddleMat);
+  const s = 0.7+rnd()*2.9;
+  p.scale.set(s, s*(0.55+rnd()*0.6), 1);
+  p.rotation.x = -Math.PI/2; p.rotation.z = rnd()*6.28;
+  p.position.set((rnd()*2-1)*(L.groundHalf-6), L.streetY+0.014, (rnd()*2-1)*(L.roadHalf-1.2));
+  scene.add(p);
+  puddles.push({mesh:p, ph:rnd()*6.28, sp:0.6+rnd()*1.5});
+}
+
+/* ===== 7. VIADUCT: chamfered pillars + guideway beam ===== */
+const viaduct = new THREE.Group(); scene.add(viaduct);
+function chamferedPillar(h, wBot, wTop, ch){
+  const pts=[];
+  pts.push(new THREE.Vector2(0.001, 0));
+  pts.push(new THREE.Vector2(wBot, 0));
+  pts.push(new THREE.Vector2(wBot, ch*0.9));
+  pts.push(new THREE.Vector2(wBot-ch, ch*2.0));
+  pts.push(new THREE.Vector2(wTop, h*0.62));
+  pts.push(new THREE.Vector2(wTop, h));
+  pts.push(new THREE.Vector2(0.001, h));
+  const g=new THREE.LatheGeometry(pts, 4);
+  g.rotateY(Math.PI/4);
+  return g;
+}
+const PILLAR_X = [-84,-56,-28, 28, 56, 84];
+function makePillar(x){
+  const g = new THREE.Group();
+  const baseY = L.sidewalkY;
+  box(7.4, 0.9, 7.4, M.concreteD, x, baseY+0.45, 0, g);
+  const shaft = new THREE.Mesh(chamferedPillar(L.beamBotY-(baseY+0.9)-1.5, 2.6, 1.9, 0.85), M.concrete);
+  shaft.position.set(x, baseY+0.9, 0);
+  shaft.castShadow=true; shaft.receiveShadow=true;
+  shaft.scale.set(1,1,1.55);
+  g.add(shaft);
+  const capH = 1.5;
+  box(6.2, capH, 9.0, M.concrete, x, L.beamBotY-capH/2, 0, g);
+  for(const s of [-1,1]){
+    const w=box(6.2,0.7,1.5, M.concrete, x, L.beamBotY-capH+0.1, s*3.9, g);
+    w.rotation.x = s*0.62;
+  }
+  const band = box(0.16, 6.2, 0.16, neonMat(0x39f5ff, 1.9), x+2.55, baseY+4.6, 2.2, g); band.castShadow=false;
+  const band2= box(0.16, 6.2, 0.16, neonMat(0xff2fa0, 1.5), x-2.55, baseY+4.6, -2.2, g); band2.castShadow=false;
+  for(let i=0;i<5;i++){
+    const ch=box(0.9,0.42,0.06, i%2? M.paintMag : M.paintCyn, x-2.0+i*1.0, baseY+1.35, 3.72, g); ch.castShadow=false;
+  }
+  return g;
+}
+for(const x of PILLAR_X) viaduct.add(makePillar(x));
+
+const beamGroup = new THREE.Group(); viaduct.add(beamGroup);
+const beamLen = L.groundHalf*2;
+box(beamLen, L.beamTopY-L.beamBotY-0.55, 5.2, M.concrete, 0, (L.beamBotY+L.beamTopY-0.55)/2, 0, beamGroup);
+box(beamLen, 0.34, 3.4, M.concrete, 0, L.beamTopY-0.42, 0, beamGroup);          // rail cap
+const guide = box(beamLen, 0.16, 1.0, M.steel, 0, L.beamTopY-0.17, 0, beamGroup); guide.castShadow=false;
+const conduit = box(beamLen, 0.16, 0.16, M.steelDk, 0, L.beamTopY-0.62, -2.45, beamGroup); conduit.castShadow=false;
+for(let x=-beamLen/2+12; x<beamLen/2; x+=12){
+  const j=box(0.22, L.beamTopY-L.beamBotY-0.5, 5.3, M.concreteD, x, (L.beamBotY+L.beamTopY-0.55)/2, 0, beamGroup);
+  j.castShadow=false;
+}
+
+/* ===== 8. ELEVATED STATION: side platform at train floor + glass canopy ===== */
+const station = new THREE.Group(); scene.add(station);
+const PT = L.platTopY, PZ0 = L.platZ0, PZ1 = L.platZ1, PC = (PZ0+PZ1)/2, PW = PZ1-PZ0;
+
+// platform decks both sides of the guideway (amenities on +Z side)
+for(const side of [1,-1]){
+  box(L.platHalf*2, 1.0, PW, M.concreteD, 0, PT-0.5, side*PC, station);                 // deck
+  box(L.platHalf*2, 0.42, 0.3, M.steelDk, 0, PT-1.0+0.1, side*(PZ1+0.1), station).castShadow=false;
+  const tac = box(L.platHalf*2-1, 0.05, 0.55,
+    new THREE.MeshStandardMaterial({color:0xffc23a, roughness:0.6, emissive:0x8a5f05, emissiveIntensity:0.5}),
+    0, PT+0.03, side*(PZ0+0.45), station);
+  tac.castShadow=false;
+  const en = box(L.platHalf*2, 0.09, 0.12, neonMat(0x39f5ff, 2.2), 0, PT-0.12, side*(PZ0-0.02), station);
+  en.castShadow=false;
+  box(L.platHalf*2, 0.7, 0.6, M.steelDk, 0, PT-1.35, side*(PZ1-0.3), station);          // edge girder
+  for(const x of PILLAR_X){                                                             // corbels capital→deck
+    box(3.2, 1.2, 7.0, M.concreteD, x, PT-1.6, side*(PZ0+3.5), station);
+  }
+  for(let x=-L.platHalf+6; x<L.platHalf; x+=12){                                        // under-deck glow
+    const u = box(4.0, 0.08, 0.3, neonMat(0x7c4dff, 1.4), x, PT-1.06, side*PC, station);
+    u.castShadow=false;
+  }
+}
+
+// arched glass-and-steel canopy over each platform
+for(const side of [1,-1]){
+  const half = PW/2 + 0.4, rise = 2.2, baseY = PT + 3.4;
+  for(let x=-L.platHalf+4; x<=L.platHalf-4; x+=13.6){
+    for(const cz of [PZ0+0.3, PZ1-0.3]){
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.3,3.4,10), M.steel);
+      col.position.set(x, PT+1.7, side*cz); col.castShadow=true; station.add(col);
+      const foot=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.5,0.24,12), M.steelDk);
+      foot.position.set(x, PT+0.12, side*cz); station.add(foot);
+    }
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(1, 0.14, 8, 34, Math.PI), M.steel);
+    rib.rotation.set(0, Math.PI/2, 0);
+    rib.scale.set(half, rise, 1);
+    rib.position.set(x, baseY, side*PC);
+    rib.castShadow=true;
+    station.add(rib);
+  }
+  const roofGeo = new THREE.CylinderGeometry(half, half, L.platHalf*2, 36, 1, true, Math.PI, Math.PI);
+  roofGeo.rotateZ(Math.PI/2);
+  roofGeo.scale(1, rise/half, 1);
+  const roof = new THREE.Mesh(roofGeo, M.glass);
+  roof.position.set(0, baseY, side*PC);
+  roof.renderOrder=3;
+  station.add(roof);
+  box(L.platHalf*2, 0.3, 0.34, M.steel, 0, baseY+rise+0.05, side*PC, station).castShadow=false;
+  const sp = box(L.platHalf*2-2, 0.1, 0.1, neonMat(0xff2fa0, 1.7), 0, baseY+rise+0.24, side*PC, station);
+  sp.castShadow=false;
+  const ce = box(L.platHalf*2, 0.12, 0.12, neonMat(0x39f5ff, 2.6), 0, baseY+0.05, side*(PZ0+0.05), station);
+  ce.castShadow=false;
+}
+
+// platform ceiling light bars (+Z side)
+for(let x=-L.platHalf+7; x<L.platHalf; x+=13.6){
+  const bar=box(5.2,0.14,0.5, new THREE.MeshStandardMaterial({color:0x0a0d14,
+    emissive:0xbfe9ff, emissiveIntensity:2.4, roughness:0.5}), x, PT+3.0, PC, station);
+  bar.castShadow=false;
+  for(const s of [-1,1]){
+    const rod=box(0.05, 2.5, 0.05, M.steel, x+s*1.6, PT+4.32, PC, station);
+    rod.castShadow=false;
+  }
+  const gl=glowSprite('c', 5.2, 0.30); gl.position.set(x, PT+2.9, PC); station.add(gl);
+}
+
+// glowing ticket gates (rows across the walkway; slots let passengers pass along X)
+function gateCluster(x){
+  const g=new THREE.Group(); g.position.set(x,0,PC); g.rotation.y=-Math.PI/2; station.add(g);
+  const n=3, w=1.0, gapW=1.25;
+  const total = n*w + (n-1)*gapW;
+  for(let i=0;i<n;i++){
+    const lx = -total/2 + w/2 + i*(w+gapW);
+    box(w, 1.05, 2.5, M.steelDk, lx, PT+0.52, 0, g);
+    box(w*0.92, 0.1, 2.3, M.steel, lx, PT+1.08, 0, g).castShadow=false;
+    const rd = box(w*0.5, 0.06, 0.5, neonMat(i%2?0x39f5ff:0x2fd6a8, 3.0), lx, PT+1.14, -0.85, g);
+    rd.castShadow=false;
+    const gs=glowSprite('c', 1.9, 0.55); gs.position.set(lx, PT+1.25, -0.85); g.add(gs);
+    box(0.06,0.06,2.2, neonMat(0x39f5ff,2.0), lx+w/2+0.02, PT+0.2, 0, g).castShadow=false;
+    if(i<n-1){
+      const wing = box(0.06, 0.62, 1.0, M.glass, lx+w/2+gapW/2, PT+0.62, 0, g);
+      wing.castShadow=false; wing.renderOrder=2;
+    }
+  }
+  box(total+1.0, 0.04, 3.4, new THREE.MeshStandardMaterial({color:0x0e2a33,
+    emissive:0x1b6d7d, emissiveIntensity:0.7, roughness:0.7}), 0, PT+0.02, 0, g).castShadow=false;
+  // overhead gate sign facing along the walkway
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),
+    new THREE.MeshBasicMaterial({map:TEX.signC, side:THREE.DoubleSide, toneMapped:true}));
+  sign.position.set(x, PT+3.1, PC); sign.rotation.y=Math.PI/2; station.add(sign);
+  const back=box(0.1,1.35,4.7, M.steelDk, x+0.09, PT+3.1, PC, station); back.castShadow=false;
+  for(const s of [-1,1]) box(0.1,3.2,0.1, M.steel, x+0.09, PT+1.7, PC+s*2.1, station).castShadow=false;
+}
+gateCluster(-24);
+gateCluster(20);
+
+// benches (backs face away from the track)
+function bench(x, side){
+  const g=new THREE.Group(); g.position.set(x,PT,side*(PZ1-1.2)); g.rotation.y = side>0?Math.PI:0; station.add(g);
+  box(4.2,0.16,0.9, new THREE.MeshStandardMaterial({color:0x2b3240,roughness:0.55,metalness:0.4}),0,0.5,0,g);
+  const br=box(4.2,0.8,0.14, M.steelDk, 0,0.95,-0.42,g); br.rotation.x=-0.16;
+  for(const s of [-1,1]) box(0.18,0.5,0.85, M.steel, s*1.85, 0.25, 0, g);
+  box(4.2,0.05,0.06, neonMat(0x39f5ff,1.6), 0,0.18,0.46,g).castShadow=false;
+}
+for(const x of [-40,-14,6,32,46]) bench(x, 1);
+for(const x of [-30, 10, 40]) bench(x, -1);
+
+// bins / planters
+for(const x of [-46,-4,26,44]){
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.36,1.0,12), M.hvac);
+  b.position.set(x, PT+0.5, PZ1-1.0); b.castShadow=true; station.add(b);
+}
+for(const x of [-34,14,40]){
+  box(2.2,0.7,1.0, M.concreteD, x, PT+0.35, PZ1-1.1, station);
+  const shrub=new THREE.Mesh(new THREE.SphereGeometry(0.62,10,8),
+    new THREE.MeshStandardMaterial({color:0x1c3a2a, roughness:0.9}));
+  shrub.position.set(x, PT+0.95, PZ1-1.1); shrub.scale.set(1.6,0.75,0.9);
+  shrub.castShadow=true; station.add(shrub);
+}
+
+// hanging vertical holographic / neon signboards under the canopy
+const hangings = [];
+function hangSign(x, side, canvasTex, glowKey, w=1.2, h=2.5, drop=2.4){
+  const g=new THREE.Group(); g.position.set(x,0,side*PC); station.add(g);
+  const topY = PT + 5.65;   // canopy spine underside
+  for(const s of [-1,1]){
+    const rod=box(0.06, drop, 0.06, M.steel, s*w*0.36, topY-drop/2, 0, g); rod.castShadow=false;
+  }
+  const mat=new THREE.MeshBasicMaterial({map:canvasTex, transparent:true, opacity:0.95,
+    side:THREE.DoubleSide, toneMapped:true, depthWrite:false});
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h), mat);
+  panel.position.set(0, topY-drop-h/2, 0);
+  g.add(panel);
+  box(w+0.14, h+0.14, 0.06, M.steelDk, 0, panel.position.y, -0.06, g).castShadow=false;
+  const gl=glowSprite(glowKey, Math.max(w,h)*1.6, 0.28);
+  gl.position.set(0, panel.position.y, side*0.1); g.add(gl);
+  hangings.push({group:g, panel, ph:rnd()*6.28, sp:0.7+rnd()*1.4, amp:0.012+rnd()*0.03, gl});
+  return g;
+}
+hangSign(-34,  1, TEX.signA, 'c');
+hangSign(-18,  1, TEX.signB, 'm');
+hangSign( -2,  1, TEX.signC, 'a');
+hangSign( 14,  1, TEX.signA, 'c');
+hangSign( 30,  1, TEX.signB, 'm');
+hangSign( 46,  1, TEX.signC, 'a');
+hangSign(-24, -1, TEX.signB, 'm');
+hangSign( 22, -1, TEX.signA, 'c');
+
+// big banner slung at the platform's outer edge
+const banner=new THREE.Mesh(new THREE.PlaneGeometry(22,3.2),
+  new THREE.MeshBasicMaterial({map:TEX.bannerA, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+banner.position.set(-4, PT+1.9, PZ1+0.15);
+station.add(banner);
+for(const s of [-1,1]){
+  const cab=box(0.04,1.0,0.04, M.steel, -4+s*9.5, PT+3.95, PZ1+0.15, station);
+  cab.castShadow=false;
+}
+hangings.push({group:banner, ph:1.1, sp:0.5, amp:0.008, isBanner:true});
+
+// platform-end destination totem
+const destSign = new THREE.Mesh(new THREE.PlaneGeometry(1.6,5.0),
+  new THREE.MeshBasicMaterial({map:TEX.signB, side:THREE.DoubleSide, toneMapped:true}));
+destSign.position.set(-L.platHalf+1.2, PT+2.9, -PC); destSign.rotation.y=Math.PI/2; station.add(destSign);
+box(1.2,5.4,1.9, M.steelDk, -L.platHalf+1.25, PT+2.9, -PC, station).castShadow=false;
+{ const gs=glowSprite('m',7.0,0.4); gs.position.set(-L.platHalf+0.6, PT+2.9, -PC); station.add(gs); }
+
+// diagonal stair tower: platform end → sidewalk (both ends, +Z side)
+function stairTower(dir){
+  const g=new THREE.Group();
+  g.position.set(dir*L.platHalf, 0, PC);
+  g.rotation.y = Math.atan2(dir*0.7071, 0.7071);
+  station.add(g);
+  const steps=32, rise=PT/steps, run=0.72;
+  for(let i=0;i<steps;i++){
+    box(3.0, rise, run+0.06, M.concreteD, 0, PT - rise*(i+0.5), run*i, g);
+  }
+  const Lf = Math.hypot(run*steps, PT), pitch = Math.atan2(PT, run*steps);
+  for(const s of [-1,1]){
+    const hr=box(0.12,0.12,Lf, M.steel, s*1.5, PT/2+0.95, run*steps/2, g);
+    hr.rotation.x = pitch;
+    const sn=box(0.1,0.1,Lf, neonMat(0xff2fa0,2.0), s*1.5, PT/2+1.1, run*steps/2, g);
+    sn.rotation.x = pitch; sn.castShadow=false;
+  }
+  const pad=box(4.2,0.16,3.2, M.concrete, 0, L.sidewalkY+0.08, run*steps+1.6, g);
+  pad.castShadow=false;
+}
+stairTower(1);
+stairTower(-1);
+
+/* ===== 9. FLANKING CYBER BUILDINGS ===== */
+const cityGroup = new THREE.Group(); scene.add(cityGroup);
+const facadeCache = [];
+for(let i=0;i<6;i++) facadeCache.push(makeFacade(9,16, 0.22+i*0.05, i%2?'#171c27':'#1c2130'));
+
+function building(x, z, w, d, h, side){
+  const g=new THREE.Group();
+  g.position.set(x, L.sidewalkY, z);
+  cityGroup.add(g);
+  const t = facadeCache[(rnd()*facadeCache.length)|0];
+  const rx = Math.max(1, Math.round(w/24)), ry = Math.max(1, Math.round(h/34));
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex(t, rx, ry), roughness:0.78, metalness:0.12,
+    emissiveMap: tex(t, rx, ry), emissive:0xffffff, emissiveIntensity:1.05, color:0xffffff
+  });
+  const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+  body.position.y=h/2; body.castShadow=true; body.receiveShadow=true;
+  g.add(body);
+  box(w+0.5,0.7,d+0.5, M.concreteD, 0, h+0.35, 0, g).castShadow=false;
+  const nHV = 2 + ((rnd()*3)|0);
+  for(let i=0;i<nHV;i++){
+    const uw=1.4+rnd()*1.8, ud=1.2+rnd()*1.6, uh=0.9+rnd()*1.1;
+    const ux=(rnd()*2-1)*(w/2-uw/2-0.4), uz=(rnd()*2-1)*(d/2-ud/2-0.4);
+    box(uw,uh,ud, M.hvac, ux, h+0.7+uh/2, uz, g);
+    const fan=new THREE.Mesh(new THREE.CylinderGeometry(uw*0.28,uw*0.28,0.12,12), M.steelDk);
+    fan.position.set(ux, h+0.7+uh+0.06, uz); g.add(fan);
+  }
+  if(rnd()<0.7) box(2.6,2.2,2.6, M.concreteD, (rnd()*2-1)*(w/4), h+0.7+1.1, (rnd()*2-1)*(d/4), g);
+  if(rnd()<0.75){
+    const mh=4+rnd()*8;
+    const mx=(rnd()*2-1)*(w/3), mz=(rnd()*2-1)*(d/3);
+    box(0.16,mh,0.16, M.steel, mx, h+0.7+mh/2, mz, g).castShadow=false;
+    const bc=glowSprite('m',2.2,0.8);
+    bc.position.set(mx, h+0.7+mh, mz); g.add(bc);
+    flickers.push({obj:bc, base:0.8, ph:rnd()*6.28, sp:1.6+rnd()*2.4, amt:0.75, sprite:true});
+  }
+  const faceZ = -side*(d/2);
+  for(let lvl=1; lvl<Math.max(2,Math.floor(h/9)); lvl++){
+    const y=lvl*7.2;
+    if(y>h-2) break;
+    box(w*0.9,0.12,1.1, M.steelDk, 0, y, faceZ+side*0.55, g).castShadow=false;
+    box(w*0.9,0.08,0.08, M.steel, 0, y+0.9, faceZ+side*1.05, g).castShadow=false;
+  }
+  for(let i=0;i<3;i++){
+    box(0.26, h*0.92, 0.26, M.steelDk, (rnd()*2-1)*(w/2-0.6), h*0.46+0.4, faceZ+side*0.22, g).castShadow=false;
+  }
+  const bladeTex=[TEX.signA,TEX.signB,TEX.signC][(rnd()*3)|0];
+  const bh=Math.min(h*0.55, 16);
+  const blade=new THREE.Mesh(new THREE.PlaneGeometry(2.0,bh),
+    new THREE.MeshBasicMaterial({map:bladeTex, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+  blade.position.set((rnd()<0.5?-1:1)*(w/2+0.55), h*0.45, faceZ+side*1.4);
+  blade.rotation.y = Math.PI/2;
+  g.add(blade);
+  const blGl=glowSprite(rnd()<0.5?'c':'m', bh*0.9, 0.30);
+  blGl.position.copy(blade.position); g.add(blGl);
+  const shopHex=[0x39f5ff,0xff2fa0,0xffb020,0x2fd6a8][(rnd()*4)|0];
+  box(w*0.86,0.5,0.16, neonMat(shopHex,3.4), 0, 2.4, faceZ+side*0.16, g).castShadow=false;
+  const shopGl=glowSprite(shopHex===0xff2fa0?'m':shopHex===0xffb020?'a':'c', w*0.8, 0.55);
+  shopGl.position.set(0,2.4, faceZ+side*0.6); g.add(shopGl);
+  return g;
+}
+let zi=0;
+for(let x=-92; x<=92; x+=20+((rnd()*8)|0)){
+  const h = 22 + rnd()*46 + (Math.abs(x)>55? 8:0);
+  building(x, [-30,-43,-56][zi%3], 12+rnd()*8, 12+rnd()*6, h, -1);
+  zi++;
+}
+for(let x=-88; x<=88; x+=22+((rnd()*7)|0)){
+  building(x, 34+((rnd()*10)|0), 14+rnd()*8, 12+rnd()*7, 16+rnd()*30, 1);
+}
+for(let i=0;i<26;i++){
+  const w=8+rnd()*16, h=40+rnd()*80;
+  const b=box(w,h,8+rnd()*10, new THREE.MeshStandardMaterial({color:0x121722, roughness:0.9,
+    emissive:0x1b2a3d, emissiveIntensity:0.5}), (rnd()*2-1)*150, h/2, -90-rnd()*90, cityGroup);
+  b.castShadow=false; b.receiveShadow=false;
+}
+for(let i=0;i<14;i++){
+  const gs=glowSprite(rnd()<0.5?'c':'m', 8+rnd()*14, 0.16);
+  gs.position.set((rnd()*2-1)*160, 6+rnd()*60, -100-rnd()*70);
+  cityGroup.add(gs);
+}
+
+/* ===== 10. STREET PROPS ===== */
+function streetLamp(x,z,hex){
+  const g=new THREE.Group(); g.position.set(x,L.sidewalkY,z); scene.add(g);
+  box(0.24,7.0,0.24, M.steelDk, 0,3.5,0, g);
+  box(2.4,0.16,0.16, M.steel, -1.2,6.9,0, g).castShadow=false;
+  box(1.5,0.22,0.5, neonMat(hex,3.0), -2.1,6.78,0, g).castShadow=false;
+  const gl=glowSprite(hex===0xff2fa0?'m':'c', 7.5, 0.6); gl.position.set(-2.1,6.7,0); g.add(gl);
+}
+for(let x=-90;x<=90;x+=26){ streetLamp(x, -L.roadHalf-1.6, 0x39f5ff); }
+for(let x=-78;x<=90;x+=30){ streetLamp(x,  L.roadHalf+1.6, 0xff2fa0); }
+function stall(x,z,hex,canvasTex){
+  const g=new THREE.Group(); g.position.set(x,L.sidewalkY,z); scene.add(g);
+  box(4.6,0.18,3.2, M.steelDk, 0,2.5,0, g);
+  for(const sx of [-1,1]) for(const sz of [-1,1]) box(0.14,2.5,0.14, M.steel, sx*2.1,1.25,sz*1.4, g);
+  box(4.2,0.9,0.7, M.hvac, 0,0.45,1.2, g);
+  box(4.6,0.14,0.14, neonMat(hex,2.6), 0,2.36,1.5, g).castShadow=false;
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.5),
+    new THREE.MeshBasicMaterial({map:canvasTex, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+  sign.position.set(0,3.35,1.3); g.add(sign);
+  const gl=glowSprite(hex===0xff2fa0?'m':'c', 6, 0.34); gl.position.set(0,3.3,1.6); g.add(gl);
+}
+stall(-58,  L.roadHalf+6, 0xff2fa0, TEX.bannerB);
+stall( 38,  L.roadHalf+6, 0xffb020, TEX.bannerC);
+const holos=[];
+function holoPillar(x,z,canvasTex){
+  const g=new THREE.Group(); g.position.set(x,L.sidewalkY,z); scene.add(g);
+  box(2.0,0.5,2.0, M.concreteD, 0,0.25,0, g);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.62,4.4,16), M.steelDk);
+  col.position.y=2.2; col.castShadow=true; g.add(col);
+  const panel=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,3.4,20,1,true),
+    new THREE.MeshBasicMaterial({map:canvasTex, transparent:true, opacity:0.72,
+      side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}));
+  panel.position.y=6.2; g.add(panel);
+  const gl=glowSprite('c', 7, 0.34); gl.position.y=6.2; g.add(gl);
+  holos.push({panel, ph:rnd()*6.28});
+}
+holoPillar(-70, -L.roadHalf-6, TEX.signA);
+holoPillar( 62, -L.roadHalf-6, TEX.signB);
+holoPillar( -8, -L.roadHalf-6, TEX.signC);
+for(const s of [-1,1]){
+  for(let x=-90;x<=90;x+=7){
+    if(rnd()<0.45) continue;
+    box(1.9,0.7,0.34, M.hvac, x, L.sidewalkY+0.35, s*(L.roadHalf+0.9), scene);
+    box(1.9,0.08,0.06, neonMat(s<0?0x39f5ff:0xff2fa0,1.6), x, L.sidewalkY+0.72, s*(L.roadHalf+1.06), scene).castShadow=false;
+  }
+}
+
+/* ===== 11. ARTICULATED TWO-CAR MONORAIL ===== */
+const trainRoot = new THREE.Group(); scene.add(trainRoot);
+const cars = [];
+function buildCar(len, isHead){
+  const g = new THREE.Group();
+  const bodyBottom = railTop + 0.62;
+  const bodyH = L.carH - 0.62;
+  const w = L.carW;
+  box(len, bodyH, w, M.hull, 0, bodyBottom + bodyH/2, 0, g);
+  for(const s of [-1,1]){
+    const top = box(len, 0.9, 0.5, M.hull, 0, bodyBottom+bodyH-0.18, s*(w/2-0.06), g);
+    top.rotation.x = -s*0.6;
+    const bot = box(len, 0.8, 0.5, M.hull, 0, bodyBottom+0.16, s*(w/2-0.06), g);
+    bot.rotation.x = s*0.6;
+  }
+  box(len*0.98, 0.5, w*0.78, M.hullDark, 0, bodyBottom+bodyH+0.2, 0, g);
+  box(len*0.9, 0.09, 0.12, neonMat(0x39f5ff,2.2), 0, bodyBottom+bodyH+0.48, 0, g).castShadow=false;
+  for(const sx of [-0.28,0.28]) box(len*0.2,0.42,w*0.5, M.steelDk, len*sx, bodyBottom+bodyH+0.5, 0, g);
+  const band = box(len*0.94, 1.15, w+0.06, M.trainGlass, 0, bodyBottom+bodyH*0.62, 0, g);
+  band.castShadow=false;
+  const inner = new THREE.MeshStandardMaterial({color:0x0a0f18, emissive:0xfff0cf, emissiveIntensity:3.2, roughness:0.9});
+  box(len*0.9, 0.86, w-0.5, inner, 0, bodyBottom+bodyH*0.62, 0, g).castShadow=false;
+  const mullMat=new THREE.MeshStandardMaterial({color:0x2a3140, roughness:0.5, metalness:0.6});
+  for(let x=-len*0.45; x<=len*0.45; x+=len*0.16){
+    box(0.12,1.2,w+0.1, mullMat, x, bodyBottom+bodyH*0.62, 0, g).castShadow=false;
+  }
+  for(const s of [-1,1]){
+    box(len*0.96, 0.22, 0.06, M.paintMag, 0, bodyBottom+0.95, s*(w/2+0.02), g).castShadow=false;
+    box(len*0.96, 0.09, 0.06, M.paintCyn, 0, bodyBottom+1.22, s*(w/2+0.02), g).castShadow=false;
+    const ug = box(len*0.9, 0.06, 0.12, neonMat(0x7c4dff, 2.0), 0, bodyBottom-0.06, s*(w/2-0.3), g);
+    ug.castShadow=false;
+  }
+  const wheelMat=new THREE.MeshStandardMaterial({color:0x0d0f14, roughness:0.5, metalness:0.7});
+  for(const bx of [-len*0.33, len*0.33]){
+    box(2.6, 0.5, w*0.7, M.hullDark, bx, bodyBottom-0.18, 0, g);
+    const cw=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.30,0.42,16), wheelMat);
+    cw.rotation.x=Math.PI/2; cw.position.set(bx, railTop+0.30, 0); cw.castShadow=true; g.add(cw);
+    for(const s of [-1,1]){
+      const gw=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.34,14), wheelMat);
+      gw.rotation.x=Math.PI/2; gw.position.set(bx+(bx<0?-0.9:0.9), railTop+0.55, s*2.0); g.add(gw);
+    }
+  }
+  if(isHead){
+    for(const s of [-1,1]){
+      const hl=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,10),
+        new THREE.MeshStandardMaterial({color:0x000000, emissive:0xffffff, emissiveIntensity:5.0}));
+      hl.position.set(len/2+0.02, bodyBottom+0.9, s*1.0); g.add(hl);
+      const sp=glowSprite('c', 7.0, 0.95); sp.position.set(len/2+0.6, bodyBottom+0.9, s*1.0); g.add(sp);
+    }
+    const beamLight=new THREE.SpotLight(0xbfe9ff, 55, 62, 0.42, 0.55, 1.6);
+    beamLight.position.set(len/2, bodyBottom+0.9, 0);
+    const tgt=new THREE.Object3D(); tgt.position.set(len/2+34, bodyBottom-3.5, 0);
+    g.add(tgt); beamLight.target=tgt; g.add(beamLight);
+    g.userData.headlight=beamLight;
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(w*0.52, 20, 16), M.hull);
+    nose.scale.set(1.5, 0.95, 1.0);
+    nose.position.set(len/2-0.2, bodyBottom+bodyH*0.5, 0);
+    nose.castShadow=true; g.add(nose);
+    const ws=new THREE.Mesh(new THREE.SphereGeometry(w*0.5, 20, 14, 0, Math.PI*2, 0, Math.PI*0.55), M.trainGlass);
+    ws.scale.set(1.35,0.95,0.96);
+    ws.position.set(len/2+0.05, bodyBottom+bodyH*0.62, 0);
+    ws.rotation.z=-0.5; g.add(ws);
+    box(0.1,0.16,w*0.7, neonMat(0x39f5ff,3.0), len/2+0.72, bodyBottom+0.42, 0, g).castShadow=false;
+    const ng=glowSprite('c', 4.5, 0.55); ng.position.set(len/2+1.0, bodyBottom+0.5, 0); g.add(ng);
+  } else {
+    for(const s of [-1,1]){
+      const tl=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10),
+        new THREE.MeshStandardMaterial({color:0x000000, emissive:0xff2b2b, emissiveIntensity:4.0}));
+      tl.position.set(-len/2-0.02, bodyBottom+1.0, s*1.0); g.add(tl);
+      const sp=glowSprite('m', 3.4, 0.7); sp.position.set(-len/2-0.5, bodyBottom+1.0, s*1.0); g.add(sp);
+    }
+    box(0.7, bodyH*0.9, w*0.92, M.hull, -len/2-0.1, bodyBottom+bodyH*0.5, 0, g);
+  }
+  const dest=new THREE.Mesh(new THREE.PlaneGeometry(4.6,0.8),
+    new THREE.MeshBasicMaterial({map:TEX.bannerA, transparent:true, side:THREE.DoubleSide, depthWrite:false}));
+  dest.position.set(0, bodyBottom+bodyH-0.55, w/2+0.05); g.add(dest);
+  return g;
+}
+const carA = buildCar(L.carLen, true);
+const carB = buildCar(L.carLen, false);
+trainRoot.add(carA, carB);
+cars.push(carA, carB);
+const bellows = new THREE.Group(); trainRoot.add(bellows);
+const bellowsMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(L.carW*0.44, L.carW*0.44, 1.0, 14, 1, true),
+  new THREE.MeshStandardMaterial({color:0x191d27, roughness:0.85, metalness:0.2, side:THREE.DoubleSide}));
+bellowsMesh.rotation.z=Math.PI/2;
+bellows.add(bellowsMesh);
+for(let i=0;i<5;i++){
+  const rib=new THREE.Mesh(new THREE.TorusGeometry(L.carW*0.45,0.055,6,16), M.steelDk);
+  rib.rotation.y=Math.PI/2; rib.position.x=-0.42+i*0.21; bellows.add(rib);
+}
+
+/* ===== 12. ENVIRONMENT (PMREM night-neon equirect) ===== */
+{
+  const W=1024, H=512, [c,g]=cv(W,H);
+  const sky=g.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,'#04060d'); sky.addColorStop(0.52,'#0a1226');
+  sky.addColorStop(0.62,'#1a2440'); sky.addColorStop(0.72,'#232a4a'); sky.addColorStop(1,'#05070d');
+  g.fillStyle=sky; g.fillRect(0,0,W,H);
+  for(let i=0;i<120;i++){ // city glow blobs on the horizon
+    const x=rnd()*W, y=H*0.55+rnd()*H*0.16, r=14+rnd()*70;
+    const col=[ '57,245,255','255,47,160','255,176,32','124,77,255' ][(rnd()*4)|0];
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,`rgba(${col},${0.10+rnd()*0.22})`); gr.addColorStop(1,`rgba(${col},0)`);
+    g.fillStyle=gr; g.beginPath(); g.arc(x,y,r,0,6.2832); g.fill();
+  }
+  for(let i=0;i<70;i++){ // building silhouettes
+    const w=8+rnd()*30, h=20+rnd()*110, x=rnd()*W;
+    g.fillStyle=`rgba(4,6,12,${0.55+rnd()*0.4})`;
+    g.fillRect(x, H*0.70-h, w, h);
+    g.fillStyle='rgba(150,200,255,0.10)';
+    for(let wy=H*0.70-h+4; wy<H*0.70-4; wy+=7)
+      for(let wx=x+2; wx<x+w-2; wx+=6)
+        if(rnd()<0.3) g.fillRect(wx,wy,2,3);
+  }
+  const envTex=new THREE.CanvasTexture(c);
+  envTex.mapping=THREE.EquirectangularReflectionMapping;
+  envTex.colorSpace=THREE.SRGBColorSpace;
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromEquirectangular(envTex).texture;
+  pmrem.dispose();
+  scene.background=envTex;
+  scene.backgroundIntensity=0.55;
+}
+
+/* ===== 13. RAIN ===== */
+const state = { rain:0.70, speed:1.0, paused:false, trainX:14 };
+const WIND = 0.17;
+const RAIN_MAX = 5200;
+const RF = { x:130, z:80, yTop:74, yBot:-2 };
+const rainGeo = new THREE.BufferGeometry();
+const rainPos = new Float32Array(RAIN_MAX*3);
+const rainVel = new Float32Array(RAIN_MAX);
+for(let i=0;i<RAIN_MAX;i++){
+  rainPos[i*3]=(rnd()*2-1)*RF.x; rainPos[i*3+1]=RF.yBot+rnd()*(RF.yTop-RF.yBot); rainPos[i*3+2]=(rnd()*2-1)*RF.z;
+  rainVel[i]=26+rnd()*20;
+}
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos,3));
+const rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({
+  color:0xa8ccf0, size:0.48, transparent:true, opacity:0.62, depthWrite:false, sizeAttenuation:true }));
+rainPts.frustumCulled=false; scene.add(rainPts);
+
+const STREAK_MAX = 900;
+const streakGeo = new THREE.PlaneGeometry(0.13, 3.6);
+const streakMat = new THREE.MeshBasicMaterial({ map:TEX.streak, transparent:true, opacity:0.68,
+  depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide });
+const streaks = new THREE.InstancedMesh(streakGeo, streakMat, STREAK_MAX);
+streaks.frustumCulled=false; scene.add(streaks);
+const streakData = [];
+for(let i=0;i<STREAK_MAX;i++){
+  streakData.push({ x:(rnd()*2-1)*RF.x, y:RF.yBot+rnd()*(RF.yTop-RF.yBot), z:(rnd()*2-1)*RF.z,
+    v:40+rnd()*26, len:0.7+rnd()*0.8 });
+}
+const dummy = new THREE.Object3D();
+const TILT = Math.atan(WIND);
+
+const SPL_MAX = 700;
+const splGeo = new THREE.BufferGeometry();
+const splPos = new Float32Array(SPL_MAX*3);
+for(let i=0;i<SPL_MAX;i++){
+  splPos[i*3]=(rnd()*2-1)*L.groundHalf; splPos[i*3+1]=L.streetY+0.05; splPos[i*3+2]=(rnd()*2-1)*(L.roadHalf+8);
+}
+splGeo.setAttribute('position', new THREE.BufferAttribute(splPos,3));
+const splMat = new THREE.PointsMaterial({ color:0x8fb8dd, size:0.5, transparent:true,
+  opacity:0.4, depthWrite:false, blending:THREE.AdditiveBlending });
+const splashes = new THREE.Points(splGeo, splMat);
+splashes.frustumCulled=false; scene.add(splashes);
+
+/* ===== 14. HUD ===== */
+const $ = id => document.getElementById(id);
+const uiRain=$('rain'), uiRainVal=$('rainVal'), uiSpd=$('spd'), uiSpdVal=$('spdVal');
+const btnPause=$('pause'), btnView=$('view'), rTrain=$('rTrain'), rFps=$('rFps');
+function syncRainUI(){ uiRain.value=state.rain; uiRainVal.textContent=state.rain.toFixed(2); }
+function syncSpdUI(){ uiSpd.value=state.speed; uiSpdVal.textContent=state.speed.toFixed(2)+'×'; }
+uiRain.addEventListener('input', ()=>{ state.rain=parseFloat(uiRain.value); syncRainUI(); });
+uiSpd.addEventListener('input', ()=>{ state.speed=parseFloat(uiSpd.value); syncSpdUI(); });
+btnPause.addEventListener('click', ()=>{ state.paused=!state.paused;
+  btnPause.textContent = state.paused ? '▶ Resume' : '⏸ Pause'; });
+btnView.addEventListener('click', ()=>{ camera.position.copy(CAM_HOME); controls.target.copy(TGT_HOME); controls.update(); });
+addEventListener('keydown', e=>{
+  if(e.code==='Space'){ e.preventDefault(); btnPause.click(); }
+  if(e.code==='KeyR'){ state.rain=0.7; syncRainUI(); }
+});
+syncRainUI(); syncSpdUI();
+
+/* ===== 15. ANIMATION ===== */
+let simT = 0, fpsT = 0, fpsN = 0, fps = 0;
+const carOff = (L.carLen + L.gap)/2;
+carA.position.x =  carOff;
+carB.position.x = -carOff;
+bellows.position.y = railTop + 0.62 + 1.3;
+
+function applyRain(){
+  const r = state.rain;
+  rainGeo.setDrawRange(0, Math.floor(RAIN_MAX*r));
+  streaks.count = Math.min(STREAK_MAX, Math.floor(STREAK_MAX*r));
+  splGeo.setDrawRange(0, Math.floor(SPL_MAX*r));
+  splMat.opacity = 0.18 + 0.42*r;
+  M.asphalt.roughness = 0.95 - 0.58*r;
+  M.asphalt.metalness  = 0.30 + 0.34*r;
+  M.asphalt.envMapIntensity = 0.7 + 1.2*r;
+  puddleMat.roughness = 0.06 - 0.035*r;
+  puddleMat.opacity   = 0.72 + 0.24*r;
+  scene.fog.density   = 0.0085 + 0.0075*r;
+  scene.environmentIntensity = 0.65 + 0.45*r;
+}
+applyRain();
+
+function step(dt){
+  simT += dt;
+  // --- train glide ---
+  if(!state.paused){
+    const v = 26*state.speed;
+    state.trainX += v*dt;
+    if(state.trainX > L.trackEnd) state.trainX = -L.trackEnd;
+  }
+  trainRoot.position.x = state.trainX;
+  trainRoot.position.y = 0.03*Math.sin(simT*1.7) + 0.018*Math.sin(simT*3.1);
+  trainRoot.rotation.z = 0.004*Math.sin(simT*1.1);
+  trainRoot.rotation.x = 0.003*Math.sin(simT*2.3+1.0);
+  // --- rain fall ---
+  const nRain = rainGeo.drawRange.count;
+  for(let i=0;i<nRain;i++){
+    const i3=i*3;
+    rainPos[i3+1] -= rainVel[i]*dt;
+    rainPos[i3]   += WIND*rainVel[i]*dt;
+    if(rainPos[i3+1] < RF.yBot){
+      rainPos[i3+1] = RF.yTop;
+      rainPos[i3]   = (Math.random()*2-1)*RF.x;
+      rainPos[i3+2] = (Math.random()*2-1)*RF.z;
+    }
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+  const nStreak = streaks.count;
+  for(let i=0;i<nStreak;i++){
+    const s=streakData[i];
+    s.y -= s.v*dt; s.x += WIND*s.v*dt;
+    if(s.y < RF.yBot){ s.y = RF.yTop; s.x=(Math.random()*2-1)*RF.x; s.z=(Math.random()*2-1)*RF.z; }
+    dummy.position.set(s.x, s.y, s.z);
+    dummy.quaternion.copy(camera.quaternion);
+    dummy.rotateX(TILT);
+    dummy.scale.set(1, s.len, 1);
+    dummy.updateMatrix();
+    streaks.setMatrixAt(i, dummy.matrix);
+  }
+  streaks.instanceMatrix.needsUpdate = true;
+  // --- splashes ---
+  const nSpl = splGeo.drawRange.count;
+  if(nSpl>0 && Math.random()<0.5){
+    const i=((Math.random()*nSpl)|0)*3;
+    splPos[i+1] = L.streetY + 0.04 + Math.random()*0.1;
+    splGeo.attributes.position.needsUpdate = true;
+  }
+  // --- neon flicker ---
+  for(const f of flickers){
+    if(f.mat){
+      const s = Math.sin(simT*f.sp + f.ph);
+      let k = 1 + f.amt*s;
+      if(s > 0.96) k *= 0.35 + 0.65*Math.random();   // occasional hard flicker
+      f.mat.emissiveIntensity = f.base*k;
+    } else if(f.obj){
+      f.obj.material.opacity = f.base*(1 - f.amt*(0.5+0.5*Math.sin(simT*f.sp+f.ph)));
+    }
+  }
+  for(const a of accents){
+    a.light.intensity = a.base*(1 + 0.14*Math.sin(simT*a.spd + a.phase));
+  }
+  for(const h of hangings){
+    const s = Math.sin(simT*h.sp + h.ph)*h.amp;
+    if(h.isBanner){ h.group.rotation.z = s; }
+    else { h.panel.rotation.z = s*2.2; h.group.position.x += 0; }
+  }
+  for(const hp of holos){ hp.panel.rotation.y = simT*0.7 + hp.ph; }
+  // --- puddle shimmer ---
+  puddleMat.envMapIntensity = 1.0 + 0.5*Math.sin(simT*0.9);
+}
+
+const clock = new THREE.Clock();
+let firstFrame = true;
+function frame(){
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  step(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  fpsN++; fpsT += dt;
+  if(fpsT >= 0.5){ fps = Math.round(fpsN/fpsT); fpsN=0; fpsT=0;
+    rFps.textContent = `fps ${fps} · draws ${renderer.info.render.calls}`;
+  }
+  const kmh = (state.paused?0:26*state.speed*3.6);
+  rTrain.textContent = `pos ${state.trainX.toFixed(1)} m · ${kmh.toFixed(0)} km/h`;
+  if(firstFrame){ firstFrame=false; window.__SCENE_READY__ = true; }
+}
+frame();
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ===== 16. HEADLESS HOOKS ===== */
+window.__setCam = (px,py,pz,tx,ty,tz)=>{
+  camera.position.set(px,py,pz);
+  controls.target.set(tx,ty,tz);
+  controls.update();
+};
+window.__setState = (o)=>{
+  if(o.rain!=null)  state.rain  = o.rain;
+  if(o.speed!=null) state.speed = o.speed;
+  if(o.paused!=null)state.paused= o.paused;
+  if(o.trainX!=null)state.trainX= o.trainX;
+  syncRainUI(); syncSpdUI(); applyRain();
+  btnPause.textContent = state.paused ? '▶ Resume' : '⏸ Pause';
+};
+window.__setTime = (t)=>{ simT = t; };
+window.__advance = (n=1, dt=1/60)=>{
+  for(let i=0;i<n;i++){ step(dt); }
+  controls.update();
+  renderer.render(scene, camera);
+};
+</script>
+</body>
+</html>

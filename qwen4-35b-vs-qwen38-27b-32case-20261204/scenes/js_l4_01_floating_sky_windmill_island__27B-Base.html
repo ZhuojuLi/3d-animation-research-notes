@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Floating Sky-Island Windmill Workshop</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1220; }
+  #c { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: fixed; top: 14px; left: 14px; z-index: 10;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #f4f7ff; user-select: none;
+  }
+  .panel {
+    background: rgba(14, 20, 34, 0.62);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px;
+    padding: 12px 14px;
+    width: 232px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+  }
+  .panel h1 { font-size: 13px; margin: 0 0 10px; font-weight: 600; letter-spacing: .3px; opacity: .95; }
+  .row { margin-bottom: 10px; }
+  label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; opacity: .9; }
+  label span { font-variant-numeric: tabular-nums; font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: #5aa9ff; cursor: pointer; }
+  button {
+    width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px; background: rgba(255,255,255,0.10); color: #f4f7ff;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
+  }
+  button:hover { background: rgba(255,255,255,0.2); }
+  .hint { font-size: 10.5px; opacity: .55; margin-top: 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="panel">
+    <h1>🏝️ Sky-Island Workshop</h1>
+    <div class="row">
+      <label>Wind Speed <span id="windVal">50</span></label>
+      <input type="range" id="wind" min="0" max="100" value="50" />
+    </div>
+    <div class="row">
+      <button id="lightToggle">☀️ Day</button>
+    </div>
+    <div class="hint">Drag to orbit · scroll to zoom.<br>Sails, waterfall, smoke &amp; skiff are live.</div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------------------------------------------------------------------------
+// Renderer / scene / camera / controls
+// ---------------------------------------------------------------------------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe4f2, 45, 170);
+scene.background = new THREE.Color(0xcfe4f2);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
+camera.position.set(16.5, 8, 20);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.5, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 8;
+controls.maxDistance = 60;
+controls.maxPolarAngle = Math.PI * 0.86;
+controls.update();
+
+// ---------------------------------------------------------------------------
+// Lights
+// ---------------------------------------------------------------------------
+const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x5c6b45, 0.75);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff3dc, 1.9);
+sun.position.set(20, 28, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 90;
+sun.shadow.camera.left = -24;
+sun.shadow.camera.right = 24;
+sun.shadow.camera.top = 24;
+sun.shadow.camera.bottom = -24;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+scene.add(sun.target);
+
+const fill = new THREE.DirectionalLight(0x88b0ff, 0.4);
+fill.position.set(-16, 10, -12);
+scene.add(fill);
+
+// Upward "bounce" light so the tapered rocky underside isn't a black void
+const bounce = new THREE.DirectionalLight(0x9db8d8, 0.85);
+bounce.position.set(0, -30, 8);
+scene.add(bounce);
+
+// Warm "glow" point light (chimney / hearth) — boosted at sunset.
+const glow = new THREE.PointLight(0xffd9a0, 4, 14, 2);
+glow.position.set(4.2, 4.6, 2.6);
+scene.add(glow);
+
+// ---------------------------------------------------------------------------
+// Sky dome (gradient) — rebuilt on Day/Sunset toggle
+// ---------------------------------------------------------------------------
+function makeSkyTexture(top, mid, bottom) {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, top);
+  grad.addColorStop(0.55, mid);
+  grad.addColorStop(1.0, bottom);
+  g.fillStyle = grad; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const skyMat = new THREE.MeshBasicMaterial({
+  map: makeSkyTexture('#3a76d0', '#7fb4e8', '#eaf4ff'),
+  side: THREE.BackSide, fog: false, depthWrite: false
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 16), skyMat);
+sky.renderOrder = -1;
+scene.add(sky);
+
+// ---------------------------------------------------------------------------
+// Procedural PBR / Canvas textures
+// ---------------------------------------------------------------------------
+function tex(c, srgb = true, repeat) {
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+
+function makeRockTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
+  const g = c.getContext('2d');
+  const bands = ['#7d6c58', '#8d7c64', '#71634f', '#82715d', '#93816a', '#7a6a55'];
+  const n = 14, bh = 512 / n;
+  for (let i = 0; i < n; i++) { g.fillStyle = bands[i % bands.length]; g.fillRect(0, i * bh, 256, bh + 1); }
+  g.strokeStyle = 'rgba(38,30,22,0.45)'; g.lineWidth = 2;
+  for (let i = 1; i < n; i++) { g.beginPath(); g.moveTo(0, i * bh); g.lineTo(256, i * bh); g.stroke(); }
+  for (let i = 0; i < 5200; i++) {
+    const x = Math.random() * 256, y = Math.random() * 512, a = Math.random() * 0.22;
+    const warm = Math.random() < 0.5;
+    g.fillStyle = `rgba(${warm ? 235 : 20},${60 + Math.random() * 80},${40 + Math.random() * 60},${a})`;
+    g.fillRect(x, y, 2, 2);
+  }
+  return tex(c, true, [3, 2]);
+}
+function makeGrassTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#39732c'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256;
+    g.fillStyle = `rgba(${18 + Math.random() * 32},${78 + Math.random() * 50},${20 + Math.random() * 22},0.6)`;
+    g.fillRect(x, y, 2, 3);
+  }
+  return tex(c, true, [6, 6]);
+}
+function makeWoodTexture(base = '#8a5a2b') {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x += 7) {
+    g.strokeStyle = `rgba(58,34,14,${0.15 + Math.random() * 0.25})`;
+    g.lineWidth = 2 + Math.random() * 2;
+    g.beginPath(); g.moveTo(x + Math.random() * 4, 0); g.lineTo(x + (Math.random() * 10 - 5), 256); g.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    g.fillStyle = 'rgba(48,28,12,0.4)';
+    g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 3 + Math.random() * 6, 0, 7); g.fill();
+  }
+  return tex(c, true, [1, 1]);
+}
+function makeStoneTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#9a938a'; g.fillRect(0, 0, 256, 256);
+  const rows = 8, cols = 4, bh = 256 / rows, bw = 256 / cols;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (bw / 2);
+    for (let ci = -1; ci < cols; ci++) {
+      const x = ci * bw + off, s = 138 + Math.random() * 60;
+      g.fillStyle = `rgb(${s},${s - 6},${s - 16})`;
+      g.fillRect(x + 3, r * bh + 3, bw - 6, bh - 6);
+    }
+  }
+  g.strokeStyle = 'rgba(58,54,48,0.5)'; g.lineWidth = 3;
+  for (let r = 0; r <= rows; r++) { g.beginPath(); g.moveTo(0, r * bh); g.lineTo(256, r * bh); g.stroke(); }
+  return tex(c, true, [2, 2]);
+}
+function makeSailTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#efe8d4'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = 'rgba(120,100,70,0.5)'; g.lineWidth = 5;
+  const step = 30;
+  for (let i = -256; i < 512; i += step) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke();
+    g.beginPath(); g.moveTo(i, 256); g.lineTo(i + 256, 0); g.stroke();
+  }
+  g.strokeStyle = '#6b5a3a'; g.lineWidth = 16; g.strokeRect(0, 0, 256, 256);
+  return tex(c, true, [1, 1]);
+}
+function makeWaterTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#c8ecff'); grad.addColorStop(1, '#7fc0ee');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 256);
+  for (let i = 0; i < 46; i++) {
+    const x = Math.random() * 128;
+    g.strokeStyle = `rgba(255,255,255,${0.1 + Math.random() * 0.35})`;
+    g.lineWidth = 1 + Math.random() * 3;
+    g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, 90, x - 8, 170, x + 4, 256); g.stroke();
+  }
+  const t = tex(c, true, [1, 2]);
+  return t;
+}
+function makePuffTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(255,255,255,1)');
+  grad.addColorStop(0.5, 'rgba(255,255,255,0.65)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const puffTex = makePuffTexture();
+const rockTex = makeRockTexture();
+const grassTex = makeGrassTexture();
+const woodTex = makeWoodTexture();
+const stoneTex = makeStoneTexture();
+const sailTex = makeSailTexture();
+const waterTex = makeWaterTexture();
+
+// ---------------------------------------------------------------------------
+// Materials
+// ---------------------------------------------------------------------------
+const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.96, metalness: 0.0 });
+const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide });
+const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82, metalness: 0.0 });
+const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9, metalness: 0.0 });
+const darkWoodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture('#5a3a1c'), roughness: 0.85 });
+const canvasMat = new THREE.MeshStandardMaterial({
+  map: sailTex, transparent: true, side: THREE.DoubleSide, roughness: 1.0,
+  alphaTest: 0.05
+});
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f9a3a, roughness: 1.0, flatShading: true });
+const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x63b04a, roughness: 1.0, flatShading: true });
+const waterMat = new THREE.MeshStandardMaterial({
+  map: waterTex, transparent: true, opacity: 0.85, roughness: 0.25, metalness: 0.15,
+  emissive: 0x3a7fae, emissiveIntensity: 0.35, side: THREE.DoubleSide
+});
+const poolMat = new THREE.MeshStandardMaterial({
+  color: 0x6fb7e8, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85,
+  emissive: 0x1e4a6a, emissiveIntensity: 0.3
+});
+const windowMat = new THREE.MeshStandardMaterial({
+  color: 0x3a2a1a, emissive: 0xffc875, emissiveIntensity: 1.6, roughness: 0.4
+});
+
+const TOP_Y = 1.8; // grass surface height objects rest on
+
+function shadowed(m, cast = true, receive = true) { m.castShadow = cast; m.receiveShadow = receive; return m; }
+
+// ---------------------------------------------------------------------------
+// ISLAND: stratified rock (tapered underside) + terraced grass top
+// ---------------------------------------------------------------------------
+const island = new THREE.Group();
+scene.add(island);
+
+// Rock body (tapered, point down)
+const rockProfile = [
+  new THREE.Vector2(0.25, -14.0),
+  new THREE.Vector2(1.0, -11.5),
+  new THREE.Vector2(2.4, -8.5),
+  new THREE.Vector2(4.2, -5.0),
+  new THREE.Vector2(6.0, -2.0),
+  new THREE.Vector2(7.2, 0.6),
+  new THREE.Vector2(8.0, 1.4)
+];
+const rockGeo = new THREE.LatheGeometry(rockProfile, 64);
+{
+  const p = rockGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const len = Math.hypot(x, z);
+    if (len > 0.05) {
+      const a = Math.atan2(z, x);
+      const n = Math.sin(a * 5 + y * 0.7) * 0.28 + Math.sin(a * 11 - y * 1.3) * 0.13;
+      const r = len * (1 + n * 0.14);
+      p.setXYZ(i, Math.cos(a) * r, y, Math.sin(a) * r);
+    }
+  }
+  rockGeo.computeVertexNormals();
+}
+island.add(shadowed(new THREE.Mesh(rockGeo, rockMat)));
+
+// Grass top (domed, terraced, overhangs rock rim)
+const grassProfile = [
+  new THREE.Vector2(0.0, 2.0),
+  new THREE.Vector2(2.5, 1.95),
+  new THREE.Vector2(5.0, 1.9),
+  new THREE.Vector2(6.8, 1.75),
+  new THREE.Vector2(7.8, 1.6),
+  new THREE.Vector2(8.3, 1.45),
+  new THREE.Vector2(8.3, 1.18),
+  new THREE.Vector2(7.9, 1.05)
+];
+// grassMat is DoubleSide: the lathe top's normals face down, so it renders as a
+// back face from above — the shader flips its normal, giving correct green top
+// lighting while the same mesh still reads as solid grass lip from low angles.
+island.add(shadowed(new THREE.Mesh(new THREE.LatheGeometry(grassProfile, 64), grassMat)));
+
+// Dangling root vines
+const vineMat = new THREE.MeshStandardMaterial({ color: 0x6b5636, roughness: 1.0 });
+function addVine(angle, len, sway) {
+  const r0 = 7.4, topY = 0.4;
+  const pts = [
+    new THREE.Vector3(Math.cos(angle) * r0, topY, Math.sin(angle) * r0),
+    new THREE.Vector3(Math.cos(angle) * (r0 + 0.7), topY - len * 0.4, Math.sin(angle) * (r0 + 0.7)),
+    new THREE.Vector3(Math.cos(angle + sway) * (r0 + 0.1), topY - len * 0.75, Math.sin(angle + sway) * (r0 + 0.1)),
+    new THREE.Vector3(Math.cos(angle + sway * 1.6) * (r0 - 0.6), topY - len, Math.sin(angle + sway * 1.6) * (r0 - 0.6))
+  ];
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const mesh = shadowed(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.09, 6), vineMat));
+  island.add(mesh);
+}
+[ [Math.PI, 7.5, 0.3], [2.3, 8.5, -0.4], [3.4, 7.0, 0.35], [0.9, 8.0, -0.3], [1.9, 7.5, 0.25], [2.9, 8.0, -0.3] ]
+  .forEach(v => addVine(v[0], v[1], v[2]));
+
+// Trees, rocks, grass tufts for lushness
+function addTree(x, z, s) {
+  const g = new THREE.Group();
+  g.add(shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 0.9 * s, 8), woodMat)).translateY(0.45 * s));
+  const c1 = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.95 * s, 1.5 * s, 9), leafMat)); c1.position.y = 1.5 * s;
+  const c2 = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.72 * s, 1.2 * s, 9), leafMat2)); c2.position.y = 2.35 * s;
+  g.add(c1); g.add(c2);
+  g.position.set(x, TOP_Y, z);
+  scene.add(g);
+}
+function addRock(x, z, s) {
+  const m = shadowed(new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rockMat));
+  m.position.set(x, TOP_Y + s * 0.35, z);
+  m.rotation.set(Math.random(), Math.random(), Math.random());
+  scene.add(m);
+}
+function addTuft(x, z) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.4, 5), leafMat2);
+  m.position.set(x, TOP_Y + 0.16, z);
+  m.scale.y = 0.8 + Math.random() * 0.6;
+  scene.add(m);
+}
+addTree(1.0, 4.5, 1.0);
+addTree(-5.0, 1.2, 0.9);
+addTree(0.6, -4.6, 1.1);
+addRock(4.6, -3.4, 0.5);
+addRock(-4.6, -4.4, 0.42);
+for (let i = 0; i < 26; i++) {
+  const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 5.4;
+  addTuft(Math.cos(a) * r, Math.sin(a) * r);
+}
+
+// ---------------------------------------------------------------------------
+// WINDMILL: stone base + timber tower + cap, 4 lattice sails, exposed gear shaft
+// ---------------------------------------------------------------------------
+const windmill = new THREE.Group();
+windmill.position.set(-3.0, TOP_Y - 0.12, -2.0);
+windmill.rotation.y = 0.6;
+scene.add(windmill);
+
+windmill.add(shadowed(new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.1, 2.3, 14), stoneMat)).translateY(1.15));
+windmill.add(shadowed(new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.55, 5.3, 12), woodMat)).translateY(2.3 + 2.65));
+const cap = shadowed(new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.9, 4), darkWoodMat));
+cap.position.y = 7.6 + 0.95; cap.rotation.y = Math.PI / 4;
+windmill.add(cap);
+// door
+const door = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.12), darkWoodMat);
+door.position.set(0, 0.85, 1.85); windmill.add(door);
+
+// Sail assembly
+const sailGroup = new THREE.Group();
+sailGroup.position.set(0, 8.4, 1.5);
+windmill.add(sailGroup);
+
+const sailSpin = new THREE.Group();
+sailGroup.add(sailSpin);
+
+// hub cap
+const hub = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 12), woodMat));
+hub.rotation.x = Math.PI / 2; sailSpin.add(hub);
+
+// gear (teeth) + shaft
+function makeGear(radius, thick, teeth) {
+  const g = new THREE.Group();
+  const body = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, thick, 20), darkWoodMat));
+  body.rotation.x = Math.PI / 2; g.add(body);
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const tooth = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, thick), darkWoodMat));
+    tooth.position.set(Math.cos(a) * (radius + 0.07), Math.sin(a) * (radius + 0.07), 0);
+    tooth.rotation.z = a;
+    g.add(tooth);
+  }
+  return g;
+}
+const gear = makeGear(0.5, 0.22, 9);
+gear.position.z = -0.95; sailSpin.add(gear);
+const shaft = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.9, 10), woodMat));
+shaft.rotation.x = Math.PI / 2; shaft.position.z = -0.15; sailSpin.add(shaft);
+
+// four lattice sails
+const L = 3.2;
+function makeBlade() {
+  const b = new THREE.Group();
+  const spar = shadowed(new THREE.Mesh(new THREE.BoxGeometry(L, 0.16, 0.14), darkWoodMat));
+  spar.position.x = 0.4 + L / 2; b.add(spar);
+  const cross = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.16), darkWoodMat));
+  cross.position.x = L - 0.35; b.add(cross);
+  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.7, 0.82), canvasMat);
+  canvas.position.set(0.6 + (L - 0.7) / 2, 0, -0.08);
+  canvas.castShadow = false;
+  b.add(canvas);
+  return b;
+}
+for (let i = 0; i < 4; i++) {
+  const blade = makeBlade();
+  blade.rotation.z = i * Math.PI / 2;
+  sailSpin.add(blade);
+}
+
+// ---------------------------------------------------------------------------
+// WATERMILL COTTAGE: stone walls, hip roof, glowing windows, chimney smoke
+// ---------------------------------------------------------------------------
+const cottage = new THREE.Group();
+cottage.position.set(3.2, TOP_Y - 0.1, 2.0);
+cottage.rotation.y = -0.3;
+scene.add(cottage);
+
+cottage.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.4, 2.6), stoneMat)).translateY(1.2));
+const roof = shadowed(new THREE.Mesh(new THREE.ConeGeometry(2.45, 1.7, 4), darkWoodMat));
+roof.position.y = 2.4 + 0.85; roof.rotation.y = Math.PI / 4;
+cottage.add(roof);
+const chimney = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.5, 0.5), stoneMat));
+chimney.position.set(1.0, 3.4, 0.6); cottage.add(chimney);
+// windows (glowing)
+function addWindow(x, y, z, ry) {
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), windowMat);
+  w.position.set(x, y, z); w.rotation.y = ry; cottage.add(w);
+}
+addWindow(0, 1.3, 1.31, 0);
+addWindow(1.51, 1.3, 0.3, Math.PI / 2);
+addWindow(-1.51, 1.3, -0.2, -Math.PI / 2);
+// door
+const cdoor = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.2), darkWoodMat);
+cdoor.position.set(-0.7, 0.62, 1.32); cottage.add(cdoor);
+
+// ---------------------------------------------------------------------------
+// WATERFALL: lip pool + cascading sheet + mist
+// ---------------------------------------------------------------------------
+const pool = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 1.5), poolMat), false, true);
+pool.position.set(7.0, TOP_Y - 0.05, 2.95);
+scene.add(pool);
+
+const wfAngle = Math.atan2(3.0, 7.1);
+const waterfall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 7.4, 0.3), waterMat);
+waterfall.position.set(7.1, -1.85, 3.0);
+waterfall.rotation.y = wfAngle;
+scene.add(waterfall);
+
+// white foam where the sheet spills over the lip
+const foamMat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0.55, depthWrite: false, color: 0xffffff });
+const foam = new THREE.Sprite(foamMat);
+foam.scale.set(3.4, 1.5, 1);
+foam.position.set(7.35, 1.7, 3.35);
+scene.add(foam);
+
+// a thin feeding stream across the grass to the lip
+const stream = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 3.4), poolMat);
+stream.position.set(6.0, TOP_Y - 0.03, 1.55);
+stream.rotation.y = 0.62;
+scene.add(stream);
+
+// ---------------------------------------------------------------------------
+// PIER + tethered SKY-SKIFF over the abyss
+// ---------------------------------------------------------------------------
+const pier = new THREE.Group();
+pier.position.set(-5.5, 0, 0);
+scene.add(pier);
+const deck = shadowed(new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.28, 4.6), woodMat));
+deck.position.set(0, TOP_Y - 0.12, 5.0); pier.add(deck);
+for (let i = 0; i < 3; i++) {
+  const post = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.2, 8), darkWoodMat));
+  post.position.set(-0.75 + i * 0.75, TOP_Y - 1.75, 6.9); pier.add(post);
+}
+// railings
+const railL = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 3.6), darkWoodMat));
+railL.position.set(-0.9, TOP_Y + 0.2, 4.9); pier.add(railL);
+const railR = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 3.6), darkWoodMat));
+railR.position.set(0.9, TOP_Y + 0.2, 4.9); pier.add(railR);
+
+const pierEnd = new THREE.Vector3(-5.5, TOP_Y, 7.0); // fixed rope anchor (world)
+
+// sky-skiff
+const skiff = new THREE.Group();
+const skiffBaseY = TOP_Y - 0.5;
+skiff.position.set(-5.8, skiffBaseY, 9.4);
+scene.add(skiff);
+const hull = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.4, 2.4), woodMat));
+skiff.add(hull);
+const deckTop = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.1, 2.0), darkWoodMat);
+deckTop.position.y = 0.24; skiff.add(deckTop);
+const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8), darkWoodMat));
+mast.position.set(0, 1.0, 0); skiff.add(mast);
+const sailGeo = new THREE.BufferGeometry();
+sailGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+  0.05, 0.4, 0.0, 0.05, 1.7, 0.0, 0.9, 1.0, 0.0
+], 3));
+sailGeo.computeVertexNormals();
+const sail = new THREE.Mesh(sailGeo, canvasMat);
+skiff.add(sail);
+const skiffAttach = new THREE.Vector3(0, 0.45, -1.1); // rope attach (skiff local)
+
+// rope (line, updated each frame)
+const ropeGeo = new THREE.BufferGeometry();
+const ropePos = new Float32Array([pierEnd.x, pierEnd.y, pierEnd.z, skiff.position.x, skiff.position.y + 0.45, skiff.position.z - 1.1]);
+ropeGeo.setAttribute('position', new THREE.BufferAttribute(ropePos, 3));
+const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0x6b5233 }));
+scene.add(rope);
+
+// ---------------------------------------------------------------------------
+// CLOUDS (drifting soft sprites)
+// ---------------------------------------------------------------------------
+const clouds = [];
+function makeCloud() {
+  const grp = new THREE.Group();
+  const count = 4 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < count; i++) {
+    const mat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0.85, depthWrite: false });
+    const s = new THREE.Sprite(mat);
+    const base = 3.0 + Math.random() * 2.6;
+    s.scale.set(base, base * 0.72, 1);
+    s.position.set((i - count / 2) * 2.4 + Math.random() * 1.5, Math.random() * 1.2, Math.random() * 2.5 - 1.2);
+    grp.add(s);
+  }
+  return grp;
+}
+for (let i = 0; i < 7; i++) {
+  const c = makeCloud();
+  c.position.set(-45 + Math.random() * 90, -9 + Math.random() * 15, -24 + Math.random() * 30);
+  c.userData.speed = 0.6 + Math.random() * 1.2;
+  c.userData.max = 50; c.userData.min = -50;
+  scene.add(c); clouds.push(c);
+}
+
+// ---------------------------------------------------------------------------
+// SMOKE (chimney) and MIST (waterfall base) sprite systems
+// ---------------------------------------------------------------------------
+const smoke = [];
+const smokeBase = new THREE.Vector3(4.2, 5.6, 2.6);
+for (let i = 0; i < 12; i++) {
+  const mat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0.4, depthWrite: false, color: 0xd8d2cc });
+  const s = new THREE.Sprite(mat);
+  s.userData.life = Math.random();
+  s.userData.rate = 0.18 + Math.random() * 0.1;
+  s.userData.bx = smokeBase.x; s.userData.by = smokeBase.y; s.userData.bz = smokeBase.z;
+  scene.add(s); smoke.push(s);
+}
+function updateSmoke(dt, t) {
+  for (const s of smoke) {
+    s.userData.life += dt * s.userData.rate;
+    if (s.userData.life >= 1) s.userData.life -= 1;
+    const l = s.userData.life;
+    s.position.set(
+      s.userData.bx + Math.sin(l * 6 + s.userData.bx) * 0.3 * l,
+      s.userData.by + l * 2.8,
+      s.userData.bz + Math.cos(l * 5) * 0.3 * l
+    );
+    const sc = 0.4 + l * 1.1;
+    s.scale.set(sc, sc, 1);
+    s.material.opacity = (1 - l) * 0.42;
+  }
+}
+
+const mist = [];
+const mistBase = new THREE.Vector3(7.1, -5.4, 3.0);
+for (let i = 0; i < 16; i++) {
+  const mat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0.5, depthWrite: false, color: 0xeaf6ff });
+  const s = new THREE.Sprite(mat);
+  s.userData.life = Math.random();
+  s.userData.rate = 0.35 + Math.random() * 0.3;
+  s.userData.ang = Math.random() * Math.PI * 2;
+  s.userData.rad = Math.random() * 1.6;
+  scene.add(s); mist.push(s);
+}
+function updateMist(dt, t) {
+  for (const s of mist) {
+    s.userData.life += dt * s.userData.rate;
+    if (s.userData.life >= 1) s.userData.life -= 1;
+    const l = s.userData.life;
+    const r = s.userData.rad + l * 2.4;
+    const a = s.userData.ang + l * 1.5;
+    s.position.set(mistBase.x + Math.cos(a) * r, mistBase.y + l * 2.2, mistBase.z + Math.sin(a) * r);
+    const sc = 2.0 + l * 3.0;
+    s.scale.set(sc, sc * 0.7, 1);
+    s.material.opacity = (1 - l) * 0.55;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// HUD wiring
+// ---------------------------------------------------------------------------
+let isDay = true;
+let windSpeed = 50;
+const windInput = document.getElementById('wind');
+const windVal = document.getElementById('windVal');
+const lightBtn = document.getElementById('lightToggle');
+
+windInput.addEventListener('input', () => {
+  windSpeed = parseInt(windInput.value, 10);
+  windVal.textContent = windSpeed;
+});
+
+function setLighting(day) {
+  isDay = day;
+  if (isDay) {
+    skyMat.map = makeSkyTexture('#3a76d0', '#7fb4e8', '#eaf4ff');
+    sun.color.set(0xfff3dc); sun.intensity = 1.9; sun.position.set(20, 28, 14);
+    hemi.color.set(0xbfe0ff); hemi.groundColor.set(0x5c6b45); hemi.intensity = 0.65;
+    scene.fog.color.set(0xcfe4f2); scene.fog.near = 45; scene.fog.far = 170;
+    scene.background.set(0xcfe4f2);
+    renderer.toneMappingExposure = 1.05;
+    glow.intensity = 4;
+    lightBtn.textContent = '☀️ Day';
+  } else {
+    skyMat.map = makeSkyTexture('#2a1e4e', '#e86a3a', '#ffd8a0');
+    sun.color.set(0xff7a34); sun.intensity = 1.7; sun.position.set(30, 9, -8);
+    hemi.color.set(0xff9a6a); hemi.groundColor.set(0x3a3350); hemi.intensity = 0.55;
+    scene.fog.color.set(0xe79a68); scene.fog.near = 35; scene.fog.far = 150;
+    scene.background.set(0xe79a68);
+    renderer.toneMappingExposure = 1.0;
+    glow.intensity = 13;
+    lightBtn.textContent = '🌙 Sunset';
+  }
+  skyMat.map.needsUpdate = true;
+}
+lightBtn.addEventListener('click', () => setLighting(!isDay));
+
+// ---------------------------------------------------------------------------
+// Animation loop
+// ---------------------------------------------------------------------------
+const clock = new THREE.Clock();
+function updateRope() {
+  const wp = skiff.localToWorld(skiffAttach.clone());
+  ropePos[3] = wp.x; ropePos[4] = wp.y; ropePos[5] = wp.z;
+  ropeGeo.attributes.position.needsUpdate = true;
+}
+
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  const wind = windSpeed / 100;
+
+  // windmill sails + gear + shaft
+  sailSpin.rotation.z += (0.35 + wind * 3.2) * dt;
+
+  // waterfall flow
+  waterMat.map.offset.y -= dt * (0.6 + wind * 1.4);
+  poolMat.emissiveIntensity = 0.3 + Math.sin(t * 3) * 0.05;
+
+  // skiff bobbing
+  skiff.position.y = skiffBaseY + Math.sin(t * 1.1) * 0.18;
+  skiff.rotation.z = Math.sin(t * 0.9) * 0.06;
+  skiff.rotation.x = Math.sin(t * 0.7 + 1) * 0.05;
+
+  // drifting clouds
+  for (const c of clouds) {
+    c.position.x += c.userData.speed * dt;
+    if (c.position.x > c.userData.max) c.position.x = c.userData.min;
+  }
+
+  updateSmoke(dt, t);
+  updateMist(dt, t);
+  updateRope();
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(animate);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

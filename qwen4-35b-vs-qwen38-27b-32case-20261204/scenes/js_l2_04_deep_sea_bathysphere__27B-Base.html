@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Deep-Sea Research Submersible — Dock 07</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1016; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================== renderer / scene ============================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1016);
+scene.fog = new THREE.Fog(0x0b1016, 12, 42);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 120);
+camera.position.set(5.4, 3.2, 6.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.0, 0.3);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3;
+controls.maxDistance = 18;
+controls.maxPolarAngle = Math.PI * 0.52;
+controls.update();
+
+/* ============================== canvas texture helpers ============================== */
+function makeCanvas(size, draw) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// concrete dock floor
+const floorTex = makeCanvas(512, (g, s) => {
+  g.fillStyle = '#23282e'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2600; i++) {
+    const v = 28 + Math.random() * 34 | 0;
+    g.fillStyle = `rgba(${v},${v + 4},${v + 9},${0.16 + Math.random() * 0.2})`;
+    g.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+  g.strokeStyle = 'rgba(10,12,15,0.9)'; g.lineWidth = 5;
+  g.strokeRect(2, 2, s - 4, s - 4);
+  g.strokeStyle = 'rgba(120,128,136,0.25)'; g.lineWidth = 2;
+  g.strokeRect(10, 10, s - 20, s - 20);
+  g.fillStyle = 'rgba(160,168,176,0.14)';
+  g.font = 'bold 40px monospace'; g.fillText('DOCK-07', 330, 60);
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+floorTex.repeat.set(6, 6);
+
+// safety-yellow pressure hull: panel seams, equator band, rivets
+const hullTex = makeCanvas(1024, (g, s) => {
+  const grd = g.createLinearGradient(0, 0, 0, s);
+  grd.addColorStop(0, '#f8cf1e'); grd.addColorStop(0.42, '#f2c314');
+  grd.addColorStop(0.5, '#d9a90c'); grd.addColorStop(0.58, '#f2c314');
+  grd.addColorStop(1, '#e9bd12');
+  g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  // equatorial flange band
+  g.fillStyle = 'rgba(90,80,30,0.55)';
+  g.fillRect(0, s * 0.46, s, s * 0.08);
+  g.fillStyle = 'rgba(60,52,18,0.8)';
+  g.fillRect(0, s * 0.455, s, 4); g.fillRect(0, s * 0.545, s, 4);
+  // vertical panel seams
+  g.strokeStyle = 'rgba(120,95,10,0.5)'; g.lineWidth = 3;
+  for (let x = 64; x < s; x += 128) { g.beginPath(); g.moveTo(x, 12); g.lineTo(x, s - 12); g.stroke(); }
+  // horizontal welds
+  g.strokeStyle = 'rgba(120,95,10,0.35)'; g.lineWidth = 2;
+  [0.18, 0.32, 0.68, 0.82].forEach(f => { g.beginPath(); g.moveTo(8, s * f); g.lineTo(s - 8, s * f); g.stroke(); });
+  // rivets along the band
+  g.fillStyle = 'rgba(70,58,14,0.85)';
+  for (let x = 20; x < s; x += 40) {
+    g.beginPath(); g.arc(x, s * 0.468, 3, 0, 7); g.fill();
+    g.beginPath(); g.arc(x + 20, s * 0.532, 3, 0, 7); g.fill();
+  }
+  // subtle grime
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = `rgba(60,48,10,${Math.random() * 0.05})`;
+    g.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 8, 1 + Math.random() * 3);
+  }
+});
+
+// instrument gauge face
+const gaugeTex = makeCanvas(128, (g, s) => {
+  g.fillStyle = '#101418'; g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, 7); g.fill();
+  g.strokeStyle = '#9aa4ad'; g.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    g.beginPath();
+    g.moveTo(s / 2 + Math.cos(a) * s * 0.36, s / 2 + Math.sin(a) * s * 0.36);
+    g.lineTo(s / 2 + Math.cos(a) * s * 0.45, s / 2 + Math.sin(a) * s * 0.45);
+    g.stroke();
+  }
+  g.strokeStyle = '#ff5040'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(s / 2, s / 2);
+  g.lineTo(s / 2 + Math.cos(-0.9) * s * 0.3, s / 2 + Math.sin(-0.9) * s * 0.3); g.stroke();
+  g.fillStyle = '#c8d0d8'; g.beginPath(); g.arc(s / 2, s / 2, 5, 0, 7); g.fill();
+});
+
+// hazard-stripe base plate
+const baseTex = makeCanvas(512, (g, s) => {
+  g.fillStyle = '#20242a'; g.fillRect(0, 0, s, s);
+  const band = 36;
+  g.save(); g.beginPath(); g.rect(0, 0, s, s); g.clip();
+  g.strokeStyle = '#e8b40e'; g.lineWidth = band;
+  g.save(); g.beginPath(); g.rect(0, 0, s, s); g.clip();
+  for (let i = -s; i < s * 2; i += band * 3) {
+    g.beginPath(); g.moveTo(i, 0); g.lineTo(i + s, s); g.stroke();
+  }
+  g.restore();
+  g.fillStyle = '#20242a'; g.fillRect(26, 26, s - 52, s - 52);
+  g.restore();
+  g.strokeStyle = 'rgba(232,180,14,0.9)'; g.lineWidth = 4;
+  g.strokeRect(26, 26, s - 52, s - 52);
+  g.fillStyle = 'rgba(232,180,14,0.85)';
+  g.font = 'bold 44px monospace'; g.textAlign = 'center';
+  g.fillText('DSV-07  ·  CRADLE STATION', s / 2, s / 2 + 14);
+});
+
+// steel crate
+const crateTex = makeCanvas(256, (g, s) => {
+  g.fillStyle = '#3d454d'; g.fillRect(0, 0, s, s);
+  g.strokeStyle = '#20252a'; g.lineWidth = 8; g.strokeRect(6, 6, s - 12, s - 12);
+  g.lineWidth = 4;
+  g.beginPath(); g.moveTo(8, 8); g.lineTo(s - 8, s - 8); g.moveTo(s - 8, 8); g.lineTo(8, s - 8); g.stroke();
+  g.fillStyle = 'rgba(232,180,14,0.9)'; g.font = 'bold 26px monospace';
+  g.fillText('BALLAST', 58, s / 2 + 8);
+});
+
+/* ============================== materials ============================== */
+const M = {
+  hull:     new THREE.MeshStandardMaterial({ map: hullTex, roughness: 0.42, metalness: 0.18 }),
+  steel:    new THREE.MeshStandardMaterial({ color: 0x3a4148, roughness: 0.35, metalness: 0.85 }),
+  steelMid: new THREE.MeshStandardMaterial({ color: 0x5a636c, roughness: 0.4,  metalness: 0.8 }),
+  dark:     new THREE.MeshStandardMaterial({ color: 0x17191d, roughness: 0.85, metalness: 0.2 }),
+  rubber:   new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.95, metalness: 0.0 }),
+  silver:   new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.25, metalness: 0.95 }),
+  accent:   new THREE.MeshStandardMaterial({ color: 0xd9481f, roughness: 0.55, metalness: 0.3 }),
+  seat:     new THREE.MeshStandardMaterial({ color: 0xa63328, roughness: 0.85, metalness: 0.0 }),
+  acrylic:  new THREE.MeshPhysicalMaterial({
+    color: 0xcfe8ff, transmission: 1.0, thickness: 0.12, roughness: 0.05,
+    ior: 1.45, metalness: 0, transparent: true, side: THREE.DoubleSide
+  }),
+  lens:     new THREE.MeshStandardMaterial({ color: 0xfff6dd, emissive: 0xfff3d0, emissiveIntensity: 4.0, roughness: 0.3 }),
+  beacon:   new THREE.MeshStandardMaterial({ color: 0x300505, emissive: 0xff2a1a, emissiveIntensity: 0.4, roughness: 0.3 }),
+  arm:      new THREE.MeshStandardMaterial({ color: 0xe8b90f, roughness: 0.45, metalness: 0.35 }),
+  floor:    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9, metalness: 0.05 }),
+  base:     new THREE.MeshStandardMaterial({ map: baseTex, roughness: 0.8, metalness: 0.2 }),
+  crate:    new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.7, metalness: 0.4 }),
+};
+
+/* ============================== lights ============================== */
+scene.add(new THREE.HemisphereLight(0x5a6c7e, 0x14161a, 0.55));
+
+const key = new THREE.DirectionalLight(0xfdf4e0, 2.4);
+key.position.set(5, 8, 4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+key.shadow.camera.top = 7;   key.shadow.camera.bottom = -3;
+key.shadow.camera.near = 1;  key.shadow.camera.far = 25;
+key.shadow.bias = -0.0006;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0x6f9fd8, 0.9);
+rim.position.set(-6, 4, -5);
+scene.add(rim);
+
+/* ============================== helpers ============================== */
+function mesh(geo, mat, x = 0, y = 0, z = 0, cast = true, recv = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = recv;
+  return m;
+}
+function cylinderBetween(a, b, r, mat) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, dir.length(), 14), mat);
+  m.position.copy(a).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/* ============================== dock floor ============================== */
+const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 48), M.floor);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ============================== cradle stand (static) ============================== */
+const cradle = new THREE.Group();
+scene.add(cradle);
+const CY = 2.0;              // submersible centre height (rest)
+const ARC_R = 1.58;          // saddle arc radius
+
+// base plate + feet
+cradle.add(mesh(new THREE.BoxGeometry(3.6, 0.07, 4.7), M.base, 0, 0.035, 0.1, false, true));
+[[-1.6, -1.85], [1.6, -1.85], [-1.6, 2.05], [1.6, 2.05]].forEach(([x, z]) =>
+  cradle.add(mesh(new THREE.BoxGeometry(0.34, 0.05, 0.34), M.steel, x, 0.025, z)));
+
+for (const side of [-1, 1]) {
+  // curved saddle arm hugging the hull (arc in the YZ plane at x = side*0.8)
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const a = -1.2 + (2.4 * i) / 14;
+    pts.push(new THREE.Vector3(side * 0.8, CY - ARC_R * Math.cos(a), ARC_R * Math.sin(a) + 0.1));
+  }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.075, 12), M.steel);
+  tube.castShadow = tube.receiveShadow = true;
+  cradle.add(tube);
+
+  // slanted support strut down to the deck
+  const top = new THREE.Vector3(side * 0.8, CY - ARC_R * Math.cos(1.2), ARC_R * Math.sin(1.2) + 0.1);
+  const foot = new THREE.Vector3(side * 1.3, 0.06, ARC_R * Math.sin(1.2) + 0.45);
+  cradle.add(cylinderBetween(top, foot, 0.07, M.steel));
+  // gusset
+  const mid = new THREE.Vector3().lerpVectors(top, foot, 0.35);
+  cradle.add(cylinderBetween(mid, new THREE.Vector3(side * 1.02, 0.06, ARC_R * Math.sin(1.2) + 0.1), 0.045, M.steelMid));
+  // foot pad
+  cradle.add(mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.07, 16), M.steelMid, foot.x, 0.07, foot.z));
+  // top pad where the saddle meets the strut
+  cradle.add(mesh(new THREE.SphereGeometry(0.1, 14, 10), M.steelMid, top.x, top.y, top.z));
+
+  // rear strut + gusset + pad (saddle arc wraps front-to-back)
+  const topB = new THREE.Vector3(side * 0.8, CY - ARC_R * Math.cos(1.2), -ARC_R * Math.sin(1.2) + 0.1);
+  const footB = new THREE.Vector3(side * 1.3, 0.06, -ARC_R * Math.sin(1.2) + 0.45);
+  cradle.add(cylinderBetween(topB, footB, 0.07, M.steel));
+  const midB = new THREE.Vector3().lerpVectors(topB, footB, 0.35);
+  cradle.add(cylinderBetween(midB, new THREE.Vector3(side * 1.12, 0.06, -ARC_R * Math.sin(1.2) + 0.1), 0.045, M.steelMid));
+  cradle.add(mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.07, 16), M.steelMid, footB.x, 0.07, footB.z));
+  cradle.add(mesh(new THREE.SphereGeometry(0.1, 14, 10), M.steelMid, topB.x, topB.y, topB.z));
+}
+// rear tie beam between the two rear feet
+cradle.add(cylinderBetween(
+  new THREE.Vector3(-1.3, 0.12, -0.97),
+  new THREE.Vector3(1.3, 0.12, -0.97), 0.05, M.steelMid));
+// front tie beam, just inside the feet (clears the manipulator claws)
+cradle.add(cylinderBetween(
+  new THREE.Vector3(-1.3, 0.1, 1.87), new THREE.Vector3(1.3, 0.1, 1.87), 0.05, M.steelMid));
+
+// a couple of dock crates for depth
+const crate1 = mesh(new THREE.BoxGeometry(0.75, 0.75, 0.75), M.crate, -3.1, 0.38, -1.9);
+crate1.rotation.y = 0.4; cradle.add(crate1);
+const crate2 = mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), M.crate, -2.45, 0.28, -2.6);
+crate2.rotation.y = -0.2; cradle.add(crate2);
+
+/* ============================== submersible ============================== */
+const sub = new THREE.Group();
+sub.position.y = CY;
+scene.add(sub);
+
+const R = 1.5;
+
+// --- pressure hull ---
+const hull = mesh(new THREE.SphereGeometry(R, 64, 48), M.hull);
+sub.add(hull);
+
+// equatorial flange band + bolts
+sub.add(mesh(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 0.22, 64, 1, true), M.steelMid, 0, 0, 0));
+const flange = mesh(new THREE.TorusGeometry(R + 0.035, 0.05, 12, 96), M.steel);
+flange.rotation.x = Math.PI / 2;
+sub.add(flange);
+const boltGeo = new THREE.CylinderGeometry(0.036, 0.036, 0.09, 10);
+for (let i = 0; i < 18; i++) {
+  const a = (i / 18) * Math.PI * 2;
+  const b = mesh(boltGeo, M.silver, Math.cos(a) * (R + 0.055), 0, Math.sin(a) * (R + 0.055));
+  b.rotation.z = Math.PI / 2;
+  b.rotation.y = -a;
+  sub.add(b);
+}
+
+// --- recessed hemispherical acrylic viewport (front, +Z) ---
+const darkIn = new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.9, metalness: 0.1, side: THREE.DoubleSide });
+const cavityRing = mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.26, 40, 1, true), darkIn, 0, 0, 1.38);
+cavityRing.rotation.x = Math.PI / 2;
+sub.add(cavityRing);                                                     // dark annular cavity
+sub.add(mesh(new THREE.TorusGeometry(0.55, 0.10, 16, 48), M.steel, 0, 0, 1.50)); // thick bezel, proud of hull
+const dome = mesh(new THREE.SphereGeometry(0.55, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), M.acrylic, 0, 0, 1.25, false, false);
+dome.rotation.x = Math.PI / 2;                                           // dome base sunk behind bezel => recessed
+sub.add(dome);
+sub.add(mesh(new THREE.CircleGeometry(0.55, 40), M.dark, 0, 0, 0.82, false, false)); // interior back wall
+
+// interior: gauges, console, dual seats
+const cab = new THREE.Group();
+cab.position.set(0, 0, 1.00);
+sub.add(cab);
+const faceGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.035, 24);
+for (const sx of [-1, 1]) {
+  const g = mesh(faceGeo, new THREE.MeshStandardMaterial({ map: gaugeTex, roughness: 0.6 }), sx * 0.17, 0.16, 0.04);
+  g.rotation.x = Math.PI / 2;
+  cab.add(g);
+  cab.add(mesh(new THREE.TorusGeometry(0.09, 0.014, 8, 24), M.silver, sx * 0.17, 0.16, 0.06).rotateX(Math.PI / 2));
+}
+cab.add(mesh(new THREE.BoxGeometry(0.46, 0.11, 0.09), M.dark, 0, -0.02, 0.05));
+for (const sx of [-1, 1]) {
+  const seat = new THREE.Group();
+  seat.position.set(sx * 0.2, -0.17, -0.02);
+  seat.add(mesh(new THREE.BoxGeometry(0.24, 0.07, 0.22), M.seat));
+  const back = mesh(new THREE.BoxGeometry(0.24, 0.3, 0.06), M.seat, 0, 0.16, -0.1);
+  back.rotation.x = -0.18;
+  seat.add(back);
+  seat.add(mesh(new THREE.BoxGeometry(0.26, 0.04, 0.08), M.steelMid, 0, -0.06, 0));
+  cab.add(seat);
+}
+const cabLight = new THREE.PointLight(0xffefd0, 5.0, 3.4, 2);
+cabLight.position.set(0, 0.1, 0.25);
+cab.add(cabLight);
+
+// --- manipulator arms (multi-jointed, claw grippers) ---
+const armAnims = [];
+function buildArm(side) {
+  const root = new THREE.Group();
+  root.position.set(side * 0.72, -0.35, 0.80);
+  sub.add(root);
+  root.add(mesh(new THREE.BoxGeometry(0.16, 0.2, 0.26), M.steel, 0, 0.08, -0.08));
+
+  const shoulder = new THREE.Group();
+  shoulder.position.set(0, -0.02, 0.05);
+  root.add(shoulder);
+  shoulder.add(mesh(new THREE.SphereGeometry(0.12, 20, 16), M.steelMid));
+  shoulder.add(mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 14), M.steel, 0, 0, 0).rotateX(Math.PI / 2));
+
+  // upper arm
+  shoulder.add(mesh(new THREE.BoxGeometry(0.1, 0.56, 0.1), M.arm, 0, -0.28, 0));
+  shoulder.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.4, 10), M.silver, side * 0.06, -0.3, 0.075)); // hydraulic
+  shoulder.add(mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.22, 8), M.silver, side * 0.06, -0.17, 0.075));
+
+  const elbow = new THREE.Group();
+  elbow.position.set(0, -0.56, 0);
+  shoulder.add(elbow);
+  elbow.add(mesh(new THREE.SphereGeometry(0.095, 18, 14), M.steelMid));
+  elbow.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12), M.steel, 0, 0, 0).rotateX(Math.PI / 2));
+  elbow.add(mesh(new THREE.BoxGeometry(0.08, 0.46, 0.08), M.arm, 0, -0.23, 0));
+  elbow.add(mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.3, 10), M.silver, -side * 0.05, -0.26, 0.06));
+
+  const wrist = new THREE.Group();
+  wrist.position.set(0, -0.46, 0);
+  elbow.add(wrist);
+  wrist.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.1, 12), M.steel, 0, -0.05, 0));
+  wrist.add(mesh(new THREE.BoxGeometry(0.15, 0.05, 0.15), M.steelMid, 0, -0.12, 0));
+
+  const fingers = [];
+  for (const f of [-1, 1]) {
+    const fg = new THREE.Group();
+    fg.position.set(f * 0.055, -0.14, 0.01);
+    wrist.add(fg);
+    fg.add(mesh(new THREE.BoxGeometry(0.028, 0.13, 0.05), M.dark, 0, -0.065, 0));
+    const tip = new THREE.Group();
+    tip.position.set(0, -0.13, 0);
+    fg.add(tip);
+    tip.rotation.x = -0.5;
+    tip.add(mesh(new THREE.BoxGeometry(0.026, 0.12, 0.045), M.dark, 0, -0.06, 0.012));
+    fingers.push(fg);
+  }
+  armAnims.push({ shoulder, elbow, wrist, fingers });
+}
+buildArm(1);
+buildArm(-1);
+
+// --- twin ducted thruster pods (sides, ±X) with spinning propellers ---
+const props = [];
+function buildPod(side) {
+  const pod = new THREE.Group();
+  pod.position.set(side * 1.95, 0.1, 0);
+  sub.add(pod);
+
+  pod.add(cylinderBetween(new THREE.Vector3(-side * 1.95, 0.1, 0).sub(pod.position), new THREE.Vector3(-side * 1.62, 0.1, 0).sub(pod.position), 0.16, M.steel)); // mount
+  const duct = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.6, 32, 1, true), M.steel, 0, 0, 0);
+  duct.rotation.z = Math.PI / 2; duct.material.side = THREE.DoubleSide;
+  pod.add(duct);
+  const rimT = mesh(new THREE.TorusGeometry(0.42, 0.045, 12, 40), M.steelMid, side * 0.3, 0, 0);
+  rimT.rotation.y = Math.PI / 2;
+  pod.add(rimT);
+  const rimI = mesh(new THREE.TorusGeometry(0.42, 0.03, 10, 40), M.steel, -side * 0.3, 0, 0);
+  rimI.rotation.y = Math.PI / 2;
+  pod.add(rimI);
+  const podLight = new THREE.PointLight(0xbfd8ff, 1.4, 1.8, 2); // reveals spinning prop
+  pod.add(podLight);
+  // nozzle cone inside rear
+  const nose = mesh(new THREE.ConeGeometry(0.3, 0.22, 24, 1, true), M.steelMid, -side * 0.28, 0, 0);
+  nose.rotation.z = side * -Math.PI / 2;
+  pod.add(nose);
+
+  // propeller
+  const prop = new THREE.Group();
+  prop.position.x = -side * 0.05;
+  pod.add(prop);
+  prop.add(mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.2, 16), M.silver, 0, 0, 0).rotateZ(Math.PI / 2));
+  for (let i = 0; i < 5; i++) {
+    const holder = new THREE.Group();
+    holder.rotation.x = (i / 5) * Math.PI * 2;
+    prop.add(holder);
+    const blade = mesh(new THREE.BoxGeometry(0.018, 0.28, 0.13), M.silver, 0, 0.22, 0);
+    blade.rotation.y = 0.55;
+    holder.add(blade);
+  }
+  props.push({ prop, dir: side });
+}
+buildPod(1);
+buildPod(-1);
+
+// --- top sonar mast with beacon ---
+const mast = new THREE.Group();
+sub.add(mast);
+mast.add(mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.14, 20), M.steel, 0, R - 0.05, 0));
+mast.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.42, 12), M.steelMid, 0, R + 0.22, 0));
+mast.add(mesh(new THREE.TorusGeometry(0.09, 0.018, 8, 20), M.steel, 0, R + 0.36, 0).rotateX(Math.PI / 2));
+const sonarHead = new THREE.Group();
+sonarHead.position.y = R + 0.46;
+mast.add(sonarHead);
+sonarHead.add(mesh(new THREE.SphereGeometry(0.13, 20, 16), M.steelMid));
+sonarHead.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), M.silver, 0, 0.16, 0));
+
+const beaconBase = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.06, 12), M.dark, 0, R + 0.6, 0);
+mast.add(beaconBase);
+const beaconMesh = mesh(new THREE.SphereGeometry(0.075, 18, 14), M.beacon, 0, R + 0.7, 0);
+mast.add(beaconMesh);
+const beaconLight = new THREE.PointLight(0xff3020, 0, 5, 2);
+beaconLight.position.set(0, R + 0.72, 0);
+mast.add(beaconLight);
+
+// --- LED floodlights with soft light cones ---
+const coneMat = new THREE.MeshBasicMaterial({
+  color: 0xfff2cc, transparent: true, opacity: 0.07,
+  blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+});
+for (const side of [-1, 1]) {
+  const f = new THREE.Group();
+  f.position.set(side * 0.80, -0.45, 1.22);
+  f.rotation.x = -0.5;            // aim forward-down
+  f.rotation.z = side * 0.12;
+  sub.add(f);
+  f.add(mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 16), M.steel, 0, 0.05, 0));
+  f.add(mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 16), M.lens, 0, -0.03, 0));
+  const cone = mesh(new THREE.ConeGeometry(1.05, 2.3, 24, 1, true), coneMat, 0, -1.15, 0, false, false);
+  f.add(cone);
+
+  const spot = new THREE.SpotLight(0xfff1cf, 60, 10, 0.5, 0.65, 2);
+  spot.position.copy(f.position);
+  sub.add(spot);
+  spot.target.position.set(side * 1.5, 0, 3.2);
+  sub.add(spot.target);
+}
+
+/* ============================== animation ============================== */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // gentle buoyancy hover + sway
+  sub.position.y = CY + Math.sin(t * 0.9) * 0.045;
+  sub.rotation.z = Math.sin(t * 0.6) * 0.009;
+  sub.rotation.x = Math.sin(t * 0.45 + 1.3) * 0.007;
+
+  // twin ducted propellers
+  for (const p of props) p.prop.rotation.x = t * 15 * p.dir;
+
+  // manipulator articulation
+  armAnims.forEach((a, i) => {
+    const ph = i * 1.7;
+    a.shoulder.rotation.x = -0.55 + Math.sin(t * 0.7 + ph) * 0.08;
+    a.shoulder.rotation.z = (i === 0 ? 0.26 : -0.26) + Math.sin(t * 0.5 + ph) * 0.03;
+    a.elbow.rotation.x = -0.55 + Math.sin(t * 0.9 + ph + 1.0) * 0.09;
+    a.wrist.rotation.y = Math.sin(t * 0.55 + ph + 2.0) * 0.4;
+    const open = 0.12 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.75 + ph + 3.0));
+    a.fingers[0].rotation.z = open;
+    a.fingers[1].rotation.z = -open;
+  });
+
+  // sonar sweep
+  sonarHead.rotation.y = t * 1.4;
+
+  // blinking beacon
+  const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * 5), 4);
+  M.beacon.emissiveIntensity = 0.3 + pulse * 6.5;
+  beaconLight.intensity = pulse * 7;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

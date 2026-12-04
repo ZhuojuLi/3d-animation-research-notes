@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dutch Canal Bascule Drawbridge — Golden Hour</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#000}
+  canvas{display:block}
+  #hud{position:fixed;left:12px;bottom:10px;color:#ffe6c8;font:12px/1.4 sans-serif;
+       text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">Dutch Canal Bascule Drawbridge · Golden Hour — drag to orbit, scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================= RENDERER / SCENE ============================= */
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xf0b077, 55, 230);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 600);
+camera.position.set(21, 10.5, 25);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3.4, -1);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = 1.52;
+controls.minDistance = 8;
+controls.maxDistance = 120;
+controls.update();
+
+/* ============================= LIGHTING (golden hour) ============================= */
+const sunDir = new THREE.Vector3(-0.72, 0.30, -0.42).normalize(); // low warm sun
+const sun = new THREE.DirectionalLight(0xffb066, 3.1);
+sun.position.copy(sunDir).multiplyScalar(90);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
+sun.shadow.camera.top = 55;  sun.shadow.camera.bottom = -55;
+sun.shadow.camera.near = 10; sun.shadow.camera.far = 220;
+sun.shadow.bias = -0.0006;
+scene.add(sun, sun.target);
+
+const hemi = new THREE.HemisphereLight(0xffd9ae, 0x39424e, 0.55);
+scene.add(hemi);
+const fill = new THREE.DirectionalLight(0x8fb0d8, 0.35);
+fill.position.set(50, 40, 60);
+scene.add(fill);
+
+/* ============================= SKY DOME ============================= */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 32, 20),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false,
+    uniforms: {
+      uSunDir:{value: sunDir},
+      uZenith:{value: new THREE.Color(0x5f7fae)},
+      uMid:{value: new THREE.Color(0xf6c186)},
+      uHorizon:{value: new THREE.Color(0xff9d5c)},
+      uSunCol:{value: new THREE.Color(0xffd9a0)}
+    },
+    vertexShader:`varying vec3 vDir; void main(){ vDir = normalize(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader:`
+      uniform vec3 uSunDir,uZenith,uMid,uHorizon,uSunCol; varying vec3 vDir;
+      void main(){
+        float h = clamp(vDir.y, -0.05, 1.0);
+        vec3 col = mix(uHorizon, uMid, smoothstep(0.0,0.18,h));
+        col = mix(col, uZenith, smoothstep(0.12,0.65,h));
+        float s = max(dot(normalize(vDir), uSunDir), 0.0);
+        col += uSunCol * (pow(s, 900.0)*2.2 + pow(s, 48.0)*0.55 + pow(s, 6.0)*0.18);
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  })
+);
+scene.add(sky);
+
+/* ============================= CANVAS TEXTURE HELPERS ============================= */
+function canvasTex(w, h, draw, repeatX=1, repeatY=1){
+  const c = document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  t.anisotropy = 8;
+  return t;
+}
+
+function brickTex(base, mortar, w=512, h=512, bw=64, bh=28, rx=1, ry=1){
+  return canvasTex(w, h, (g)=>{
+    g.fillStyle = mortar; g.fillRect(0,0,w,h);
+    const rows = Math.ceil(h/bh);
+    for(let r=0;r<rows;r++){
+      const off = (r%2)? -bw/2 : 0;
+      for(let c=-1;c<Math.ceil(w/bw)+1;c++){
+        const x = c*bw + off + 2, y = r*bh + 2;
+        const v = 0.82 + Math.random()*0.36;
+        const col = new THREE.Color(base).multiplyScalar(v);
+        g.fillStyle = '#'+col.getHexString();
+        g.fillRect(x, y, bw-4, bh-4);
+      }
+    }
+    // subtle grime
+    g.fillStyle = 'rgba(40,25,15,0.10)';
+    for(let i=0;i<40;i++){
+      g.fillRect(Math.random()*w, Math.random()*h, Math.random()*40+6, Math.random()*3+1);
+    }
+  }, rx, ry);
+}
+
+function stoneTex(rx=1, ry=1){
+  return canvasTex(256, 256, (g)=>{
+    g.fillStyle = '#b9b2a4'; g.fillRect(0,0,256,256);
+    for(let i=0;i<900;i++){
+      const v = 150+Math.random()*80|0;
+      g.fillStyle = `rgba(${v},${v-6},${v-18},0.5)`;
+      g.fillRect(Math.random()*256, Math.random()*256, 2, 2);
+    }
+    g.strokeStyle='rgba(70,65,58,.55)'; g.lineWidth=3;
+    g.strokeRect(1.5,1.5,253,253);
+  }, rx, ry);
+}
+
+function whiteWoodTex(rx=1, ry=1){
+  return canvasTex(256, 256, (g)=>{
+    g.fillStyle = '#f1eee4'; g.fillRect(0,0,256,256);
+    for(let i=0;i<8;i++){ // planks
+      g.fillStyle = i%2 ? 'rgba(0,0,0,0.045)' : 'rgba(255,255,255,0.05)';
+      g.fillRect(0, i*32, 256, 32);
+      g.strokeStyle = 'rgba(90,85,70,0.35)'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(0,i*32); g.lineTo(256,i*32); g.stroke();
+    }
+    g.fillStyle='rgba(120,110,90,0.10)';
+    for(let i=0;i<160;i++) g.fillRect(Math.random()*256, Math.random()*256, 3, 1);
+  }, rx, ry);
+}
+
+function brownWoodTex(rx=1, ry=1){
+  return canvasTex(256, 256, (g)=>{
+    g.fillStyle = '#6e4a2a'; g.fillRect(0,0,256,256);
+    for(let i=0;i<10;i++){
+      g.fillStyle = `rgba(${60+Math.random()*60|0},${38+Math.random()*34|0},${18+Math.random()*16|0},0.55)`;
+      g.fillRect(0, i*26, 256, 24);
+      g.strokeStyle='rgba(30,18,8,0.6)'; g.lineWidth=1.5;
+      g.beginPath(); g.moveTo(0,i*26); g.lineTo(256,i*26); g.stroke();
+    }
+    g.strokeStyle='rgba(255,220,170,0.08)';
+    for(let i=0;i<60;i++){
+      g.beginPath(); const y=Math.random()*256;
+      g.moveTo(0,y); g.bezierCurveTo(80,y+4,170,y-4,256,y+2); g.stroke();
+    }
+  }, rx, ry);
+}
+
+/* Facade texture for canal houses: map + emissive (lit windows) */
+function houseTextures(cols, rows, door=true){
+  const W=256, H=384;
+  const mapC=document.createElement('canvas'); mapC.width=W; mapC.height=H;
+  const emiC=document.createElement('canvas'); emiC.width=W; emiC.height=H;
+  const gm=mapC.getContext('2d'), ge=emiC.getContext('2d');
+  // brick base
+  gm.fillStyle='#5d4034'; gm.fillRect(0,0,W,H);
+  const bh=16, bw=38;
+  for(let r=0;r<H/bh;r++){
+    const off=(r%2)?-bw/2:0;
+    for(let c=-1;c<W/bw+1;c++){
+      const v=0.8+Math.random()*0.4;
+      const col=new THREE.Color('#7a4a35').multiplyScalar(v);
+      gm.fillStyle='#'+col.getHexString();
+      gm.fillRect(c*bw+off+1.5, r*bh+1.5, bw-3, bh-3);
+    }
+  }
+  ge.fillStyle='#000'; ge.fillRect(0,0,W,H);
+  // windows
+  const mx=26, my=34, gw=(W-2*mx)/cols, gh=(H-2*my-40)/rows;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const x=mx+c*gw+gw*0.18, y=my+r*gh+gh*0.16, w=gw*0.64, h=gh*0.6;
+    // frame
+    gm.fillStyle='#2a1c12'; gm.fillRect(x-4,y-4,w+8,h+8);
+    gm.fillStyle='#efe6d2'; gm.fillRect(x-2,y-2,w+4,h+4);
+    const lit = Math.random()<0.85;
+    if(lit){
+      const grd=gm.createLinearGradient(x,y,x,y+h);
+      grd.addColorStop(0,'#ffdf9e'); grd.addColorStop(1,'#ff9d3c');
+      gm.fillStyle=grd; gm.fillRect(x,y,w,h);
+      const eg=ge.createLinearGradient(x,y,x,y+h);
+      eg.addColorStop(0,'#ffcf8a'); eg.addColorStop(1,'#e07820');
+      ge.fillStyle=eg; ge.fillRect(x,y,w,h);
+    } else {
+      gm.fillStyle='#1d2430'; gm.fillRect(x,y,w,h);
+    }
+    // mullion
+    gm.strokeStyle='#efe6d2'; gm.lineWidth=2;
+    gm.beginPath(); gm.moveTo(x+w/2,y); gm.lineTo(x+w/2,y+h);
+    gm.moveTo(x,y+h/2); gm.lineTo(x+w,y+h/2); gm.stroke();
+    ge.strokeStyle='rgba(0,0,0,0.8)'; ge.lineWidth=2;
+    ge.beginPath(); ge.moveTo(x+w/2,y); ge.lineTo(x+w/2,y+h);
+    ge.moveTo(x,y+h/2); ge.lineTo(x+w,y+h/2); ge.stroke();
+  }
+  if(door){
+    gm.fillStyle='#241608'; gm.fillRect(W/2-22, H-78, 44, 78);
+    gm.fillStyle='#3d2a14'; gm.fillRect(W/2-18, H-74, 36, 74);
+    ge.fillStyle='rgba(255,170,80,0.25)'; ge.fillRect(W/2-18, H-74, 36, 8);
+  }
+  const mk=(cv)=>{const t=new THREE.CanvasTexture(cv); t.colorSpace=THREE.SRGBColorSpace; return t;};
+  return { map: mk(mapC), emissiveMap: mk(emiC) };
+}
+
+/* ============================= MATERIALS ============================= */
+const matBrickWall  = new THREE.MeshStandardMaterial({ map: brickTex('#8a4a32','#6b5a4a',512,512,64,26, 10, 2), roughness:0.92 });
+const matCoping     = new THREE.MeshStandardMaterial({ map: stoneTex(24,1), roughness:0.85 });
+const matStone      = new THREE.MeshStandardMaterial({ map: stoneTex(2,2), roughness:0.9 });
+const matWhiteWood  = new THREE.MeshStandardMaterial({ map: whiteWoodTex(3,1), roughness:0.55, metalness:0.02 });
+const matWhitePaint = new THREE.MeshStandardMaterial({ color:0xf4f1e6, roughness:0.5 });
+const matBrownWood  = new THREE.MeshStandardMaterial({ map: brownWoodTex(1,1), roughness:0.8 });
+const matDarkIron   = new THREE.MeshStandardMaterial({ color:0x2b2b30, roughness:0.5, metalness:0.6 });
+const matChain      = new THREE.MeshStandardMaterial({ color:0x8d8f96, roughness:0.45, metalness:0.8 });
+const matGround = new THREE.MeshStandardMaterial({
+  map: canvasTex(256, 256, (g,w,h)=>{
+    g.fillStyle = '#59604a'; g.fillRect(0,0,w,h);
+    for(let i=0;i<1400;i++){
+      const v = Math.random();
+      g.fillStyle = v<0.5 ? 'rgba(70,78,58,0.5)' : (v<0.8 ? 'rgba(96,98,76,0.4)' : 'rgba(52,58,44,0.5)');
+      g.fillRect(Math.random()*w, Math.random()*h, 1+Math.random()*4, 1+Math.random()*4);
+    }
+    g.strokeStyle = 'rgba(40,44,34,0.16)'; g.lineWidth = 2;
+    for(let i=0;i<=4;i++){
+      g.beginPath(); g.moveTo(0,i*64); g.lineTo(w,i*64); g.stroke();
+      g.beginPath(); g.moveTo(i*64,0); g.lineTo(i*64,h); g.stroke();
+    }
+  }, 48, 48),
+  roughness: 1.0
+});
+const matRoof       = new THREE.MeshStandardMaterial({ color:0x3a3f4a, roughness:0.9 });
+
+function shadowed(m, cast=true, recv=true){ m.castShadow=cast; m.receiveShadow=recv; return m; }
+function box(w,h,d,mat){ return shadowed(new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat)); }
+
+/* ============================= CANAL / QUAYS ============================= */
+const WATER_Y = 0, QUAY_H = 3.2, CANAL_HALF = 7;
+
+// canal bed (dark, seen through water edges)
+const bed = new THREE.Mesh(new THREE.PlaneGeometry(60, 300),
+  new THREE.MeshStandardMaterial({ color:0x18242a, roughness:1 }));
+bed.rotation.x = -Math.PI/2; bed.position.y = -2.2; bed.receiveShadow = true;
+scene.add(bed);
+
+// embankments (brick walls)
+for(const s of [-1, 1]){
+  const wall = box(24, QUAY_H, 140, matBrickWall);
+  wall.position.set(s*(CANAL_HALF+12), QUAY_H/2, 0);
+  scene.add(wall);
+  // stone coping along canal edge
+  const coping = box(1.1, 0.35, 140, matCoping);
+  coping.position.set(s*(CANAL_HALF+0.45), QUAY_H+0.17, 0);
+  scene.add(coping);
+  // walkway ground beyond coping
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(520, 620), matGround);
+  g.rotation.x = -Math.PI/2;
+  g.position.set(s*(CANAL_HALF+1.0+258), QUAY_H+0.02, 0);
+  g.receiveShadow = true;
+  scene.add(g);
+}
+
+// mooring bollards on coping
+const bollardGeo = new THREE.CylinderGeometry(0.16, 0.2, 0.75, 10);
+const bollardCap = new THREE.SphereGeometry(0.17, 10, 8);
+for(const s of [-1,1]) for(let z=-56; z<=56; z+=14){
+  if(Math.abs(z) < 6) continue; // keep bridge approach clear
+  const b = shadowed(new THREE.Mesh(bollardGeo, matDarkIron));
+  b.position.set(s*(CANAL_HALF+0.45), QUAY_H+0.35+0.37, z);
+  const cap = shadowed(new THREE.Mesh(bollardCap, matDarkIron));
+  cap.position.set(b.position.x, b.position.y+0.42, z);
+  scene.add(b, cap);
+}
+
+/* ============================= WATER (shimmering shader) ============================= */
+const waterUniforms = THREE.UniformsUtils.merge([
+  THREE.UniformsLib.fog,
+  {
+    uTime:{value:0},
+    uSunDir:{value: sunDir.clone()},
+    uSunCol:{value: new THREE.Color(0xffc27d)},
+    uDeep:{value: new THREE.Color(0x14333f)},
+    uShallow:{value: new THREE.Color(0x2c5a63)},
+    uHorizon:{value: new THREE.Color(0xff9d5c)},
+    uZenith:{value: new THREE.Color(0x5f7fae)}
+  }
+]);
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: waterUniforms, fog:true,
+  vertexShader:`
+    #include <fog_pars_vertex>
+    varying vec3 vWorld;
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorld = wp.xyz;
+      vec4 mvPosition = viewMatrix * wp;
+      #include <fog_vertex>
+      gl_Position = projectionMatrix * mvPosition;
+    }`,
+  fragmentShader:`
+    #include <fog_pars_fragment>
+    uniform float uTime; uniform vec3 uSunDir,uSunCol,uDeep,uShallow,uHorizon,uZenith;
+    varying vec3 vWorld;
+    float waveH(vec2 p, vec2 d, float f, float s){ return sin(dot(p,d)*f + uTime*s); }
+    void main(){
+      vec2 p = vWorld.xz;
+      float dist = length(cameraPosition - vWorld);
+      float atten = 1.0 / (1.0 + dist*0.035); // damp high-freq aliasing at range
+      // analytic normals from summed directional waves
+      vec2 g = vec2(0.0);
+      g += vec2(0.9,0.35)*0.15*cos(dot(p,vec2(0.9,0.35))*0.9  + uTime*1.1);
+      g += vec2(-0.4,1.0)*0.10*cos(dot(p,vec2(-0.4,1.0))*1.7 + uTime*1.6);
+      g += vec2(1.0,-0.6)*0.06*cos(dot(p,vec2(1.0,-0.6))*3.1 + uTime*2.3)*atten;
+      g += vec2(-0.8,-0.8)*0.04*cos(dot(p,vec2(-0.8,-0.8))*5.3+ uTime*3.1)*atten;
+      g += vec2(0.3,0.95)*0.03*cos(dot(p,vec2(0.3,0.95))*9.7 + uTime*4.3)*atten*atten;
+      vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
+      vec3 viewDir = normalize(cameraPosition - vWorld);
+      vec3 refl = reflect(-viewDir, n);
+      float fres = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+      float h = waveH(p, vec2(0.9,0.35), 0.9, 1.1)*0.5 + waveH(p, vec2(-0.4,1.0), 1.7, 1.6)*0.3;
+      vec3 base = mix(uDeep, uShallow, clamp(h*0.5+0.5, 0.0, 1.0)*0.6);
+      vec3 skyR = mix(uHorizon, uZenith, clamp(refl.y*1.4, 0.0, 1.0));
+      vec3 col = mix(base, skyR, 0.28 + 0.5*fres);
+      float sd = max(dot(refl, uSunDir), 0.0);
+      // glint path damped with distance too, else it aliases into a striped ribbon
+      col += uSunCol * (pow(sd, 220.0)*3.2 + pow(sd, 40.0)*0.35 + pow(sd, 8.0)*0.10) * atten;
+      // fine glitter sparkle, gated to the sun-glitter path
+      float sp = pow(max(sin(p.x*26.0+uTime*4.2)*sin(p.y*24.0-uTime*3.6),0.0), 60.0);
+      col += uSunCol * sp * 0.28 * smoothstep(0.05, 0.5, sd) * atten * atten;
+      gl_FragColor = vec4(col, 1.0);
+      #include <fog_fragment>
+    }`
+});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(46, 280, 1, 1), waterMat);
+water.rotation.x = -Math.PI/2;
+water.position.y = WATER_Y + 0.02;
+scene.add(water);
+
+/* ============================= BASCULE DRAWBRIDGE ============================= */
+const bridge = new THREE.Group(); scene.add(bridge);
+const DECK_Y = 3.7;          // top of leaf deck when closed
+const LEAF_LEN = 7.0;        // each leaf spans half the canal
+const LEAF_W = 5.4;
+const MAX_ANGLE = 1.13;      // ~65 degrees
+
+// stone abutments under hinges
+for(const s of [-1,1]){
+  const ab = box(2.6, DECK_Y-0.25, LEAF_W+1.6, matStone);
+  ab.position.set(s*(CANAL_HALF+1.3), (DECK_Y-0.25)/2, 0);
+  bridge.add(ab);
+}
+
+// tall white pylons + overhead balance beam (gantry)
+const PYLON_X = CANAL_HALF + 1.6, BEAM_Y = 11.0;
+for(const s of [-1,1]){
+  const post = box(0.65, BEAM_Y-DECK_Y+1.0, 0.95, matWhitePaint);
+  post.position.set(s*PYLON_X, (DECK_Y+BEAM_Y+0.5)/2 - 0.2, 0);
+  bridge.add(post);
+  // diagonal brace toward beam center
+  const brace = box(0.28, 5.6, 0.28, matWhitePaint);
+  brace.position.set(s*(PYLON_X-1.5), BEAM_Y-2.1, 0);
+  brace.rotation.z = s*0.62;
+  bridge.add(brace);
+}
+const gantry = box(2*(PYLON_X+0.5), 0.5, 0.55, matWhitePaint);
+gantry.position.set(0, BEAM_Y+0.25, 0);
+bridge.add(gantry);
+const gantry2 = box(2*(PYLON_X+0.5), 0.3, 0.3, matWhitePaint);
+gantry2.position.set(0, BEAM_Y+0.85, 0);
+bridge.add(gantry2);
+for(const sx of [-1,1]) for(const sz of [-1,1]){
+  const tie = box(0.18, 0.18, 3.4, matWhitePaint);
+  tie.position.set(sx*5.2, BEAM_Y+0.5, sz*1.55);
+  tie.rotation.x = -sz*0.5;
+  bridge.add(tie);
+}
+
+/* leaf builder: group origin at hinge, extends toward canal center.
+   s=+1 -> hinge at x=-7 extending +x ; s=-1 -> hinge at x=+7 extending -x */
+function buildLeaf(s){
+  const g = new THREE.Group();
+  g.position.set(-s*CANAL_HALF, DECK_Y-0.15, 0);
+  // deck planks
+  const deck = box(LEAF_LEN+0.4, 0.3, LEAF_W, matWhiteWood);
+  deck.position.set(s*(LEAF_LEN+0.4)/2 - s*0.2, 0, 0);
+  g.add(deck);
+  // side girders
+  for(const sz of [-1,1]){
+    const gir = box(LEAF_LEN+0.4, 0.5, 0.22, matWhitePaint);
+    gir.position.set(s*(LEAF_LEN+0.4)/2 - s*0.2, -0.3, sz*(LEAF_W/2-0.1));
+    g.add(gir);
+  }
+  // railings
+  const railMat = matWhitePaint;
+  for(const sz of [-1,1]){
+    for(let i=0;i<=4;i++){
+      const px = s*(0.4 + i*(LEAF_LEN-0.6)/4);
+      const postEl = box(0.12, 1.05, 0.12, railMat);
+      postEl.position.set(px, 0.65, sz*(LEAF_W/2-0.12));
+      g.add(postEl);
+    }
+    const rail = box(LEAF_LEN-0.2, 0.1, 0.1, railMat);
+    rail.position.set(s*(LEAF_LEN)/2, 1.18, sz*(LEAF_W/2-0.12));
+    g.add(rail);
+    const rail2 = box(LEAF_LEN-0.2, 0.08, 0.08, railMat);
+    rail2.position.set(s*(LEAF_LEN)/2, 0.72, sz*(LEAF_W/2-0.12));
+    g.add(rail2);
+  }
+  // center interlock tooth at meeting edge
+  const tooth = box(0.3, 0.5, LEAF_W*0.6, matWhitePaint);
+  tooth.position.set(s*(LEAF_LEN+0.15), -0.1, 0);
+  g.add(tooth);
+  // chain attachment markers (local space)
+  const m1 = new THREE.Object3D(); m1.position.set(s*5.0, 0.35,  LEAF_W/2-0.35); g.add(m1);
+  const m2 = new THREE.Object3D(); m2.position.set(s*5.0, 0.35, -(LEAF_W/2-0.35)); g.add(m2);
+  bridge.add(g);
+  return { group:g, marks:[m1,m2], sign:s };
+}
+const leafL = buildLeaf(1);   // hinge at x=-7, extends +x, rotates +z
+const leafR = buildLeaf(-1);  // hinge at x=+7, extends -x, rotates -z
+
+// suspension chains (unit cylinders, re-oriented each frame)
+const chainGeo = new THREE.CylinderGeometry(0.045, 0.045, 1, 6);
+const chains = [];
+const chainAnchors = []; // world-space top anchor points on gantry
+for(const sx of [-1,1]) for(const sz of [-1,1]){
+  chainAnchors.push(new THREE.Vector3(sx*4.6, BEAM_Y+0.05, sz*1.6));
+}
+for(let i=0;i<4;i++){
+  const c = shadowed(new THREE.Mesh(chainGeo, matChain), true, false);
+  scene.add(c); chains.push(c);
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0,1,0);
+function linkChain(mesh, a, b){
+  _a.copy(a); _b.copy(b);
+  const d = _b.clone().sub(_a); const len = d.length();
+  mesh.position.copy(_a).addScaledVector(d, 0.5);
+  mesh.quaternion.setFromUnitVectors(_up, d.normalize());
+  mesh.scale.set(1, len, 1);
+}
+
+/* ============================= CANAL HOUSES (left bank) ============================= */
+function buildHouse(x, z, wZ, dX, hWall, roofH, cols, rows, flip=false){
+  const g = new THREE.Group();
+  const {map, emissiveMap} = houseTextures(cols, rows);
+  const facadeMat = new THREE.MeshStandardMaterial({
+    map, emissiveMap, emissive:0xffffff, emissiveIntensity:1.25, roughness:0.9
+  });
+  const sideBrick = new THREE.MeshStandardMaterial({
+    map: brickTex('#6e3f2c','#5a4a3c',256,256,42,20, 2, 2), roughness:0.9
+  });
+  // facade faces +x (canal). Box materials order: +x,-x,+y,-y,+z,-z
+  const body = shadowed(new THREE.Mesh(new THREE.BoxGeometry(dX, hWall, wZ),
+    [facadeMat, sideBrick, matRoof, sideBrick, sideBrick, sideBrick]));
+  body.position.y = hWall/2;
+  g.add(body);
+  // gabled roof: triangular prism, ridge along x, gable faces canal (+x)
+  const shape = new THREE.Shape();
+  shape.moveTo(-wZ/2-0.25, 0); shape.lineTo(wZ/2+0.25, 0); shape.lineTo(0, roofH); shape.closePath();
+  const rg = new THREE.ExtrudeGeometry(shape, { depth:dX+0.5, bevelEnabled:false });
+  rg.rotateY(Math.PI/2); // extrusion now along +x
+  const roof = shadowed(new THREE.Mesh(rg, matRoof));
+  roof.position.set(-(dX+0.5)/2, hWall, 0);
+  g.add(roof);
+  // attic window in gable
+  const aw = shadowed(new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.9),
+    new THREE.MeshStandardMaterial({ color:0x201812, emissive:0xffb45e, emissiveIntensity:0.9 })));
+  aw.rotation.y = Math.PI/2;
+  aw.position.set(dX/2+0.26, hWall+roofH*0.4, 0);
+  g.add(aw);
+  // hoist beam at top (classic canal-house detail)
+  const hoist = box(1.4, 0.12, 0.12, matDarkIron);
+  hoist.position.set(dX/2+0.6, hWall+roofH*0.85, 0);
+  hoist.rotation.z = -0.5;
+  g.add(hoist);
+  g.position.set(x, QUAY_H, z);
+  if(flip) g.rotation.y = Math.PI; // facade faces -x (canal on the +x bank)
+  scene.add(g);
+  return g;
+}
+buildHouse(-12.0, -13, 4.6, 6.0, 7.0, 2.4, 2, 3);
+buildHouse(-12.4, -4.5, 4.2, 5.4, 6.2, 2.1, 2, 3);
+// right-bank backdrop row, kept on the far (-z) side so the default camera sees clear
+buildHouse( 13.6, -32.0, 4.6, 6.2, 7.2, 2.5, 2, 3, true);
+buildHouse( 13.2, -45.0, 4.2, 5.6, 6.4, 2.2, 2, 3, true);
+buildHouse( 14.0, -58.0, 4.6, 6.0, 6.9, 2.4, 2, 3, true);
+
+// quay clutter: crates + barrels near the bridge on the right bank
+{
+  const crate = box(0.9, 0.9, 0.9, matBrownWood);
+  crate.position.set(10.6, QUAY_H+0.45, 6.5); crate.rotation.y = 0.4;
+  const crate2 = box(0.7, 0.7, 0.7, matBrownWood);
+  crate2.position.set(10.3, QUAY_H+0.35, 7.6); crate2.rotation.y = -0.25;
+  const barrel = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.3,0.95,10), matBrownWood));
+  barrel.position.set(10.4, QUAY_H+0.48, -6.2);
+  const barrel2 = barrel.clone(); barrel2.position.set(11.1, QUAY_H+0.48, -5.4);
+  scene.add(crate, crate2, barrel, barrel2);
+}
+
+/* ============================= STREETLAMPS ============================= */
+function buildLamp(x, z, faceDir){
+  const g = new THREE.Group();
+  const pole = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.13,3.8,8), matDarkIron));
+  pole.position.y = 1.9; g.add(pole);
+  const arm = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.06, 6, 12, Math.PI/2), matDarkIron));
+  arm.position.set(0, 3.75, 0); arm.rotation.z = Math.PI; arm.rotation.y = faceDir>0?0:Math.PI;
+  // orient arm toward canal
+  arm.rotation.set(0, 0, 0);
+  arm.rotation.z = 0; arm.rotation.x = 0;
+  arm.position.set(0.0, 3.8, 0);
+  arm.rotation.z = Math.PI/2 * (faceDir>0 ? -1 : 1);
+  arm.rotation.y = 0;
+  const lampX = faceDir * 0.55;
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10),
+    new THREE.MeshStandardMaterial({ color:0xffe9b8, emissive:0xffb454, emissiveIntensity:1.4, roughness:0.4 }));
+  glass.position.set(lampX, 3.62, 0);
+  g.add(glass);
+  const capm = shadowed(new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.22, 8), matDarkIron));
+  capm.position.set(lampX, 3.86, 0); g.add(capm);
+  const pl = new THREE.PointLight(0xffa64d, 5.5, 14, 2);
+  pl.position.copy(glass.position);
+  g.add(pl);
+  g.position.set(x, QUAY_H, z);
+  scene.add(g);
+}
+buildLamp( 9.6,  8.5, -1);
+buildLamp( 9.6, -9.5, -1);
+buildLamp(-9.8, 10.0,  1);
+buildLamp(-9.8, -20.0, 1);
+
+/* ============================= CANAL BOAT ============================= */
+const boat = new THREE.Group(); boat.scale.setScalar(1.25); scene.add(boat);
+{
+  // hull: pointed-bow outline extruded (shape y maps to -z after rotateX)
+  const s = new THREE.Shape();
+  s.moveTo(-0.85,  2.35);   // stern corners (sy positive -> -z stern)
+  s.lineTo( 0.85,  2.35);
+  s.lineTo( 0.85, -0.9);
+  s.lineTo( 0.0,  -2.55);   // bow tip -> +z
+  s.lineTo(-0.85, -0.9);
+  s.closePath();
+  const hullG = new THREE.ExtrudeGeometry(s, { depth:0.62, bevelEnabled:true, bevelSize:0.06, bevelThickness:0.06, bevelSegments:2 });
+  hullG.rotateX(-Math.PI/2); // extrusion -> +y, shape y -> -z
+  const hull = shadowed(new THREE.Mesh(hullG, matBrownWood));
+  hull.position.y = -0.18;
+  boat.add(hull);
+  // gunwale rim
+  const rimG = new THREE.ExtrudeGeometry(s, { depth:0.1, bevelEnabled:false });
+  rimG.rotateX(-Math.PI/2);
+  rimG.scale(1.12, 1, 1.05);
+  const rim = shadowed(new THREE.Mesh(rimG, new THREE.MeshStandardMaterial({ color:0x3d2c1a, roughness:0.85 })));
+  rim.position.y = 0.44;
+  boat.add(rim);
+  // inner floor
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 4.2), matBrownWood);
+  floor.position.set(0, 0.42, 0.2); boat.add(floor);
+  // benches
+  for(const bz of [-1.0, 0.6, 1.9]){
+    const bench = box(1.6, 0.09, 0.42, matBrownWood);
+    bench.position.set(0, 0.72, bz); boat.add(bench);
+    for(const lx of [-0.6, 0.6]){
+      const leg = box(0.1, 0.3, 0.36, matBrownWood);
+      leg.position.set(lx, 0.55, bz); boat.add(leg);
+    }
+  }
+  // small stern cuddy with lit window
+  const cuddy = shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.85, 1.1), matBrownWood));
+  cuddy.position.set(0, 0.95, -1.9); boat.add(cuddy);
+  const cuddyRoof = box(1.45, 0.08, 1.25, matRoof);
+  cuddyRoof.position.set(0, 1.41, -1.9); boat.add(cuddyRoof);
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.35),
+    new THREE.MeshStandardMaterial({ color:0x201408, emissive:0xffb054, emissiveIntensity:1.6 }));
+  win.position.set(0.66, 1.05, -1.9); win.rotation.y = Math.PI/2; boat.add(win);
+  // mast + warm lantern
+  const mast = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,2.4,6), matBrownWood));
+  mast.position.set(0, 1.6, 0.9); boat.add(mast);
+  const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8),
+    new THREE.MeshStandardMaterial({ color:0xffe2a8, emissive:0xffa03c, emissiveIntensity:2.4 }));
+  lantern.position.set(0, 2.7, 0.9); boat.add(lantern);
+  const lanternLight = new THREE.PointLight(0xff9a3c, 3.2, 7, 2);
+  lanternLight.position.copy(lantern.position); boat.add(lanternLight);
+}
+const boatLanternBase = new THREE.Vector3();
+
+/* ============================= WAKE: foam trail + ripple rings ============================= */
+const foamTex = canvasTex(128, 256, (g,w,h)=>{
+  g.clearRect(0,0,w,h);
+  for(let i=0;i<240;i++){
+    const y = Math.random()*h;
+    const spread = 8 + (y/h)*44;
+    const x = w/2 + (Math.random()-0.5)*spread*2;
+    const a = 0.05 + Math.random()*0.22 * (1 - Math.abs(x-w/2)/(spread+1));
+    g.fillStyle = `rgba(255,250,240,${Math.max(a,0)})`;
+    g.beginPath();
+    g.ellipse(x, y, 2+Math.random()*7, 1.5+Math.random()*4, 0, 0, Math.PI*2);
+    g.fill();
+  }
+});
+const foam = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 9.5),
+  new THREE.MeshBasicMaterial({ map:foamTex, transparent:true, opacity:0.75, depthWrite:false,
+    blending:THREE.NormalBlending }));
+foam.rotation.x = -Math.PI/2;
+foam.renderOrder = 2;
+scene.add(foam);
+
+const RING_N = 16;
+const ringGeo = new THREE.RingGeometry(0.82, 1.0, 40);
+const rings = [];
+for(let i=0;i<RING_N;i++){
+  const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+    color:0xfff2dd, transparent:true, opacity:0, depthWrite:false, side:THREE.DoubleSide }));
+  m.rotation.x = -Math.PI/2; m.position.y = WATER_Y + 0.035; m.renderOrder = 1;
+  m.visible = false;
+  scene.add(m);
+  rings.push({ mesh:m, life:-1 });
+}
+let ringCursor = 0, ringTimer = 0;
+function spawnRing(x, z, scale0){
+  const r = rings[ringCursor]; ringCursor = (ringCursor+1)%RING_N;
+  r.life = 0; r.scale0 = scale0;
+  r.mesh.visible = true;
+  r.mesh.position.set(x, WATER_Y+0.035, z);
+  r.mesh.scale.setScalar(scale0);
+}
+function updateRings(dt){
+  for(const r of rings){
+    if(r.life < 0) continue;
+    r.life += dt;
+    const T = 2.6, k = r.life/T;
+    if(k >= 1){ r.life = -1; r.mesh.visible = false; continue; }
+    const s = r.scale0 + k*3.2;
+    r.mesh.scale.setScalar(s);
+    r.mesh.material.opacity = 0.55 * (1-k) * (1-k);
+  }
+}
+
+/* ============================= ANIMATION ============================= */
+const clock = new THREE.Clock();
+const DUR = 6.5;                // loop seconds (capture window ~0-4s sees full story)
+const BOAT_Z0 = -26, BOAT_Z1 = 26;
+const smooth = (a,b,x)=>{ const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t); };
+
+// bridge schedule within loop: opens 1.1→2.1s as boat nears, holds, closes 4.6→6.1s
+function bridgeOpenAmount(tc){
+  return smooth(1.1, 2.1, tc) - smooth(4.6, 6.1, tc);
+}
+
+let prevBoatZ = null;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  const tc = t % DUR;
+
+  /* water */
+  waterUniforms.uTime.value = t;
+
+  /* boat glide */
+  const bz = BOAT_Z0 + (BOAT_Z1-BOAT_Z0) * (tc/DUR);
+  boat.position.z = bz;
+  boat.position.x = 0.6; // slight offset from canal center
+  boat.position.y = WATER_Y + Math.sin(t*1.9)*0.045 + 0.02;
+  boat.rotation.z = Math.sin(t*1.4)*0.025;
+  boat.rotation.x = Math.sin(t*1.1+1.3)*0.014;
+  boat.rotation.y = Math.sin(t*0.5)*0.02;
+
+  /* wake */
+  const speed = (BOAT_Z1-BOAT_Z0)/DUR;
+  foam.position.set(boat.position.x, WATER_Y+0.05, bz - 5.4);
+  foam.material.opacity = 0.6 + 0.15*Math.sin(t*3.1);
+  ringTimer += dt;
+  if(ringTimer > 0.15){
+    ringTimer = 0;
+    spawnRing(boat.position.x, bz - 2.4, 0.8);
+  }
+  // bow ripple
+  if(Math.random() < dt*6) spawnRing(boat.position.x, bz + 2.6, 0.5);
+  updateRings(dt);
+
+  /* drawbridge leaves */
+  const open = bridgeOpenAmount(tc);
+  const ang = open * MAX_ANGLE;
+  leafL.group.rotation.z =  ang;
+  leafR.group.rotation.z = -ang;
+
+  /* suspension chains follow leaf markers (marks[0] at +z, marks[1] at -z) */
+  leafL.marks[0].getWorldPosition(_b); linkChain(chains[1], chainAnchors[1], _b); // -x,+z
+  leafL.marks[1].getWorldPosition(_b); linkChain(chains[0], chainAnchors[0], _b); // -x,-z
+  leafR.marks[0].getWorldPosition(_b); linkChain(chains[3], chainAnchors[3], _b); // +x,+z
+  leafR.marks[1].getWorldPosition(_b); linkChain(chains[2], chainAnchors[2], _b); // +x,-z
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

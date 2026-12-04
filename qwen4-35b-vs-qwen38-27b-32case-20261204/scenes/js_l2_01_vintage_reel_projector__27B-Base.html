@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Vintage 16mm Film Projector — Three.js r180</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0908; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ================= renderer / scene / camera ================= */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0908);
+scene.fog = new THREE.Fog(0x0b0908, 16, 40);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(6.6, 3.7, 9.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.6, 0.8);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 20;
+controls.maxPolarAngle = 1.62;
+controls.update();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ================= procedural canvas textures ================= */
+function makeCanvas(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// cast-metal ivory housing: mottled aluminium casting with fine speckle
+const castTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#c9bda0';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() * 18;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const dark = Math.random() > 0.5;
+    g.addColorStop(0, dark ? 'rgba(92,82,60,0.055)' : 'rgba(255,250,235,0.055)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < 4500; i++) {
+    ctx.fillStyle = `rgba(${40 + Math.random() * 40 | 0},${35 + Math.random() * 30 | 0},25,${Math.random() * 0.08})`;
+    ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+  }
+});
+castTex.wrapS = castTex.wrapT = THREE.RepeatWrapping;
+
+// brushed brass
+const brassTex = makeCanvas(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#a9803f';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 420; i++) {
+    const y = Math.random() * h;
+    ctx.strokeStyle = `rgba(${Math.random() > 0.5 ? 255 : 60},${Math.random() > 0.5 ? 230 : 50},${Math.random() > 0.5 ? 170 : 30},${0.03 + Math.random() * 0.07})`;
+    ctx.lineWidth = 0.5 + Math.random() * 1.4;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y + (Math.random() - 0.5) * 4); ctx.stroke();
+  }
+});
+brassTex.wrapS = brassTex.wrapT = THREE.RepeatWrapping;
+
+// dark walnut table
+const woodTex = makeCanvas(512, 512, (ctx, w, h) => {
+  ctx.fillStyle = '#241812';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {
+    const y = Math.random() * h;
+    ctx.strokeStyle = `rgba(${40 + Math.random() * 30 | 0},${26 + Math.random() * 18 | 0},16,${0.10 + Math.random() * 0.14})`;
+    ctx.lineWidth = 0.8 + Math.random() * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    for (let x = 0; x <= w; x += 32) ctx.lineTo(x, y + Math.sin(x * 0.02 + i) * 3 + (Math.random() - 0.5) * 2);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 14; i++) { // knots
+    const x = Math.random() * w, y = Math.random() * h;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 8 + Math.random() * 10);
+    g.addColorStop(0, 'rgba(14,9,6,0.55)');
+    g.addColorStop(1, 'rgba(14,9,6,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill();
+  }
+});
+woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+woodTex.repeat.set(3, 3);
+
+// 16mm film strip — holes repeat along V (length of a segment)
+const filmBaseTex = makeCanvas(128, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#2e1f13';
+  ctx.fillRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, w, 0);
+  g.addColorStop(0, 'rgba(255,214,160,0.18)');
+  g.addColorStop(0.5, 'rgba(255,214,160,0.05)');
+  g.addColorStop(1, 'rgba(255,214,160,0.16)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#0a0604';
+  for (let y = 8; y < h; y += 26) { ctx.fillRect(4, y, 13, 10); ctx.fillRect(w - 17, y, 13, 10); }
+  ctx.fillStyle = 'rgba(255,205,145,0.10)';
+  for (let y = 0; y < h; y += 64) ctx.fillRect(30, y, 2, 48);
+});
+
+// soft radial dot (dust + lens glow)
+const softTex = makeCanvas(64, 64, (ctx) => {
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+});
+
+/* ================= materials ================= */
+const castMat   = new THREE.MeshStandardMaterial({ map: castTex, bumpMap: castTex, bumpScale: 0.02, roughness: 0.58, metalness: 0.18 });
+const darkMat   = new THREE.MeshStandardMaterial({ color: 0x2b2b2e, roughness: 0.5, metalness: 0.7 });
+const brassMat  = new THREE.MeshStandardMaterial({ map: brassTex, roughness: 0.3, metalness: 0.95 });
+const brassDk   = new THREE.MeshStandardMaterial({ color: 0x8a6a30, roughness: 0.38, metalness: 0.9 });
+const aluMat    = new THREE.MeshStandardMaterial({ color: 0xb8b8bc, roughness: 0.35, metalness: 0.9 });
+const spoolMat  = new THREE.MeshStandardMaterial({ color: 0x17110c, roughness: 0.55, metalness: 0.1 });
+const glassMat  = new THREE.MeshStandardMaterial({ color: 0x18222e, roughness: 0.08, metalness: 0.4, transparent: true, opacity: 0.75, emissive: 0x27425e, emissiveIntensity: 0.35 });
+const rubberMat = new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 0.95, metalness: 0 });
+const woodMat   = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55, metalness: 0.02 });
+const glowDiscMat = new THREE.MeshBasicMaterial({ color: 0xffc868 });
+const lampWinMat  = new THREE.MeshBasicMaterial({ color: 0xffb35c });
+
+const glowBase = new THREE.Color(0xffc868);
+const lampWinBase = new THREE.Color(0xffb35c);
+
+function shadowed(m) { m.castShadow = true; m.receiveShadow = true; return m; }
+function cylZ(rT, rB, len, mat, seg = 32) { // cylinder with axis along +Z (rT at far +Z end)
+  return new THREE.Mesh(new THREE.CylinderGeometry(rT, rB, len, seg).rotateX(Math.PI / 2), mat);
+}
+
+/* ================= table + floor ================= */
+const table = shadowed(new THREE.Mesh(new THREE.BoxGeometry(14, 0.5, 14), woodMat));
+table.position.set(0, -0.25, 1.5);
+scene.add(table);
+const legGeo = new THREE.BoxGeometry(0.42, 2.75, 0.42);
+const legMat = new THREE.MeshStandardMaterial({ color: 0x171310, roughness: 0.7, metalness: 0.1 });
+[[-6.5, -4.8], [6.5, -4.8], [-6.5, 7.8], [6.5, 7.8]].forEach(([x, z]) => {
+  const leg = shadowed(new THREE.Mesh(legGeo, legMat));
+  leg.position.set(x, -1.875, z);
+  scene.add(leg);
+});
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80),
+  new THREE.MeshStandardMaterial({ color: 0x141110, roughness: 1, metalness: 0 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -3.26;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ================= projector ================= */
+const proj = new THREE.Group();
+scene.add(proj);
+
+// main cast housing (feet -> housing bottom at y=0.15)
+const housing = shadowed(new THREE.Mesh(new RoundedBoxGeometry(3.6, 1.9, 2.4, 4, 0.12), castMat));
+housing.position.set(0, 1.1, 0);
+proj.add(housing);
+
+// top deck
+const deck = shadowed(new THREE.Mesh(new RoundedBoxGeometry(3.2, 0.12, 2.1, 3, 0.05), castMat));
+deck.position.set(0, 2.08, 0);
+proj.add(deck);
+
+// rubber feet
+const footGeo = new THREE.CylinderGeometry(0.14, 0.16, 0.15, 20);
+[[-1.45, -0.8], [1.45, -0.8], [-1.45, 0.8], [1.45, 0.8]].forEach(([x, z]) => {
+  const f = shadowed(new THREE.Mesh(footGeo, rubberMat));
+  f.position.set(x, 0.075, z);
+  proj.add(f);
+});
+
+// side ventilation louvers
+function louvers(side) {
+  const recess = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.5, 1.35), darkMat));
+  recess.position.set(side * 1.79, 1.15, 0.1);
+  proj.add(recess);
+  for (let i = 0; i < 6; i++) {
+    const s = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 1.15), darkMat));
+    s.position.set(side * 1.82, 0.58 + i * 0.22, 0.1);
+    s.rotation.z = side * -0.95;
+    proj.add(s);
+  }
+}
+louvers(-1); louvers(1);
+
+// front control knobs (brass)
+[[-1.25, 0.09], [-0.9, 0.09], [1.25, 0.15]].forEach(([x, r]) => {
+  const k = shadowed(cylZ(r, r, 0.07, brassMat, 24));
+  k.position.set(x, 0.55, 1.22);
+  proj.add(k);
+  const cap = shadowed(cylZ(r * 0.55, r * 0.55, 0.05, brassDk, 20));
+  cap.position.set(x, 0.55, 1.27);
+  proj.add(cap);
+});
+
+// rear lamp chimney + glowing window
+const chim = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.5, 24), castMat));
+chim.position.set(0, 2.35, -0.75);
+proj.add(chim);
+const lampWin = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.05, 24), lampWinMat);
+lampWin.position.set(0, 2.61, -0.75);
+proj.add(lampWin);
+const lampPoint = new THREE.PointLight(0xff9540, 6, 6, 2);
+lampPoint.position.set(0, 2.75, -0.75);
+proj.add(lampPoint);
+
+// front brass multi-element projection lens
+const lens = new THREE.Group();
+lens.position.set(0, 1.1, 0);
+proj.add(lens);
+[[0.72, 0.72, 0.08, 1.20, brassMat, 40],
+ [0.66, 0.66, 0.30, 1.42, brassMat, 36],
+ [0.58, 0.58, 0.32, 1.80, brassDk, 36],
+ [0.64, 0.64, 0.10, 2.06, brassMat, 36],
+ [0.50, 0.50, 0.16, 2.16, null, 32]]
+.forEach(([rT, rB, h, z, mat]) => {
+  const c = mat === null
+    ? new THREE.Mesh(new THREE.CylinderGeometry(rT, rB, h, 32).rotateX(Math.PI / 2), glassMat)
+    : shadowed(cylZ(rT, rB, h, mat));
+  c.position.z = z;
+  lens.add(c);
+});
+const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), glowDiscMat);
+glowDisc.position.z = 2.21;
+lens.add(glowDisc);
+
+// warm lens glow sprite
+const glowSpr = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: softTex, color: 0xffb45e, transparent: true, opacity: 0.85,
+  blending: THREE.AdditiveBlending, depthWrite: false
+}));
+glowSpr.scale.set(1.7, 1.7, 1);
+glowSpr.position.set(0, 1.1, 2.3);
+proj.add(glowSpr);
+
+// film gate housing (above the lens)
+const gate = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.24), castMat));
+gate.position.set(0, 2.0, 1.34);
+proj.add(gate);
+const gateSlot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.06), darkMat);
+gateSlot.position.set(0, 1.99, 1.47);
+proj.add(gateSlot);
+
+// angled take-up arms + spoked reels with dark celluloid spools
+function makeReel() {
+  const g = new THREE.Group();
+  const spool = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.34, 48).rotateX(Math.PI / 2), spoolMat));
+  g.add(spool);
+  const fL = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.024, 10, 48), aluMat)); fL.position.z = -0.185; g.add(fL);
+  const fR = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.024, 10, 48), aluMat)); fR.position.z = 0.185; g.add(fR);
+  const hub = shadowed(cylZ(0.17, 0.17, 0.55, aluMat, 24)); g.add(hub);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    const sp = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.84, 0.05), aluMat));
+    sp.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0.21);
+    sp.rotation.z = a - Math.PI / 2; // align the box's long axis radially
+    g.add(sp);
+  }
+  const rim = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 12, 48), aluMat));
+  rim.position.z = 0.21; g.add(rim);
+  const ring2 = shadowed(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 10, 24), aluMat));
+  ring2.position.z = 0.22; g.add(ring2);
+  return g;
+}
+const reelL = makeReel(); reelL.position.set(-2.2, 2.55, 0.3); proj.add(reelL);
+const reelR = makeReel(); reelR.position.set( 2.2, 2.55, 0.3); proj.add(reelR);
+
+function arm(side) {
+  const base = new THREE.Vector3(side * 1.35, 2.13, 0.3);
+  const hubP = new THREE.Vector3(side * 2.2, 2.55, 0.3);
+  const dir = hubP.clone().sub(base);
+  const len = dir.length();
+  const a = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, len, 16), aluMat));
+  a.position.copy(base).add(hubP).multiplyScalar(0.5);
+  a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  proj.add(a);
+  const pivot = shadowed(new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), aluMat));
+  pivot.position.copy(base);
+  proj.add(pivot);
+  const clamp = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 0.34), aluMat));
+  clamp.position.copy(hubP);
+  proj.add(clamp);
+}
+arm(-1); arm(1);
+
+// film strip threading: feed reel -> roller -> gate -> roller -> take-up reel
+const filmPts = [
+  new THREE.Vector3(-2.2, 1.62, 0.30),
+  new THREE.Vector3(-1.0, 2.15, 0.45),
+  new THREE.Vector3( 0.0, 1.99, 1.34),
+  new THREE.Vector3( 1.0, 2.15, 0.45),
+  new THREE.Vector3( 2.2, 1.62, 0.30),
+];
+function filmMat(len) {
+  const t = filmBaseTex.clone();
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, len / 0.3);
+  t.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.35, metalness: 0.05 });
+}
+function addFilm(a, b) {
+  const dir = b.clone().sub(a);
+  const len = dir.length();
+  dir.normalize();
+  const width = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+  const zax = new THREE.Vector3().crossVectors(width, dir);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.16, len), filmMat(len));
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(width, dir, zax));
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.castShadow = true;
+  proj.add(m);
+}
+for (let i = 0; i < filmPts.length - 1; i++) addFilm(filmPts[i], filmPts[i + 1]);
+
+// guide rollers on the deck
+function roller(p, dA, dB) {
+  const dir = dA.clone().add(dB).normalize();
+  const r = shadowed(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.2, 20), aluMat));
+  r.position.copy(p).add(new THREE.Vector3(0, 0.089, 0));
+  r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  proj.add(r);
+  const br = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.2), darkMat));
+  br.position.copy(p).add(new THREE.Vector3(0, 0.02, 0));
+  proj.add(br);
+}
+roller(filmPts[1], new THREE.Vector3().subVectors(filmPts[1], filmPts[0]), new THREE.Vector3().subVectors(filmPts[2], filmPts[1]));
+roller(filmPts[3], new THREE.Vector3().subVectors(filmPts[3], filmPts[2]), new THREE.Vector3().subVectors(filmPts[4], filmPts[3]));
+
+/* ================= volumetric warm light cone ================= */
+const coneGeo = new THREE.CylinderGeometry(2.3, 0.62, 5.1, 48, 1, true);
+coneGeo.rotateX(Math.PI / 2); // small (0.62) end now at -Z (lens side)
+const coneMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uColor: { value: new THREE.Color(0xffa54a) },
+    uIntensity: { value: 1.05 },
+  },
+  vertexShader: `
+    varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+    void main() {
+      vUv = uv;
+      vN = normalize(normalMatrix * normal);
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vP = mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: `
+    uniform vec3 uColor; uniform float uIntensity;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+    void main() {
+      float d = vUv.y;                       // 1 at lens, 0 far end
+      float fade = smoothstep(0.0, 0.09, d) * pow(d, 1.3);
+      vec3 vd = normalize(-vP);
+      float core = pow(abs(dot(vd, normalize(vN))), 1.5);
+      float a = (0.06 + 0.34 * core) * fade * uIntensity;
+      gl_FragColor = vec4(uColor * (0.8 + 0.4 * core), a);
+    }`,
+  transparent: true, depthWrite: false,
+  blending: THREE.AdditiveBlending, side: THREE.FrontSide,
+});
+const cone = new THREE.Mesh(coneGeo, coneMat);
+cone.position.set(0, 1.1, 4.85);
+scene.add(cone);
+
+/* ================= dust motes in the beam ================= */
+const DUST = 150;
+const dustPos = new Float32Array(DUST * 3);
+const dust = [];
+for (let i = 0; i < DUST; i++) {
+  dust.push({
+    t: Math.random(),
+    ang: Math.random() * Math.PI * 2,
+    rad: Math.sqrt(Math.random()),
+    spd: 0.03 + Math.random() * 0.08,
+    ws: 0.4 + Math.random() * 1.2,
+    ph: Math.random() * 6.283,
+  });
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustPts = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  size: 0.05, map: softTex, color: 0xffd9a6, transparent: true, opacity: 0.65,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+scene.add(dustPts);
+function updateDust(dt, time) {
+  for (let i = 0; i < DUST; i++) {
+    const d = dust[i];
+    d.t += d.spd * dt;
+    if (d.t > 1) { d.t -= 1; d.ang = Math.random() * Math.PI * 2; d.rad = Math.sqrt(Math.random()); }
+    const r = (0.15 + 2.0 * d.t) * d.rad;
+    const a = d.ang + time * 0.15 * d.ws;
+    dustPos[i * 3]     = Math.cos(a) * r;
+    dustPos[i * 3 + 1] = 1.1 + Math.sin(a) * r * 0.9 + Math.sin(time * 0.8 + d.ph) * 0.02;
+    dustPos[i * 3 + 2] = 2.3 + d.t * 5.1;
+  }
+  dustGeo.attributes.position.needsUpdate = true;
+}
+
+/* ================= lights ================= */
+scene.add(new THREE.HemisphereLight(0x3a3a45, 0x151009, 0.65));
+
+const key = new THREE.SpotLight(0xfff1de, 460);
+key.position.set(5.5, 7.5, 6.0);
+key.angle = 0.55; key.penumbra = 0.6; key.decay = 2;
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0004;
+key.shadow.camera.near = 2;
+key.shadow.camera.far = 25;
+key.target.position.set(0, 1.2, 0);
+scene.add(key, key.target);
+
+const fill = new THREE.DirectionalLight(0x7a86a8, 0.7);
+fill.position.set(-6, 4, -4);
+scene.add(fill);
+
+const lampSpot = new THREE.SpotLight(0xffa94f, 220);
+lampSpot.position.set(0, 1.1, 2.3);
+lampSpot.angle = 0.44; lampSpot.penumbra = 0.5; lampSpot.decay = 2;
+lampSpot.target.position.set(0, 1.0, 9);
+scene.add(lampSpot, lampSpot.target);
+
+/* ================= animation ================= */
+const clock = new THREE.Clock();
+const REEL_SPEED = 1.5;
+function flicker(t) {
+  return 1
+    + 0.05 * Math.sin(t * 21.3)
+    + 0.04 * Math.sin(t * 37.7 + 1.3)
+    + 0.03 * Math.sin(t * 13.1 + 4.2)
+    + 0.02 * Math.sin(t * 53.7 + 2.1);
+}
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  const f = flicker(t);
+
+  // reels spin in sync (both feed film in +X at their bottoms)
+  reelL.rotation.z += REEL_SPEED * dt;
+  reelR.rotation.z += REEL_SPEED * dt;
+
+  // lamp flicker drives the beam
+  lampSpot.intensity = 220 * f;
+  lampPoint.intensity = 6 * f;
+  coneMat.uniforms.uIntensity.value = 1.05 * f;
+  glowSpr.material.opacity = 0.55 + 0.3 * f;
+  glowDiscMat.color.copy(glowBase).multiplyScalar(0.55 + 0.5 * f);
+  lampWinMat.color.copy(lampWinBase).multiplyScalar(0.5 + 0.5 * f);
+
+  updateDust(dt, t);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

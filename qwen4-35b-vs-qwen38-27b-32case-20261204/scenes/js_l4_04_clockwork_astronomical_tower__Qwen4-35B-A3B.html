@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cutaway Gothic Astronomical Clock Tower</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;font-family:Georgia,serif}
+  #hud{position:fixed;top:12px;left:12px;z-index:10;background:rgba(10,12,20,.72);border:1px solid rgba(212,175,120,.45);border-radius:10px;padding:10px 14px;color:#e8dcc0;user-select:none;backdrop-filter:blur(4px)}
+  #hud label{display:block;font-size:12px;letter-spacing:1px;margin-bottom:4px;color:#d4af78}
+  #hud input[type=range]{width:160px;accent-color:#d4af78}
+  #hud button{margin-top:8px;background:linear-gradient(#2a2438,#171322);color:#e8dcc0;border:1px solid #d4af78;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:Georgia,serif;font-size:12px;letter-spacing:1px}
+  #hud button:hover{background:#3a3050}
+  #hud .row{display:flex;align-items:center;gap:8px}
+  #clockout{font-size:11px;color:#9a8f76;margin-top:6px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="hud">
+  <label>TIME SPEED <span id="spdval">1×</span></label>
+  <input id="speed" type="range" min="0" max="12" step="0.1" value="1">
+  <div class="row">
+    <button id="view">CUTAWAY VIEW</button>
+  </div>
+  <div id="clockout">—</div>
+</div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------------- renderer / scene / camera ---------------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x151b29);
+scene.fog = new THREE.Fog(0x151b29, 60, 140);
+// image-based ambient so brass/gold/bronze metals are not flat black
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .5;
+
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 400);
+camera.position.set(26, 19, 32);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 12.8, 0);
+controls.enableDamping = true;
+controls.dampingFactor = .06;
+controls.maxPolarAngle = Math.PI*0.52;
+controls.minDistance = 8; controls.maxDistance = 70;
+
+/* ---------------- lighting ---------------- */
+scene.add(new THREE.HemisphereLight(0x8fa4c8, 0x30241a, .85));
+const sun = new THREE.DirectionalLight(0xffe3b8, 2.9);
+sun.position.set(22, 30, 16);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-26; sun.shadow.camera.right=26;
+sun.shadow.camera.top=38; sun.shadow.camera.bottom=-10;
+sun.shadow.camera.far=90; sun.shadow.bias=-0.0006;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x6f86b8, .5);
+fill.position.set(-18, 12, -14); scene.add(fill);
+const warm = new THREE.PointLight(0xffb45e, 60, 26, 2);
+warm.position.set(1.5, 9.8, 1.5); scene.add(warm);           // lights mechanism from cutaway side
+const dialLight = new THREE.PointLight(0xfff0cf, 26, 18, 2);
+dialLight.position.set(0, 14.9, 6.5); scene.add(dialLight);  // lights the dial face
+
+/* ---------------- procedural textures ---------------- */
+function canvasTex(size, draw, repeat){
+  const c = document.createElement('canvas'); c.width=c.height=size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  if(repeat){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(repeat,repeat); }
+  return t;
+}
+// carved limestone
+const stoneTex = canvasTex(512,(g,s)=>{
+  g.fillStyle='#cfc4a8'; g.fillRect(0,0,s,s);
+  for(let i=0;i<2600;i++){
+    g.fillStyle=`rgba(${120+Math.random()*90|0},${110+Math.random()*80|0},${85+Math.random()*60|0},${.05+Math.random()*.12})`;
+    const r=1+Math.random()*4;
+    g.beginPath(); g.arc(Math.random()*s,Math.random()*s,r,0,7); g.fill();
+  }
+  // ashlar block lines
+  g.strokeStyle='rgba(90,80,60,.45)'; g.lineWidth=2;
+  for(let y=0;y<s;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(s,y); g.stroke();
+    const off=(y/64)%2?64:0;
+    for(let x=off;x<s;x+=128){ g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+64); g.stroke(); } }
+},2);
+// copper patina
+const copperTex = canvasTex(512,(g,s)=>{
+  const gr=g.createLinearGradient(0,0,s,s);
+  gr.addColorStop(0,'#5fa08c'); gr.addColorStop(.5,'#4c8a78'); gr.addColorStop(1,'#6fae95');
+  g.fillStyle=gr; g.fillRect(0,0,s,s);
+  for(let i=0;i<900;i++){
+    g.fillStyle=`rgba(${40+Math.random()*70|0},${110+Math.random()*70|0},${95+Math.random()*60|0},${.08+Math.random()*.18})`;
+    g.beginPath(); g.arc(Math.random()*s,Math.random()*s,2+Math.random()*10,0,7); g.fill();
+  }
+  // panel seams
+  g.strokeStyle='rgba(30,60,50,.5)'; g.lineWidth=3;
+  for(let x=0;x<=s;x+=s/6){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,s); g.stroke(); }
+},3);
+// dark iron floor
+const ironTex = canvasTex(256,(g,s)=>{
+  g.fillStyle='#3a3a40'; g.fillRect(0,0,s,s);
+  for(let i=0;i<500;i++){ g.fillStyle=`rgba(${20+Math.random()*60|0},${20+Math.random()*60|0},${25+Math.random()*60|0},.3)`;
+    g.fillRect(Math.random()*s,Math.random()*s,3,3); }
+},4);
+// zodiac dial face (the astronomical dial)
+const dialTex = canvasTex(1024,(g,s)=>{
+  const c=s/2;
+  const bg=g.createRadialGradient(c,c,60,c,c,c);
+  bg.addColorStop(0,'#1d2a52'); bg.addColorStop(.75,'#131c3c'); bg.addColorStop(1,'#0a0f24');
+  g.fillStyle=bg; g.beginPath(); g.arc(c,c,c-6,0,7); g.fill();
+  // outer gold rim rings
+  g.strokeStyle='#d8b25e'; g.lineWidth=10; g.beginPath(); g.arc(c,c,c-16,0,7); g.stroke();
+  g.lineWidth=3;  g.beginPath(); g.arc(c,c,c-64,0,7); g.stroke();
+  // zodiac band
+  g.strokeStyle='#b98f3e'; g.lineWidth=4; g.beginPath(); g.arc(c,c,c-96,0,7); g.stroke();
+  const zodiac=['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  g.fillStyle='#f0d78c'; g.font=`bold ${s*0.052}px Georgia`; g.textAlign='center'; g.textBaseline='middle';
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2 - Math.PI/2;
+    g.save(); g.translate(c+Math.cos(a)*(c-80), c+Math.sin(a)*(c-80)); g.rotate(a+Math.PI/2);
+    g.fillText(zodiac[i],0,0); g.restore();
+  }
+  // tick marks between zodiac and rim
+  g.strokeStyle='#e8cf92';
+  for(let i=0;i<72;i++){
+    const a=i/72*Math.PI*2, l=i%6? 14:26;
+    g.lineWidth=i%6?2:4;
+    g.beginPath();
+    g.moveTo(c+Math.cos(a)*(c-20), c+Math.sin(a)*(c-20));
+    g.lineTo(c+Math.cos(a)*(c-20-l), c+Math.sin(a)*(c-20-l));
+    g.stroke();
+  }
+  // inner ray sun
+  g.save(); g.translate(c,c);
+  for(let i=0;i<24;i++){
+    g.rotate(Math.PI/12);
+    g.fillStyle= i%2? 'rgba(216,178,94,.14)':'rgba(216,178,94,.06)';
+    g.beginPath(); g.moveTo(0,0); g.lineTo(-26,-c+110); g.lineTo(26,-c+110); g.closePath(); g.fill();
+  }
+  g.restore();
+  // gold inner disc + hour numerals
+  g.fillStyle='#e2c179'; g.beginPath(); g.arc(c,c,128,0,7); g.fill();
+  g.fillStyle='#141026'; g.beginPath(); g.arc(c,c,118,0,7); g.fill();
+  g.fillStyle='#f0d78c'; g.font=`bold ${s*0.05}px Georgia`;
+  for(let h=1;h<=12;h++){
+    const a=h/12*Math.PI*2 - Math.PI/2;
+    g.fillText(String(h), c+Math.cos(a)*94, c+Math.sin(a)*94+14);
+  }
+  // decorative center
+  g.strokeStyle='#d8b25e'; g.lineWidth=2;
+  g.beginPath(); g.arc(c,c,40,0,7); g.stroke();
+});
+
+/* ---------------- materials ---------------- */
+const M = {
+  stone : new THREE.MeshStandardMaterial({map:stoneTex, color:0xd9cfb4, roughness:.92, metalness:.02}),
+  stoneD: new THREE.MeshStandardMaterial({map:stoneTex, color:0xa99e85, roughness:.95}),
+  copper: new THREE.MeshStandardMaterial({map:copperTex, color:0x9fd8c4, roughness:.55, metalness:.55}),
+  brass : new THREE.MeshStandardMaterial({color:0xc9973f, roughness:.32, metalness:.95}),
+  brassD: new THREE.MeshStandardMaterial({color:0x8f6a2c, roughness:.45, metalness:.9}),
+  bronze: new THREE.MeshStandardMaterial({color:0x9a6a3a, roughness:.4,  metalness:.9}),
+  iron  : new THREE.MeshStandardMaterial({map:ironTex, color:0x6a6a72, roughness:.6, metalness:.8}),
+  wood  : new THREE.MeshStandardMaterial({color:0x4a3524, roughness:.85}),
+  glass : new THREE.MeshPhysicalMaterial({color:0xbfe3ff, roughness:.08, metalness:0, transmission:.85, transparent:true, opacity:.28}),
+  gold  : new THREE.MeshStandardMaterial({color:0xe6b94f, roughness:.25, metalness:1}),
+  dial  : new THREE.MeshStandardMaterial({map:dialTex, roughness:.6, metalness:.15}),
+  moon  : new THREE.MeshStandardMaterial({color:0xd8d8e0, roughness:.5, metalness:.2, emissive:0x334}),
+};
+
+/* ---------------- helpers ---------------- */
+const tower = new THREE.Group(); scene.add(tower);
+function mesh(geo, mat, x=0,y=0,z=0, parent=tower){
+  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z);
+  m.castShadow=true; m.receiveShadow=true; parent.add(m); return m;
+}
+// pointed (gothic) arch shape -> extruded frame
+function gothicArchFrame(w,h,t,depth){
+  const s=new THREE.Shape();
+  const hw=w/2, springH=h*0.55;
+  s.moveTo(-hw,0); s.lineTo(-hw,springH);
+  s.quadraticCurveTo(-hw, h*0.92, 0, h);
+  s.quadraticCurveTo( hw, h*0.92,  hw, springH);
+  s.lineTo(hw,0); s.lineTo(hw-t,0); s.lineTo(hw-t,springH);
+  s.quadraticCurveTo( hw-t, h*0.92-t*1.2, 0, h-t*1.15);
+  s.quadraticCurveTo(-(hw-t), h*0.92-t*1.2, -(hw-t), springH);
+  s.lineTo(-(hw-t),0); s.closePath();
+  return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false});
+}
+// gear with teeth
+function gearGeo(radius, teeth, thick, toothH, holeR){
+  const s=new THREE.Shape();
+  const inner=radius, outer=radius+toothH, n=teeth;
+  for(let i=0;i<n;i++){
+    const a0=i/n*Math.PI*2, a1=(i+.32)/n*Math.PI*2, a2=(i+.5)/n*Math.PI*2, a3=(i+.82)/n*Math.PI*2;
+    const p=(a,r)=>[Math.cos(a)*r, Math.sin(a)*r];
+    if(i===0) s.moveTo(...p(a0,inner)); else s.lineTo(...p(a0,inner));
+    s.lineTo(...p(a1,inner));
+    s.lineTo(...p(a1+.02,outer));
+    s.lineTo(...p(a2-.02,outer));
+    s.lineTo(...p(a2,inner));
+    s.lineTo(...p(a3,inner));
+  }
+  s.closePath();
+  const hole=new THREE.Path(); hole.absarc(0,0,holeR,0,Math.PI*2,true); s.holes.push(hole);
+  // spokes cutouts
+  const g=new THREE.ExtrudeGeometry(s,{depth:thick,bevelEnabled:false});
+  g.center(); return g;
+}
+
+/* ---------------- ground ---------------- */
+const ground = new THREE.Mesh(new THREE.CylinderGeometry(30,31,1.2,64), new THREE.MeshStandardMaterial({color:0x2c2f26, roughness:1}));
+ground.position.y=-0.6; ground.receiveShadow=true; scene.add(ground);
+// cobbled plaza ring
+const plaza = new THREE.Mesh(new THREE.CylinderGeometry(13,13.4,.3,64), new THREE.MeshStandardMaterial({map:ironTex,color:0x77746a,roughness:.95}));
+plaza.position.y=.15; plaza.receiveShadow=true; scene.add(plaza);
+
+/* ---------------- tower body ----------------
+   Cutaway: front-left quadrant walls of the mechanism level are omitted so the
+   side window reveals the clockwork. We build walls per level. */
+const T = {}; // named references for animation
+const W=7, D=7;          // tower footprint (square)
+const wallT=.55;
+
+// base plinth (steps) — grounded
+mesh(new THREE.BoxGeometry(9.6,.5,9.6), M.stoneD, 0,.25,0);
+mesh(new THREE.BoxGeometry(8.8,.5,8.8), M.stoneD, 0,.7,0);
+mesh(new THREE.BoxGeometry(8.0,.4,8.0), M.stoneD, 0,1.15,0);
+const BASE_Y=1.35;
+
+// LEVEL 1: entrance hall (solid, gothic door)
+{
+  const g=new THREE.Group(); g.position.y=BASE_Y; tower.add(g);
+  const wallH=4.2;
+  // four walls
+  mesh(new THREE.BoxGeometry(W,wallH,wallT), M.stone, 0,wallH/2,-D/2+wallT/2, g);
+  mesh(new THREE.BoxGeometry(W,wallH,wallT), M.stone, 0,wallH/2, D/2-wallT/2, g);
+  mesh(new THREE.BoxGeometry(wallT,wallH,D), M.stone, -W/2+wallT/2,wallH/2,0, g);
+  mesh(new THREE.BoxGeometry(wallT,wallH,D), M.stone,  W/2-wallT/2,wallH/2,0, g);
+  // pointed doorway on front (+z): recessed frame
+  const door = mesh(gothicArchFrame(2.2,3.1,.42,.3), M.stoneD, 0,0,D/2-.2, g);
+  // dark door slab
+  const slab = mesh(new THREE.BoxGeometry(1.9,2.7,.12), M.wood, 0,1.35,D/2-.45, g);
+  // corner buttresses with pinnacles
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    mesh(new THREE.BoxGeometry(1.0,wallH+.6,1.0), M.stone, sx*(W/2+.15),(wallH+.6)/2,sz*(D/2+.15), g);
+    const pin=mesh(new THREE.ConeGeometry(.55,1.5,4), M.copper, sx*(W/2+.15),wallH+.6+.75,sz*(D/2+.15), g);
+    pin.rotation.y=Math.PI/4;
+  }
+  // cornice
+  mesh(new THREE.BoxGeometry(W+.7,.45,D+.7), M.stoneD, 0,wallH+.22,0, g);
+  T.level1 = {top: BASE_Y+wallH+.45};
+}
+
+// LEVEL 2: mechanism chamber — CUTAWAY on +X side
+{
+  const g=new THREE.Group(); const y0=T.level1.top; g.position.y=y0; tower.add(g);
+  const wallH=6.0;
+  const cutX = W/2;             // +X wall removed (the cutaway window)
+  // back wall (-z)
+  mesh(new THREE.BoxGeometry(W,wallH,wallT), M.stone, 0,wallH/2,-D/2+wallT/2, g);
+  // left wall (-x)
+  mesh(new THREE.BoxGeometry(wallT,wallH,D), M.stone, -W/2+wallT/2,wallH/2,0, g);
+  // front wall (+z) with two lancet windows
+  {
+    const fw=new THREE.Group(); fw.position.z=D/2-wallT/2; g.add(fw);
+    mesh(new THREE.BoxGeometry(W,1.1,wallT), M.stone, 0,.55,0, fw);
+    mesh(new THREE.BoxGeometry(W,1.0,wallT), M.stone, 0,wallH-.5,0, fw);
+    // piers between lancets
+    mesh(new THREE.BoxGeometry(1.1,wallH,wallT), M.stone, -W/2+.55,wallH/2,0, fw);
+    mesh(new THREE.BoxGeometry(1.0,wallH,wallT), M.stone, 0,wallH/2,0, fw);
+    mesh(new THREE.BoxGeometry(1.1,wallH,wallT), M.stone,  W/2-.55,wallH/2,0, fw);
+    // glass in lancets
+    for(const sx of[-1,1]) mesh(new THREE.PlaneGeometry(2.3,wallH-2.1), M.glass, sx*1.85,wallH/2+.05,-.05, fw);
+    // tracery arches
+    for(const sx of[-1,1]){
+      const a=mesh(gothicArchFrame(2.5,wallH-1.4,.3,.2), M.stoneD, sx*1.85,.9,-.25, fw);
+    }
+  }
+  // +X cutaway wall: only a low sill + header remain -> the "cutaway window"
+  mesh(new THREE.BoxGeometry(wallT,1.0,D), M.stone,  cutX-wallT/2,.5,0, g);   // sill
+  mesh(new THREE.BoxGeometry(wallT,.7,D), M.stone,   cutX-wallT/2,wallH-.35,0, g); // header
+  // cut edge columns (showing the section cut)
+  mesh(new THREE.BoxGeometry(.3,wallH,.3), M.stoneD, cutX-.15,wallH/2,-D/2+.15, g);
+  mesh(new THREE.BoxGeometry(.3,wallH,.3), M.stoneD, cutX-.15,wallH/2, D/2-.15, g);
+  // wooden floor of mechanism chamber
+  mesh(new THREE.BoxGeometry(W-1.1,.28,D-1.1), M.wood, -.28,.95,0, g);
+  mesh(new THREE.BoxGeometry(W-1.1,.28,D-1.1), M.wood, -.28,wallH-.75,0, g); // ceiling joist slab
+  T.level2 = {top: y0+wallH+.45, g, y0};
+  // cornice
+  mesh(new THREE.BoxGeometry(W+.7,.45,D+.7), M.stoneD, 0,wallH+.22,0, g);
+}
+
+/* ---------------- CLOCKWORK MECHANISM (inside level 2, visible through +X cutaway) ----------------
+   Main train: wheels on horizontal shafts along X (spin in YZ plane, faces the cutaway).
+   A vertical-shaft gear (axis Y) meshes with the escape wheel -> strike train. */
+{
+  const mech = new THREE.Group();
+  const L2 = T.level2;
+  mech.position.set(0, L2.y0, 0); tower.add(mech);
+  T.mech = mech;
+
+  const floorY = 1.09;                       // top of chamber floor slab
+  const wheelY = 3.14;                       // main wheel axle height
+
+  // --- wooden frame plates carrying the axles (YZ planes) ---
+  const plateGeo = new THREE.BoxGeometry(.22, 3.9, 3.4);
+  mesh(plateGeo, M.wood, -2.55, floorY+1.95, 0, mech);   // plate A (main axle)
+  mesh(plateGeo, M.wood, -0.35, floorY+1.95, 0, mech);   // plate B (small train)
+
+  // Helper: gear on an X-axis shaft. Extrusion axis Z is rotated to X, so
+  // animating rotation.z (Euler XYZ applies it first) spins the gear about X.
+  function xGear(radius,teeth,thick,x,y,z,mat=M.brass,hole=.14){
+    const gp=gearGeo(radius,teeth,thick,Math.min(.24,radius*.18),hole);
+    const m=mesh(gp,mat,x,y,z,mech);
+    m.rotation.y=Math.PI/2;
+    return m;
+  }
+  // === GEAR TRAIN (6 meshing toothed wheels, coplanar pairs actually touch) ===
+  // Axle 1 (main, horizontal): great wheel + second wheel, one rev / 12 sim-hours
+  const great  = xGear(1.60, 36, .34, -1.60, wheelY, 0, M.brassD);
+  const great2 = xGear(1.05, 24, .30, -0.70, wheelY, 0, M.brass);
+  // Axle 2 (coplanar with great2): third wheel meshing great2 (dist 1.05+0.75=1.80)
+  const mid    = xGear(0.75, 18, .30, -0.70, wheelY-0.95, 1.54, M.brass);
+  // Axle 3 (coplanar with mid): pinion meshing mid (dist .75+.34=1.09); escape wheel stacked on same axle
+  const pin    = xGear(0.34,  9, .34, -0.70, wheelY-0.40, 0.60, M.brassD);
+  const escape = xGear(0.62, 20, .16, -0.25, wheelY-0.40, 0.60, M.brass);
+  // Axle 4 (VERTICAL shaft): lantern gear meshing under the escape wheel rim
+  const vertG  = xGear(0.55, 14, .30, -0.25, 1.92, 0.60, M.brassD);
+  vertG.rotation.set(Math.PI/2,0,0);         // extrusion axis Z -> world Y (vertical shaft)
+
+  // axles
+  function xAxle(x0,x1,y,z,r=.085){
+    const m=mesh(new THREE.CylinderGeometry(r,r,x1-x0,12), M.iron, (x0+x1)/2,y,z, mech);
+    m.rotation.z=Math.PI/2; return m;
+  }
+  xAxle(-2.85,-0.45, wheelY, 0);             // main axle through great & great2
+  xAxle(-0.95,-0.28, wheelY-0.95, 1.54);     // third-wheel axle into plate B
+  xAxle(-1.05,-0.28, wheelY-0.40, 0.60);     // pinion/escape axle through plate B
+  mesh(new THREE.CylinderGeometry(.07,.07,1.5,10), M.iron, -0.25, 1.55, 0.60, mech); // vertical axle
+  // strike cam on the main axle, outboard of plate A (spins about X with the train)
+  const cam = mesh(new THREE.CylinderGeometry(.30,.30,.16,7), M.brassD, -2.85, wheelY, 0, mech);
+  cam.rotation.z=Math.PI/2;
+  T.cam = cam;
+
+  // register gears for coupled animation
+  T.great=great; T.great2=great2; T.mid=mid; T.pin=pin; T.escape=escape; T.vertG=vertG;
+
+  /* ---- PENDULUM (swings in Z, seen broadside through the +X cutaway) ---- */
+  const pend = new THREE.Group();
+  pend.position.set(2.20, L2.y0+5.05, -1.60);   // pivot just under the ceiling slab
+  tower.add(pend); T.pend = pend;
+  const rodLen = 3.3;
+  mesh(new THREE.CylinderGeometry(.05,.05,rodLen,10), M.brass, 0,-rodLen/2,0, pend);
+  const bob = mesh(new THREE.CylinderGeometry(.5,.5,.14,28), M.brass, 0,-rodLen,0, pend);
+  bob.rotation.x=Math.PI/2;
+  const bobLens = mesh(new THREE.SphereGeometry(.48,24,16), M.gold, 0,-rodLen,0, pend);
+  bobLens.scale.z=.4;
+  mesh(new THREE.BoxGeometry(.3,.3,.3), M.iron, 2.20, L2.y0+5.0, -1.60);  // pivot bracket under slab
+
+  /* ---- ANCHOR (rocking escapement over the escape wheel) ---- */
+  const anchor = new THREE.Group();
+  anchor.position.set(escape.position.x, escape.position.y, escape.position.z);
+  mech.add(anchor); T.anchor = anchor;
+  mesh(new THREE.BoxGeometry(.14,.14,1.9), M.brassD, 0,.62,0, anchor);       // cross-bar
+  const aL = mesh(new THREE.BoxGeometry(.16,.6,.16), M.brassD, 0,.28,-.85, anchor); aL.rotation.x = .5;
+  const aR = mesh(new THREE.BoxGeometry(.16,.6,.16), M.brassD, 0,.28,.85, anchor);  aR.rotation.x = -.5;
+  const aPivot = mesh(new THREE.CylinderGeometry(.07,.07,.5,10), M.iron, 0,.62,0, anchor);
+  aPivot.rotation.x=Math.PI/2;
+  // crutch rod linking anchor to pendulum (decorative coupling), aimed properly
+  const crutch = mesh(new THREE.CylinderGeometry(.04,.04,3.1,8), M.iron, 0,0,0, mech);
+  {
+    const a = new THREE.Vector3(-0.25, wheelY-0.40+0.75, 0.60);   // anchor pivot top
+    const b = new THREE.Vector3( 2.20, 5.05-0.9, -1.60);          // pendulum rod point
+    const dir = b.clone().sub(a);
+    crutch.position.copy(a).addScaledVector(dir,.5);
+    crutch.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  }
+
+  // drive weights on chains (hang clear of the ceiling slab & plate A)
+  for(const dz of [-1.15,1.15]){
+    mesh(new THREE.CylinderGeometry(.03,.03,1.4,6), M.iron, -2.05, floorY+2.85, dz, mech);
+    mesh(new THREE.CylinderGeometry(.3,.34,.8,14), M.iron, -2.05, floorY+1.9, dz, mech);
+  }
+}
+
+/* ---------------- LEVEL 3: astronomical dial stage ---------------- */
+{
+  const g=new THREE.Group(); const y0=T.level2.top; g.position.y=y0; tower.add(g);
+  const wallH=4.4;
+  // walls with big front opening for the dial
+  mesh(new THREE.BoxGeometry(W,wallH,wallT), M.stone, 0,wallH/2,-D/2+wallT/2, g);
+  mesh(new THREE.BoxGeometry(wallT,wallH,D), M.stone, -W/2+wallT/2,wallH/2,0, g);
+  mesh(new THREE.BoxGeometry(wallT,wallH,D), M.stone,  W/2-wallT/2,wallH/2,0, g);
+  // front wall pieces around dial
+  mesh(new THREE.BoxGeometry(W,1.0,wallT), M.stone, 0,.5,D/2-wallT/2, g);
+  mesh(new THREE.BoxGeometry(W,.9,wallT), M.stone, 0,wallH-.45,D/2-wallT/2, g);
+  mesh(new THREE.BoxGeometry(1.4,wallH,wallT), M.stone, -W/2+.7,wallH/2,D/2-wallT/2, g);
+  mesh(new THREE.BoxGeometry(1.4,wallH,wallT), M.stone,  W/2-.7,wallH/2,D/2-wallT/2, g);
+  // dial disc
+  const dialY = 2.25;
+  const disc = mesh(new THREE.CylinderGeometry(2.35,2.35,.35,64), M.dial, 0,dialY,D/2-.1, g);
+  disc.rotation.x=Math.PI/2;
+  // rim
+  const rim = mesh(new THREE.TorusGeometry(2.35,.12,12,64), M.gold, 0,dialY,D/2+.08, g);
+  // moon-phase sphere orbiting the dial (in front, small arm)
+  const moonArm = new THREE.Group(); moonArm.position.set(0,dialY,D/2+.35); g.add(moonArm);
+  T.moonArm = moonArm;
+  const moonRod = mesh(new THREE.BoxGeometry(1.9,.06,.06), M.gold, .95,0,0, moonArm);
+  const moon = mesh(new THREE.SphereGeometry(.22,20,14), M.moon, 1.9,0,0, moonArm);
+  T.moon = moon;
+  // sun hand (golden pointer)
+  const sunHand = new THREE.Group(); sunHand.position.set(0,dialY,D/2+.3); g.add(sunHand);
+  T.sunHand = sunHand;
+  const sh = mesh(new THREE.ConeGeometry(.16,1.7,4), M.gold, 0,.85,0, sunHand);
+  const sball = mesh(new THREE.SphereGeometry(.2,16,12), M.gold, 0,1.8,0, sunHand);
+  const hub = mesh(new THREE.SphereGeometry(.16,12,10), M.gold, 0,0,.05, sunHand);
+  // hour hand (dark, longer)
+  const hourHand = new THREE.Group(); hourHand.position.set(0,dialY,D/2+.22); g.add(hourHand);
+  T.hourHand = hourHand;
+  mesh(new THREE.BoxGeometry(.12,1.35,.05), M.brassD, 0,.6,0, hourHand);
+  mesh(new THREE.ConeGeometry(.1,.3,4), M.brassD, 0,1.35,0, hourHand);
+  // gothic gable above dial
+  const gable = mesh(gothicArchFrame(W+.2, 2.6, .5, .6), M.stone, 0,wallH-.6,D/2-.6, g);
+  mesh(new THREE.BoxGeometry(W+.8,.5,D+.8), M.stoneD, 0,wallH+.55,0, g);
+  T.level3={top:y0+wallH+.8, g};
+}
+
+/* ---------------- LEVEL 4: belfry + spire ---------------- */
+{
+  const g=new THREE.Group(); const y0=T.level3.top; g.position.y=y0; tower.add(g);
+  const wallH=3.4, openW=2.4;
+  // belfry walls with tall pointed openings on all sides
+  for(const [dx,dz,ry] of [[0,-D/2+wallT/2,0],[0,D/2-wallT/2,0],[-W/2+wallT/2,0,Math.PI/2],[W/2-wallT/2,0,Math.PI/2]]){
+    const wg=new THREE.Group(); wg.position.set(dx,0,dz); wg.rotation.y=ry; g.add(wg);
+    mesh(new THREE.BoxGeometry(W,.6,wallT), M.stone, 0,.3,0, wg);
+    mesh(new THREE.BoxGeometry(W,.8,wallT), M.stone, 0,wallH-.4,0, wg);
+    mesh(new THREE.BoxGeometry((W-openW)/2,wallH,wallT), M.stone, -(openW/2+(W-openW)/4),wallH/2,0, wg);
+    mesh(new THREE.BoxGeometry((W-openW)/2,wallH,wallT), M.stone,  (openW/2+(W-openW)/4),wallH/2,0, wg);
+    const trac=mesh(gothicArchFrame(openW+.5,wallH-1.2,.28,.25), M.stoneD, 0,.85,-.3, wg);
+  }
+  // corner columns full height
+  for(const sx of[-1,1])for(const sz of[-1,1])
+    mesh(new THREE.BoxGeometry(.7,wallH+.3,.7), M.stone, sx*(W/2-.2),(wallH+.3)/2,sz*(D/2-.2), g);
+  mesh(new THREE.BoxGeometry(W+.8,.5,D+.8), M.stoneD, 0,wallH+.5,0, g);
+
+  /* ---- BELL: hangs from a yoke inside the opening, swings about X ---- */
+  const bellG = new THREE.Group();
+  bellG.position.set(0, wallH-.85, 0); g.add(bellG); T.bell = bellG;
+  mesh(new THREE.BoxGeometry(2.6,.22,.22), M.wood, 0,-.05,0, bellG);       // yoke beam
+  const bellProf=[
+    new THREE.Vector2(0.02,0), new THREE.Vector2(.16,-.06), new THREE.Vector2(.2,-.3),
+    new THREE.Vector2(.26,-.75), new THREE.Vector2(.42,-1.15), new THREE.Vector2(.62,-1.45),
+    new THREE.Vector2(.66,-1.6), new THREE.Vector2(.5,-1.62), new THREE.Vector2(.44,-1.5),
+    new THREE.Vector2(.3,-1.2), new THREE.Vector2(.16,-.7), new THREE.Vector2(.1,-.2)
+  ];
+  const bellMat = M.bronze.clone(); bellMat.side = THREE.DoubleSide;
+  const bellM = mesh(new THREE.LatheGeometry(bellProf,40), bellMat, 0,-.45,0, bellG);
+  bellM.scale.setScalar(.78);
+  const clapper = mesh(new THREE.CylinderGeometry(.03,.03,1.1,6), M.iron, 0,-.85,0, bellG);
+  const ball = mesh(new THREE.SphereGeometry(.1,10,8), M.iron, 0,-1.5,0, bellG);
+  T.bellTopY = y0+wallH-.85;
+
+  /* ---- SPIRE: pitched copper-patina, octagonal, with crockets & finial ---- */
+  const spireG = new THREE.Group(); spireG.position.y=wallH+.75; g.add(spireG);
+  const cone = mesh(new THREE.ConeGeometry(3.4, 6.4, 8), M.copper, 0,3.2,0, spireG);
+  cone.rotation.y=Math.PI/8;
+  // crockets (small bumps along ridges)
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2+Math.PI/8;
+    for(let j=1;j<=3;j++){
+      const t=j/4, r=3.4*(1-t), y=6.4*t;
+      const c=mesh(new THREE.ConeGeometry(.18,.5,4), M.copper, Math.cos(a)*r, y, Math.sin(a)*r, spireG);
+      c.rotation.z=Math.cos(a)*.6; c.rotation.x=-Math.sin(a)*.6;
+    }
+  }
+  const finial = mesh(new THREE.SphereGeometry(.3,14,10), M.gold, 0,6.6,0, spireG);
+  const spike = mesh(new THREE.ConeGeometry(.1,1.1,6), M.gold, 0,7.3,0, spireG);
+  // dormer gable on front of spire base
+  mesh(new THREE.BoxGeometry(1.7,1.9,1.6), M.stoneD, 0,1.05,2.2, spireG);
+  mesh(gothicArchFrame(1.35,1.55,.2,.35), M.stoneD, 0,1.0,2.95, spireG);
+  const dg = mesh(new THREE.ConeGeometry(1.25,1.0,4), M.copper, 0,2.3,2.2, spireG);
+  dg.rotation.y = Math.PI/4;
+}
+
+/* ---------------- flying buttress accents + small graveyard props (grounding) ---------------- */
+for(const sx of[-1,1]){
+  mesh(new THREE.BoxGeometry(.8,2.4,.8), M.stoneD, sx*(W/2+.55), 1.2, -D/2-1.15, scene);
+  const strut = mesh(new THREE.BoxGeometry(.45,2.7,.45), M.stoneD, sx*(W/2+.55), 3.1, -D/2-.55, scene);
+  strut.rotation.x=.46;   // sloped strut: pier top up to level-1 back wall
+}
+// lantern posts on plaza
+for(const sx of[-1,1])for(const sz of[-1,1]){
+  const post=mesh(new THREE.CylinderGeometry(.07,.1,2.6,8), M.iron, sx*8.5,1.6,sz*8.5, scene);
+  const lamp=mesh(new THREE.SphereGeometry(.22,12,10), new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffb45e,emissiveIntensity:1.6}), sx*8.5,3.0,sz*8.5, scene);
+}
+
+/* ---------------- cutaway toggle: swap wall visibility ---------------- */
+// We implemented the cutaway geometrically (open +X wall on level 2).
+// "Full View" re-adds a stone panel closing that window; Cutaway removes it.
+const L2 = T.level2;
+const panel = new THREE.Mesh(new THREE.BoxGeometry(.5, L2.top-L2.y0-1.2, D), M.stone.clone());
+panel.position.set(W/2-.25, L2.y0+(L2.top-L2.y0)/2-.1, 0);
+panel.castShadow=panel.receiveShadow=true; panel.visible=false;
+tower.add(panel);
+const belfryLight = new THREE.PointLight(0xffd9a0, 14, 11, 2);
+belfryLight.position.set(.9, T.bellTopY-.55, .9); scene.add(belfryLight);   // grazes the bronze bell
+let cutaway=true;
+document.getElementById('view').addEventListener('click',e=>{
+  cutaway=!cutaway;
+  panel.visible=!cutaway;
+  e.target.textContent = cutaway? 'CUTAWAY VIEW':'FULL VIEW';
+  warm.visible = cutaway;   // interior light only when open
+});
+
+/* ---------------- animation ---------------- */
+const speedEl=document.getElementById('speed'), spdVal=document.getElementById('spdval');
+let timeScale=1;
+speedEl.addEventListener('input',()=>{ timeScale=+speedEl.value; spdVal.textContent=timeScale.toFixed(1)+'×'; });
+const clockOut=document.getElementById('clockout');
+
+let simTime = 6*3600-20;   // start just before 06:00 so a strike is visible early
+let lastHour = 5, bellSwing=0, bellActive=0;
+let greatAngle = 0;        // master clockwork angle
+
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05);
+  const sdt = dt*timeScale;
+  simTime += sdt*600;                     // 1 real second = 10 sim minutes at 1×
+
+  // --- astronomical time ---
+  const hrs = (simTime/3600)%24;
+  T.hourHand.rotation.z = -((hrs%12)/12)*Math.PI*2;          // hour hand, 12h
+  T.sunHand.rotation.z  = -(hrs/24)*Math.PI*2 - Math.PI;     // golden sun hand, 24h sweep
+  T.moonArm.rotation.z  = -(simTime/86400/2.4)*Math.PI*2;    // moon-phase arm, synodic cycle
+  T.moon.rotation.y += dt*1.5;
+
+  // --- clockwork: mechanically coupled gear train ---
+  // great wheel: one rev per 12 sim-hours; ratios follow radii, signs alternate per mesh
+  greatAngle += (Math.PI*2)/(12*3600) * sdt * 600;
+  const a = greatAngle;
+  const aMid   = -a*(1.05/0.75);            // great2 -> mid (external mesh)
+  const aPin   = -aMid*(0.75/0.34);         // mid -> pinion (escape axle)
+  const aVert  = -aPin*(0.62/0.55);         // escape -> vertical-shaft lantern gear
+  T.great.rotation.z  = a;
+  T.great2.rotation.z = a;                  // same axle
+  T.mid.rotation.z    = aMid;
+  T.pin.rotation.z    = aPin;
+  T.escape.rotation.z = aPin;               // same axle as pinion
+  T.vertG.rotation.z  = aVert;              // Euler XYZ: spins about its local Z first
+  T.cam.rotation.x    = a;                  // strike cam on the main axle
+
+  // --- pendulum: rhythmic swing (real-time rate), drives the anchor ---
+  T.pendPhase = (T.pendPhase||0) + dt*2.6;
+  const sw = Math.sin(T.pendPhase)*0.30;
+  T.pend.rotation.x = sw;                   // bob sweeps in Z, broadside to the cutaway
+  T.anchor.rotation.x = -sw*0.75;           // anchor rocks opposite the crutch
+  T.anchor.rotation.z = 0;
+
+  // --- bell: swings and strikes on each simulated hour ---
+  const hourIdx = Math.floor(simTime/3600);
+  if(hourIdx!==lastHour){ lastHour=hourIdx; bellActive=1; bellSwing=0; }
+  if(bellActive>0){
+    bellSwing += dt*5.5;
+    const amp=.5*Math.exp(-bellSwing*.4);
+    T.bell.rotation.x = Math.sin(bellSwing*4.2)*amp;
+    if(amp<.02){bellActive=0; bellSwing=0; T.bell.rotation.x=0;}
+  }
+
+  clockOut.textContent = `SIM ${String(Math.floor(hrs)).padStart(2,'0')}:${String(Math.floor(simTime/60)%60).padStart(2,'0')}`;
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

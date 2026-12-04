@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbital Hydroponic Greenhouse Bay</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #000; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; left: 14px; bottom: 12px; color: #9fd8ff;
+    font: 12px/1.5 "Courier New", monospace; letter-spacing: 1px;
+    text-shadow: 0 0 6px rgba(80,180,255,.8); pointer-events: none;
+    user-select: none;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud">ORBITAL HYDROPONICS BAY-07 &nbsp;//&nbsp; NUTRIENT CYCLE ACTIVE &nbsp;//&nbsp; GANTRY AUTO-WATERING</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------------- Renderer / Scene / Camera ---------------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x02030a);
+
+// soft studio env so titanium/acrylic read as metal & glass, not black
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.32;
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
+camera.position.set(0.6, 2.4, 11.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2, -4);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2;
+controls.maxDistance = 26;
+controls.maxPolarAngle = Math.PI * 0.55;
+controls.update();
+
+/* ---------------- Procedural Canvas Textures ---------------- */
+function makeCanvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+function gratingTexture() {
+  const [c, g] = makeCanvas(256, 256);
+  g.fillStyle = '#3a3f46'; g.fillRect(0, 0, 256, 256);
+  // slats
+  for (let y = 0; y < 256; y += 16) {
+    g.fillStyle = '#565d66';
+    g.fillRect(0, y, 256, 9);
+    g.fillStyle = '#14161a';
+    g.fillRect(0, y + 9, 256, 7);
+  }
+  // cross bars + speckle wear
+  for (let x = 0; x < 256; x += 64) {
+    g.fillStyle = 'rgba(120,128,138,0.55)';
+    g.fillRect(x, 0, 6, 256);
+  }
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = `rgba(${150 + Math.random() * 60 | 0},${150 + Math.random() * 60 | 0},${160 + Math.random() * 60 | 0},${Math.random() * 0.10})`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 26);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function whitePanelTexture() {
+  const [c, g] = makeCanvas(512, 512);
+  g.fillStyle = '#e8eaee'; g.fillRect(0, 0, 512, 512);
+  // panel seams
+  g.strokeStyle = '#b9bec6'; g.lineWidth = 3;
+  for (let i = 0; i <= 4; i++) {
+    g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke();
+    g.beginPath(); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke();
+  }
+  // subtle shading / scuffs
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = `rgba(${100 + Math.random() * 80 | 0},${105 + Math.random() * 80 | 0},${115 + Math.random() * 80 | 0},${Math.random() * 0.06})`;
+    g.fillRect(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 8, 2);
+  }
+  // small vent detail
+  g.fillStyle = '#9aa1ab';
+  for (let r = 0; r < 5; r++) for (let cIdx = 0; cIdx < 8; cIdx++) {
+    g.fillRect(300 + cIdx * 18, 60 + r * 12, 12, 5);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 3);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function titaniumTexture() {
+  const [c, g] = makeCanvas(256, 256);
+  g.fillStyle = '#8f97a3'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2200; i++) {
+    const v = 120 + Math.random() * 90 | 0;
+    g.strokeStyle = `rgba(${v},${v + 4},${v + 12},${0.10 + Math.random() * 0.12})`;
+    const y = Math.random() * 256;
+    g.beginPath(); g.moveTo(0, y); g.lineTo(256, y + (Math.random() - 0.5) * 3); g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function planetTexture() {
+  const [c, g] = makeCanvas(1024, 1024);
+  // deep space
+  g.fillStyle = '#020208'; g.fillRect(0, 0, 1024, 1024);
+  // stars
+  for (let i = 0; i < 700; i++) {
+    const a = Math.random();
+    g.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${210 + Math.random() * 45 | 0},255,${0.25 + a * 0.75})`;
+    const s = Math.random() < 0.92 ? 1.4 : 2.6;
+    g.fillRect(Math.random() * 1024, Math.random() * 620, s, s);
+  }
+  // curved blue planet limb across lower part of porthole
+  const cx = 512, cy = 1400, R = 1030;
+  const grad = g.createRadialGradient(cx, cy, R - 260, cx, cy, R + 40);
+  grad.addColorStop(0.0, '#04122e');
+  grad.addColorStop(0.55, '#0a3f8f');
+  grad.addColorStop(0.85, '#1e7fd6');
+  grad.addColorStop(1.0, '#8fd4ff');
+  g.beginPath(); g.arc(cx, cy, R + 40, 0, Math.PI * 2);
+  g.fillStyle = grad; g.fill();
+  // atmosphere glow above the limb
+  const glow = g.createRadialGradient(cx, cy, R, cx, cy, R + 90);
+  glow.addColorStop(0, 'rgba(120,200,255,0.55)');
+  glow.addColorStop(1, 'rgba(120,200,255,0)');
+  g.beginPath(); g.arc(cx, cy, R + 90, 0, Math.PI * 2);
+  g.fillStyle = glow; g.fill();
+  // cloud bands hugging the curvature
+  g.save();
+  g.beginPath(); g.arc(cx, cy, R - 2, 0, Math.PI * 2); g.clip();
+  for (let i = 0; i < 26; i++) {
+    const rr = R - 30 - Math.random() * 260;
+    g.strokeStyle = `rgba(255,255,255,${0.06 + Math.random() * 0.20})`;
+    g.lineWidth = 4 + Math.random() * 16;
+    g.beginPath();
+    g.arc(cx + (Math.random() - 0.5) * 500, cy, rr, Math.PI * 1.15, Math.PI * 1.85);
+    g.stroke();
+  }
+  // ocean sheen highlight near limb
+  g.strokeStyle = 'rgba(190,235,255,0.5)';
+  g.lineWidth = 10;
+  g.beginPath(); g.arc(cx, cy, R - 14, Math.PI * 1.2, Math.PI * 1.8); g.stroke();
+  g.restore();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const texGrating = gratingTexture();
+const texWhite = whitePanelTexture();
+const texTitanium = titaniumTexture();
+
+/* ---------------- Materials ---------------- */
+const matHull = new THREE.MeshStandardMaterial({
+  map: texWhite, color: 0xffffff, roughness: 0.55, metalness: 0.15, side: THREE.BackSide
+});
+const matTitanium = new THREE.MeshStandardMaterial({
+  map: texTitanium, color: 0xb8bfc9, roughness: 0.35, metalness: 0.85
+});
+const matGrating = new THREE.MeshStandardMaterial({
+  map: texGrating, color: 0xffffff, roughness: 0.5, metalness: 0.75
+});
+const matAcrylic = new THREE.MeshPhysicalMaterial({
+  color: 0xcfe6ff, roughness: 0.08, metalness: 0.0,
+  transparent: true, opacity: 0.24, side: THREE.DoubleSide,
+  clearcoat: 1.0, clearcoatRoughness: 0.1
+});
+const matTrayBase = new THREE.MeshStandardMaterial({ color: 0xd7dde4, roughness: 0.4, metalness: 0.55 });
+const matLeaf = new THREE.MeshStandardMaterial({ color: 0x2f9e3f, roughness: 0.75, flatShading: true });
+const matLeafDark = new THREE.MeshStandardMaterial({ color: 0x1d7a30, roughness: 0.8, flatShading: true });
+const matStem = new THREE.MeshStandardMaterial({ color: 0x3e6b2a, roughness: 0.9 });
+const matFruit = new THREE.MeshStandardMaterial({
+  color: 0xa80f26, emissive: 0xe01634, emissiveIntensity: 1.1, roughness: 0.35
+});
+const matRail = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.35, metalness: 0.9 });
+
+/* ---------------- Corridor hull (ribbed cylinder) ---------------- */
+const CORRIDOR_R = 4.5, CORRIDOR_LEN = 32, CORRIDOR_CY = 1.5, CORRIDOR_CZ = -2;
+const hull = new THREE.Mesh(new THREE.CylinderGeometry(CORRIDOR_R, CORRIDOR_R, CORRIDOR_LEN, 64, 1, true), matHull);
+hull.rotation.x = Math.PI / 2;
+hull.position.set(0, CORRIDOR_CY, CORRIDOR_CZ);
+hull.receiveShadow = true;
+scene.add(hull);
+
+// titanium rib rings
+const ribGeo = new THREE.TorusGeometry(CORRIDOR_R - 0.06, 0.14, 12, 64);
+for (let z = -17; z <= 13; z += 3) {
+  const rib = new THREE.Mesh(ribGeo, matTitanium);
+  rib.position.set(0, CORRIDOR_CY, z);
+  scene.add(rib);
+}
+// longitudinal stringers
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+  const strk = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, CORRIDOR_LEN - 1), matTitanium);
+  strk.position.set(Math.cos(a) * (CORRIDOR_R - 0.1), CORRIDOR_CY + Math.sin(a) * (CORRIDOR_R - 0.1), CORRIDOR_CZ);
+  scene.add(strk);
+}
+
+/* ---------------- Grated central walkway ---------------- */
+const walkLen = 30;
+const walk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, walkLen), matGrating);
+walk.position.set(0, 0.5, -2);
+walk.receiveShadow = true;
+scene.add(walk);
+// walkway support beams + legs
+const beamGeo = new THREE.BoxGeometry(0.1, 0.14, walkLen);
+for (const x of [-1.0, 1.0]) {
+  const beam = new THREE.Mesh(beamGeo, matRail);
+  beam.position.set(x, 0.4, -2);
+  scene.add(beam);
+}
+for (let z = -16; z <= 12; z += 4) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.14), matRail);
+  leg.position.set(0, 0.33, z);
+  scene.add(leg);
+  for (const x of [-0.85, 0.85]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.08), matRail);
+    post.position.set(x, 0.16, z);
+    scene.add(post);
+  }
+}
+// lower deck plating (sits on hull bottom interior)
+const deck = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.08, walkLen), new THREE.MeshStandardMaterial({
+  color: 0x3c4148, roughness: 0.7, metalness: 0.6
+}));
+deck.position.set(0, -0.02, -2);
+deck.receiveShadow = true;
+scene.add(deck);
+
+/* ---------------- Hydroponic tray tiers ---------------- */
+const TIER_YS = [1.05, 2.15];
+const TIER_X = 2.75, TIER_W = 1.5, TIER_LEN = 27;
+const trayZ0 = -14.5; // trays run z = trayZ0 .. trayZ0+TIER_LEN
+
+const leafGeo = new THREE.IcosahedronGeometry(0.16, 1);
+const leafGeoB = new THREE.ConeGeometry(0.13, 0.34, 6);
+const fruitGeo = new THREE.SphereGeometry(0.055, 10, 10);
+const stemGeo = new THREE.CylinderGeometry(0.02, 0.03, 0.22, 6);
+const rng = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(12345);
+
+function buildGreens(parent, x, y, z) {
+  const grp = new THREE.Group();
+  const n = 3 + (rng() * 3 | 0);
+  for (let i = 0; i < n; i++) {
+    const geo = rng() < 0.5 ? leafGeo : leafGeoB;
+    const m = new THREE.Mesh(geo, rng() < 0.5 ? matLeaf : matLeafDark);
+    m.position.set((rng() - 0.5) * 0.22, 0.14 + rng() * 0.1, (rng() - 0.5) * 0.22);
+    m.scale.setScalar(0.7 + rng() * 0.8);
+    m.rotation.set(rng() * 0.6, rng() * Math.PI, rng() * 0.6);
+    m.castShadow = true;
+    grp.add(m);
+  }
+  grp.position.set(x, y, z);
+  parent.add(grp);
+}
+
+function buildTomatoPlant(parent, x, y, z) {
+  const grp = new THREE.Group();
+  const stem = new THREE.Mesh(stemGeo, matStem);
+  stem.position.y = 0.11;
+  grp.add(stem);
+  const foliage = new THREE.Mesh(leafGeo, matLeafDark);
+  foliage.scale.set(1.35, 1.15, 1.35);
+  foliage.position.y = 0.3;
+  foliage.castShadow = true;
+  grp.add(foliage);
+  const fruits = 5 + (rng() * 4 | 0);
+  for (let i = 0; i < fruits; i++) {
+    const f = new THREE.Mesh(fruitGeo, matFruit);
+    const a = rng() * Math.PI * 2, r = 0.16 + rng() * 0.1;
+    f.position.set(Math.cos(a) * r, 0.22 + rng() * 0.2, Math.sin(a) * r);
+    grp.add(f);
+  }
+  grp.position.set(x, y, z);
+  parent.add(grp);
+}
+
+const tierGroups = [];
+for (const side of [-1, 1]) {
+  for (let ti = 0; ti < TIER_YS.length; ti++) {
+    const y = TIER_YS[ti];
+    const tg = new THREE.Group();
+
+    // tray base (solid) + acrylic walls
+    const base = new THREE.Mesh(new THREE.BoxGeometry(TIER_W, 0.1, TIER_LEN), matTrayBase);
+    base.position.set(side * TIER_X, y - 0.05, trayZ0 + TIER_LEN / 2);
+    base.castShadow = true; base.receiveShadow = true;
+    tg.add(base);
+
+    const wallGeoLong = new THREE.BoxGeometry(0.03, 0.22, TIER_LEN);
+    const wallOuter = new THREE.Mesh(wallGeoLong, matAcrylic);
+    wallOuter.position.set(side * (TIER_X + TIER_W / 2), y + 0.11, trayZ0 + TIER_LEN / 2);
+    tg.add(wallOuter);
+    const wallInner = new THREE.Mesh(wallGeoLong, matAcrylic);
+    wallInner.position.set(side * (TIER_X - TIER_W / 2), y + 0.11, trayZ0 + TIER_LEN / 2);
+    tg.add(wallInner);
+    // thin end caps
+    const capGeo = new THREE.BoxGeometry(TIER_W, 0.22, 0.03);
+    for (const zc of [trayZ0, trayZ0 + TIER_LEN]) {
+      const cap = new THREE.Mesh(capGeo, matAcrylic);
+      cap.position.set(side * TIER_X, y + 0.11, zc);
+      tg.add(cap);
+    }
+    // water film inside tray (blue nutrient layer)
+    const water = new THREE.Mesh(new THREE.BoxGeometry(TIER_W - 0.08, 0.02, TIER_LEN - 0.1),
+      new THREE.MeshStandardMaterial({ color: 0x1899ff, emissive: 0x0a55aa, emissiveIntensity: 0.5, transparent: true, opacity: 0.55, roughness: 0.1 }));
+    water.position.set(side * TIER_X, y + 0.03, trayZ0 + TIER_LEN / 2);
+    tg.add(water);
+
+    // support posts down to deck at intervals
+    for (let z = trayZ0 + 1; z <= trayZ0 + TIER_LEN - 0.5; z += 3.4) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, y + 0.0, 0.09), matTitanium);
+      post.position.set(side * TIER_X, (y - 0.1) / 2, z);
+      tg.add(post);
+    }
+
+    // plants
+    let zi = 0;
+    for (let z = trayZ0 + 0.6; z < trayZ0 + TIER_LEN - 0.3; z += 0.85, zi++) {
+      const isTomato = (zi % 4 === 2);
+      const px = side * TIER_X + (rng() - 0.5) * 0.5;
+      if (isTomato) buildTomatoPlant(tg, px, y + 0.02, z + (rng() - 0.5) * 0.2);
+      else buildGreens(tg, px, y + 0.02, z + (rng() - 0.5) * 0.2);
+    }
+    scene.add(tg);
+    tierGroups.push(tg);
+  }
+}
+
+/* ---------------- Nutrient pipes (pulsing blue) ---------------- */
+const nutrientMats = [];
+function nutrientPipe(x, y, radius = 0.085) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0x2bb7ff, emissive: 0x1188ff, emissiveIntensity: 1.0,
+    roughness: 0.25, metalness: 0.3, transparent: true, opacity: 0.9
+  });
+  nutrientMats.push(mat);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, TIER_LEN + 1.5, 12), mat);
+  pipe.rotation.x = Math.PI / 2;
+  pipe.position.set(x, y, trayZ0 + TIER_LEN / 2);
+  scene.add(pipe);
+  // clamps
+  for (let z = trayZ0 + 1; z < trayZ0 + TIER_LEN; z += 3.4) {
+    const clamp = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.025, 0.022, 8, 16), matTitanium);
+    clamp.position.set(x, y, z);
+    scene.add(clamp);
+  }
+  // vertical feed risers into trays
+  for (let z = trayZ0 + 2.7; z < trayZ0 + TIER_LEN - 1; z += 6.8) {
+    const rise = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 8), mat);
+    rise.position.set(x, y + 0.68, z);
+    scene.add(rise);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), mat);
+    elbow.position.set(x, y + 1.35, z);
+    scene.add(elbow);
+  }
+}
+nutrientPipe(-3.7, 0.62);
+nutrientPipe(3.7, 0.62);
+// upper loop pipes flanking LED level
+nutrientPipe(-3.85, 3.35, 0.06);
+nutrientPipe(3.85, 3.35, 0.06);
+
+/* ---------------- LED grow bars (magenta + warm white) ---------------- */
+const matLEDmagenta = new THREE.MeshStandardMaterial({ color: 0xff44dd, emissive: 0xff2fd0, emissiveIntensity: 2.0, roughness: 0.4 });
+const matLEDwarm = new THREE.MeshStandardMaterial({ color: 0xfff2d8, emissive: 0xffd9a0, emissiveIntensity: 2.4, roughness: 0.4 });
+const matFixture = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.5, metalness: 0.8 });
+
+const barGeo = new THREE.BoxGeometry(0.36, 0.14, 5.6);
+const housingGeo = new THREE.BoxGeometry(0.44, 0.08, 5.8);
+for (let z = -15; z <= 11; z += 6.5) {
+  for (const side of [-1, 1]) {
+    const mag = (Math.round((z + 15) / 6.5) + (side > 0 ? 1 : 0)) % 2 === 0;
+    const x = side * TIER_X;
+    const housing = new THREE.Mesh(housingGeo, matFixture);
+    housing.position.set(x, 4.12, z);
+    scene.add(housing);
+    const bar = new THREE.Mesh(barGeo, mag ? matLEDmagenta : matLEDwarm);
+    bar.position.set(x, 4.02, z);
+    scene.add(bar);
+    // hangers to hull
+    for (const dz of [-2.4, 2.4]) {
+      const hang = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 6), matTitanium);
+      hang.position.set(x, 4.6, z + dz);
+      scene.add(hang);
+    }
+    // real light for this bar
+    const pl = new THREE.PointLight(mag ? 0xff3fd4 : 0xffe0b0, mag ? 10 : 16, 11, 1.8);
+    pl.position.set(x, 3.8, z);
+    scene.add(pl);
+  }
+}
+
+/* ---------------- Far bulkhead with porthole + planet ---------------- */
+const BULKHEAD_Z = CORRIDOR_CZ - CORRIDOR_LEN / 2; // -18
+// ring (not solid disc) so the porthole is a real opening to space
+const PORT_R = 1.9, PORT_Y = 2.1;
+const bulk = new THREE.Mesh(new THREE.RingGeometry(PORT_R, CORRIDOR_R + 0.1, 64),
+  new THREE.MeshStandardMaterial({ map: texWhite, color: 0xf2f4f7, roughness: 0.55, metalness: 0.2 }));
+bulk.position.set(0, CORRIDOR_CY, BULKHEAD_Z + 0.05);
+bulk.receiveShadow = true;
+scene.add(bulk);
+
+// porthole frame
+const frame = new THREE.Mesh(new THREE.TorusGeometry(PORT_R, 0.22, 16, 48), matTitanium);
+frame.position.set(0, PORT_Y, BULKHEAD_Z + 0.18);
+scene.add(frame);
+// bolts around porthole
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 6), matTitanium);
+  bolt.rotation.x = Math.PI / 2;
+  bolt.position.set(Math.cos(a) * (PORT_R + 0.34), PORT_Y + Math.sin(a) * (PORT_R + 0.34), BULKHEAD_Z + 0.16);
+  scene.add(bolt);
+}
+// space view disc (planet limb + stars), slightly behind the hole
+const spaceDisc = new THREE.Mesh(new THREE.CircleGeometry(PORT_R + 0.4, 48),
+  new THREE.MeshBasicMaterial({ map: planetTexture() }));
+spaceDisc.position.set(0, PORT_Y, BULKHEAD_Z - 0.45);
+scene.add(spaceDisc);
+// faint cool glow spilling from porthole
+const portLight = new THREE.PointLight(0x6fb8ff, 8, 14, 1.6);
+portLight.position.set(0, PORT_Y, BULKHEAD_Z + 1.4);
+scene.add(portLight);
+
+/* ---------------- Robotic watering gantry ---------------- */
+const gantry = new THREE.Group();
+// overhead rail
+const rail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 26), matRail);
+rail.position.set(0, 4.62, -2);
+rail.castShadow = true;
+scene.add(rail);
+for (const side of [-1, 1]) {
+  const railStrut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, 0.12), matRail);
+  railStrut.position.set(side * 0.9, 5.1, -14);
+  scene.add(railStrut);
+  const railStrut2 = railStrut.clone();
+  railStrut2.position.z = 10;
+  scene.add(railStrut2);
+}
+// carriage
+const carriage = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 1.6),
+  new THREE.MeshStandardMaterial({ color: 0xdde2e8, roughness: 0.35, metalness: 0.7 }));
+carriage.position.y = 4.32;
+carriage.castShadow = true;
+gantry.add(carriage);
+const carriageTrim = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.12, 1.7),
+  new THREE.MeshStandardMaterial({ color: 0xff8a00, roughness: 0.5, metalness: 0.4 }));
+carriageTrim.position.y = 4.06;
+gantry.add(carriageTrim);
+// glowing work-lamp strip on carriage underside
+const lampStrip = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 1.3),
+  new THREE.MeshStandardMaterial({ color: 0xeaf6ff, emissive: 0xcfe8ff, emissiveIntensity: 3.0 }));
+lampStrip.position.y = 3.99;
+gantry.add(lampStrip);
+// status beacon
+const beaconMat = new THREE.MeshStandardMaterial({ color: 0x00ff88, emissive: 0x00ff88, emissiveIntensity: 2 });
+const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), beaconMat);
+beacon.position.set(0, 4.58, 0.4);
+gantry.add(beacon);
+// spreader bar + drop arms + nozzles
+const spreader = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 0.22), matTitanium);
+spreader.position.y = 3.35;
+spreader.castShadow = true;
+gantry.add(spreader);
+const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x9fb4c8, roughness: 0.3, metalness: 0.9 });
+for (const x of [-2.75, -1.4, 1.4, 2.75]) {
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), matTitanium);
+  arm.position.set(x, 3.85, 0);
+  gantry.add(arm);
+  const noz = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.18, 10), nozzleMat);
+  noz.rotation.x = Math.PI;
+  noz.position.set(x, 3.22, 0);
+  gantry.add(noz);
+}
+gantry.position.z = 0;
+scene.add(gantry);
+
+// gantry work light (casts the moving shadow)
+const gantryLight = new THREE.SpotLight(0xcfe8ff, 60, 16, Math.PI / 3.4, 0.5, 1.4);
+gantryLight.position.set(0, 4.1, 0);
+gantryLight.target.position.set(0, 0, 0);
+gantryLight.castShadow = true;
+gantryLight.shadow.mapSize.set(1024, 1024);
+gantryLight.shadow.bias = -0.002;
+gantry.add(gantryLight);
+gantry.add(gantryLight.target);
+
+/* ---------------- Mist particles ---------------- */
+const MIST_N = 420;
+const mistPos = new Float32Array(MIST_N * 3);
+const mistVel = new Float32Array(MIST_N);
+const mistSeed = new Float32Array(MIST_N);
+function resetMist(i, initial) {
+  const nozX = [-2.75, -1.4, 1.4, 2.75][i % 4];
+  mistPos[i * 3] = nozX + (Math.random() - 0.5) * 0.24;
+  mistPos[i * 3 + 1] = initial ? 0.6 + Math.random() * 2.5 : 3.15;
+  mistPos[i * 3 + 2] = (Math.random() - 0.5) * 0.1;
+  mistVel[i] = 0.35 + Math.random() * 0.7;
+  mistSeed[i] = Math.random() * Math.PI * 2;
+}
+for (let i = 0; i < MIST_N; i++) resetMist(i, true);
+const mistGeo = new THREE.BufferGeometry();
+mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+const mistMat = new THREE.PointsMaterial({
+  color: 0xbfe4ff, size: 0.09, transparent: true, opacity: 0.35,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+});
+const mist = new THREE.Points(mistGeo, mistMat);
+scene.add(mist);
+
+/* ---------------- Ambient / fill lighting ---------------- */
+scene.add(new THREE.HemisphereLight(0x8fb8ff, 0x201826, 0.4));
+const fillA = new THREE.PointLight(0xffe6c8, 4, 20, 1.6);
+fillA.position.set(0, 3.4, 6);
+scene.add(fillA);
+const fillB = new THREE.PointLight(0xd0a0ff, 4, 20, 1.6);
+fillB.position.set(0, 3.2, -8);
+scene.add(fillB);
+// cyan guide strips along walkway edges
+const guideMat = new THREE.MeshStandardMaterial({ color: 0x33ccff, emissive: 0x22bbee, emissiveIntensity: 1.6, roughness: 0.4 });
+for (const x of [-1.12, 1.12]) {
+  const guide = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, walkLen), guideMat);
+  guide.position.set(x, 0.575, -2);
+  scene.add(guide);
+}
+
+/* ---------------- Animation ---------------- */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+
+  // gantry glides slowly along the rail, staying in view of the camera
+  const gz = 0.5 + 5.0 * Math.sin(t * 0.15);
+  gantry.position.z = gz;
+  beaconMat.emissiveIntensity = 1.2 + Math.sin(t * 5.0) * 1.0;
+
+  // pulsing nutrient tubes
+  for (let i = 0; i < nutrientMats.length; i++) {
+    nutrientMats[i].emissiveIntensity = 0.7 + 0.55 * Math.sin(t * 2.2 + i * 1.7);
+  }
+  matFruit.emissiveIntensity = 1.3 + 0.5 * Math.sin(t * 1.6);
+
+  // mist fall + drift (world-space; gantry moves in z)
+  const arr = mistGeo.attributes.position.array;
+  for (let i = 0; i < MIST_N; i++) {
+    arr[i * 3 + 1] -= mistVel[i] * 0.016;
+    arr[i * 3] += Math.sin(t * 1.3 + mistSeed[i]) * 0.004;
+    arr[i * 3 + 2] += Math.cos(t * 1.1 + mistSeed[i]) * 0.003;
+    if (arr[i * 3 + 1] < 0.55) resetMist(i, false);
+  }
+  mistGeo.attributes.position.needsUpdate = true;
+  mist.position.z = gz; // emit under the moving gantry
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Radial-5 Cutaway Engine — Test Stand</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#101318}
+  canvas{display:block}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ================= renderer / scene / camera ================= */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.localClippingEnabled = true;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141920);
+scene.fog = new THREE.Fog(0x141920, 16, 60);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+camera.position.set(2.55, 1.95, 3.55);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.28, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 1.4;
+controls.maxDistance = 10;
+controls.maxPolarAngle = 1.53;
+
+/* environment reflections for PBR metals */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+/* ================= lights ================= */
+scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x33302a, 0.55));
+
+const key = new THREE.DirectionalLight(0xfff1e0, 1.9);
+key.position.set(4.5, 6.5, 3.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+key.shadow.camera.top = 4;  key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
+key.shadow.bias = -0.0006;
+key.shadow.normalBias = 0.02;
+scene.add(key);
+key.target.position.set(0, 1.2, 0);
+scene.add(key.target);
+
+const fill = new THREE.DirectionalLight(0x9db4d8, 0.55);
+fill.position.set(-4.5, 3.0, -2.5);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xffffff, 0.45);
+rim.position.set(-2.0, 4.0, 5.0);
+scene.add(rim);
+
+/* ================= procedural canvas textures ================= */
+function makeCanvasTexture(w, h, draw, repeatX = 1, repeatY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  return t;
+}
+
+const woodTex = makeCanvasTexture(256, 512, (x, w, h) => {
+  x.fillStyle = '#8a5a2b'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const gx = Math.random() * w;
+    const tone = 90 + Math.random() * 90;
+    x.strokeStyle = `rgba(${(tone * 0.55) | 0},${(tone * 0.35) | 0},${(tone * 0.16) | 0},${0.12 + Math.random() * 0.28})`;
+    x.lineWidth = 1 + Math.random() * 4;
+    x.beginPath();
+    for (let y = 0; y <= h; y += 16) {
+      const px = gx + Math.sin(y * 0.02 + i) * 5;
+      y === 0 ? x.moveTo(px, y) : x.lineTo(px, y);
+    }
+    x.stroke();
+  }
+  for (let k = 0; k < 4; k++) {
+    const kx = Math.random() * w, ky = Math.random() * h;
+    x.strokeStyle = 'rgba(58,34,14,0.5)';
+    for (let r = 2; r < 15; r += 3) { x.beginPath(); x.ellipse(kx, ky, r * 1.7, r, 0, 0, 7); x.stroke(); }
+  }
+  // clearcoat-ish highlight
+  x.fillStyle = 'rgba(255,220,160,0.07)';
+  for (let i = 0; i < 200; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+});
+
+const aluTex = makeCanvasTexture(256, 256, (x, w, h) => {
+  x.fillStyle = '#d2d6d9'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 500; i++) {
+    const y = Math.random() * h;
+    x.strokeStyle = `rgba(${Math.random() < 0.5 ? 255 : 120},${Math.random() < 0.5 ? 255 : 128},${140},${0.04 + Math.random() * 0.08})`;
+    x.lineWidth = 1;
+    x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + (Math.random() - 0.5) * 3); x.stroke();
+  }
+  // panel lines
+  x.strokeStyle = 'rgba(70,78,84,0.55)'; x.lineWidth = 2;
+  [64, 192].forEach(y => { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); });
+  x.fillStyle = 'rgba(90,98,104,0.8)';
+  for (let px = 12; px < w; px += 24) { x.beginPath(); x.arc(px, 64, 2, 0, 7); x.fill(); x.beginPath(); x.arc(px, 192, 2, 0, 7); x.fill(); }
+}, 3, 1);
+
+const concreteTex = makeCanvasTexture(512, 512, (x, w, h) => {
+  x.fillStyle = '#787b7e'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5000; i++) {
+    const g = 110 + Math.random() * 90;
+    x.fillStyle = `rgba(${g},${g},${g},${0.10 + Math.random() * 0.2})`;
+    x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+  // slab grid
+  x.strokeStyle = 'rgba(60,62,64,0.6)'; x.lineWidth = 3;
+  for (let i = 0; i <= w; i += 128) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke();
+    x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke();
+  }
+  // faint cracks
+  x.strokeStyle = 'rgba(70,72,74,0.5)'; x.lineWidth = 1.5;
+  for (let c = 0; c < 5; c++) {
+    let px = Math.random() * w, py = Math.random() * h;
+    x.beginPath(); x.moveTo(px, py);
+    for (let s = 0; s < 12; s++) { px += (Math.random() - 0.5) * 50; py += (Math.random() - 0.5) * 50; x.lineTo(px, py); }
+    x.stroke();
+  }
+}, 65, 65);
+
+/* ================= materials ================= */
+const M = {
+  aluminum: new THREE.MeshStandardMaterial({ map: aluTex, color: 0xd9dcdf, metalness: 0.82, roughness: 0.38, side: THREE.DoubleSide }),
+  aluminumDark: new THREE.MeshStandardMaterial({ color: 0x9aa0a5, metalness: 0.85, roughness: 0.45, side: THREE.DoubleSide }),
+  bore: new THREE.MeshStandardMaterial({ color: 0x2a2d33, metalness: 0.3, roughness: 0.85, side: THREE.BackSide }),
+  piston: new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 0.9, roughness: 0.3 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x565d66, metalness: 0.92, roughness: 0.42 }),
+  standSteel: new THREE.MeshStandardMaterial({ color: 0x3b4450, metalness: 0.7, roughness: 0.52 }),
+  bolt: new THREE.MeshStandardMaterial({ color: 0x2c3138, metalness: 0.8, roughness: 0.5 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc9a13b, metalness: 1.0, roughness: 0.28 }),
+  wood: new THREE.MeshStandardMaterial({ map: woodTex, color: 0xffffff, metalness: 0.0, roughness: 0.55 }),
+  ceramic: new THREE.MeshStandardMaterial({ color: 0xf1eee6, metalness: 0.05, roughness: 0.35 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x2a2320, metalness: 0.0, roughness: 0.85 }),
+  paint: new THREE.MeshStandardMaterial({ color: 0xd8b21a, metalness: 0.1, roughness: 0.65 }),
+  concrete: new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xffffff, metalness: 0.0, roughness: 0.92 })
+};
+
+/* cutaway: remove front (+Z) half of shells */
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.0);
+M.aluminum.clippingPlanes = [cutPlane];
+M.aluminumDark.clippingPlanes = [cutPlane];
+
+/* ================= shared geometry helpers ================= */
+function mesh(geo, mat, parent) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+const cylAxisX = (rt, rb, h, seg = 32, open = false, ts = 0, tl = Math.PI * 2) =>
+  new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, ts, tl).rotateZ(-Math.PI / 2); // axis -> +X
+const cylAxisY = (rt, rb, h, seg = 32, open = false, ts = 0, tl = Math.PI * 2) =>
+  new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, ts, tl); // axis +Y (default)
+const boltGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.035, 6);
+
+/* half-torus with axis +X, arc centered on -Y (cradle under the case) */
+function cradleGeo(R, tube, arc = Math.PI) {
+  const g = new THREE.TorusGeometry(R, tube, 10, 40, arc);
+  g.rotateY(Math.PI / 2);
+  g.rotateZ(Math.PI);
+  return g;
+}
+/* fin: half-ring in X-Z plane centered on -X (back half), axis +Y */
+function finGeo(R, tube = 0.016) {
+  const g = new THREE.TorusGeometry(R, tube, 8, 28, Math.PI);
+  g.rotateX(Math.PI / 2);
+  g.rotateY(-Math.PI / 2);
+  return g;
+}
+
+/* ================= floor ================= */
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), M.concrete);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* painted test-bay border */
+{
+  const s = new THREE.Shape();
+  s.moveTo(-1.55, -1.15); s.lineTo(1.55, -1.15); s.lineTo(1.55, 1.15); s.lineTo(-1.55, 1.15); s.closePath();
+  const hole = new THREE.Path();
+  hole.moveTo(-1.42, -1.02); hole.lineTo(1.42, -1.02); hole.lineTo(1.42, 1.02); hole.lineTo(-1.42, 1.02); hole.closePath();
+  s.holes.push(hole);
+  const ring = new THREE.Mesh(new THREE.ShapeGeometry(s), M.paint);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.006;
+  ring.receiveShadow = true;
+  scene.add(ring);
+}
+
+/* ================= test stand (bolted steel) ================= */
+const stand = new THREE.Group();
+scene.add(stand);
+{
+  const base = mesh(new THREE.BoxGeometry(1.5, 0.08, 1.05), M.standSteel, stand);
+  base.position.y = 0.04;
+  // base bolts
+  [[-0.68, -0.45], [0, -0.45], [0.68, -0.45], [-0.68, 0.45], [0, 0.45], [0.68, 0.45], [-0.34, -0.45], [0.34, 0.45]]
+    .forEach(([bx, bz]) => {
+      const b = mesh(boltGeo, M.bolt, stand);
+      b.position.set(bx, 0.095, bz);
+    });
+  // rear column + bearing housing
+  const col = mesh(new THREE.BoxGeometry(0.36, 1.27, 0.30), M.standSteel, stand);
+  col.position.set(-0.68, 0.715, 0);
+  const hous = mesh(cylAxisX(0.17, 0.19, 0.22), M.standSteel, stand);
+  hous.position.set(-0.70, 1.35, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    const b = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.04, 6).rotateZ(Math.PI / 2), M.bolt, stand);
+    b.position.set(-0.815, 1.35 + Math.cos(a) * 0.135, Math.sin(a) * 0.135);
+  }
+  // two support arms with cradle saddles
+  [0.0, -0.35].forEach(ax => {
+    const arm = mesh(new THREE.BoxGeometry(0.16, 0.82, 0.14), M.standSteel, stand);
+    arm.position.set(ax, 0.49, 0);
+    const saddle = mesh(cradleGeo(0.395, 0.05), M.standSteel, stand);
+    saddle.position.set(ax, 1.35, 0);
+    // clamp bar under case with bolts
+    const bar = mesh(new THREE.BoxGeometry(0.05, 0.07, 0.62), M.standSteel, stand);
+    bar.position.set(ax, 0.965, 0);
+    [-0.14, 0.14].forEach(ox => {
+      const b = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.055, 6), M.bolt, stand);
+      b.position.set(ax + ox, 0.915, 0);
+    });
+  });
+  // gusset braces
+  const gus1 = mesh(new THREE.BoxGeometry(0.05, 0.5, 0.14), M.standSteel, stand);
+  gus1.position.set(-0.53, 0.35, 0);
+  gus1.rotation.z = 0.72;
+}
+
+/* ================= engine ================= */
+const ENG_Y = 1.35;                 // crankcase centerline height
+const R = 0.16;                     // crank throw radius
+const L = 0.55;                     // rod length (center-to-center)
+const BORE = 0.14;
+const CYL = 5;
+
+const engine = new THREE.Group();
+engine.position.y = ENG_Y;
+scene.add(engine);
+
+/* --- crankcase (cut front half) --- */
+{
+  const body = mesh(cylAxisX(0.36, 0.36, 0.85, 48), M.aluminum, engine);
+  body.position.x = -0.02;
+  const frontCap = mesh(cylAxisX(0.42, 0.40, 0.10, 48), M.aluminum, engine);
+  frontCap.position.x = 0.435;
+  const rearCap = mesh(cylAxisX(0.38, 0.40, 0.08, 48), M.aluminum, engine);
+  rearCap.position.x = -0.49;
+  const adapter = mesh(cylAxisX(0.30, 0.34, 0.10, 40), M.aluminumDark, engine);
+  adapter.position.x = 0.52;
+  const rearPlate = mesh(cylAxisX(0.30, 0.30, 0.02, 40), M.aluminumDark, engine);
+  rearPlate.position.x = -0.535;
+  // bolt circles on caps
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    const b = mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.03, 6).rotateZ(Math.PI / 2), M.bolt, engine);
+    b.position.set(0.49, Math.cos(a) * 0.385, Math.sin(a) * 0.385);
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    const b = mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.03, 6).rotateZ(Math.PI / 2), M.bolt, engine);
+    b.position.set(-0.535, Math.cos(a) * 0.355, Math.sin(a) * 0.355);
+  }
+  // shafts
+  const shaftF = mesh(cylAxisX(0.055, 0.055, 0.22, 24), M.steel, engine);
+  shaftF.position.x = 0.60;
+  const shaftR = mesh(cylAxisX(0.05, 0.05, 0.14, 24), M.steel, engine);
+  shaftR.position.x = -0.58;
+  // magnet/distributor box on rear top
+  const dist = mesh(new THREE.BoxGeometry(0.22, 0.14, 0.20), M.standSteel, engine);
+  dist.position.set(-0.30, 0.40, 0);
+}
+
+/* --- rotating crank assembly --- */
+const crank = new THREE.Group();
+engine.add(crank);
+{
+  const web = mesh(cylAxisX(0.26, 0.26, 0.06, 36), M.steel, crank);
+  const lobe = mesh(cylAxisX(0.20, 0.20, 0.08, 36), M.steel, crank);
+  lobe.position.y = -0.14;
+  const pin = mesh(cylAxisX(0.045, 0.045, 0.30, 20), M.brass, crank);
+  pin.position.y = R;
+  const cap = mesh(cylAxisX(0.095, 0.095, 0.19, 24), M.steel, crank);
+  cap.position.y = R;
+}
+
+/* --- cylinders (5, front half cut) --- */
+const pistons = [], rods = [], pushrods = [], plugWorld = [];
+const UP = new THREE.Vector3(0, 1, 0);
+const XAXIS = new THREE.Vector3(1, 0, 0);
+
+for (let i = 0; i < CYL; i++) {
+  const a = i * (Math.PI * 2) / CYL;
+  const g = new THREE.Group();
+  g.rotation.x = a;
+  engine.add(g);
+
+  /* base hub + gasket ring (full, uncut) */
+  mesh(cylAxisY(0.16, 0.17, 0.09, 28), M.aluminumDark, g).position.y = 0.405;
+  mesh(new THREE.TorusGeometry(0.165, 0.02, 8, 28).rotateX(Math.PI / 2), M.steel, g).position.y = 0.445;
+
+  /* bore interior (dark, full) */
+  const boreInner = mesh(cylAxisY(0.142, 0.142, 0.55, 28, true), M.bore, g);
+  boreInner.position.y = 0.70;
+  const chamber = mesh(new THREE.SphereGeometry(0.13, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.bore, g);
+  chamber.position.y = 0.95;
+  chamber.scale.y = 0.6;
+
+  /* barrel: back-half open shell + fins */
+  mesh(cylAxisY(0.17, 0.16, 0.46, 32, true, Math.PI, Math.PI), M.aluminum, g).position.y = 0.67;
+  const finR = [0.185, 0.19, 0.195, 0.20, 0.205, 0.21, 0.215, 0.22];
+  finR.forEach((fr, k) => {
+    const f = mesh(finGeo(fr), M.aluminum, g);
+    f.position.y = 0.485 + k * 0.058;
+  });
+
+  /* head: wall + dome (back half) + head fins */
+  mesh(cylAxisY(0.19, 0.18, 0.10, 32, true, Math.PI, Math.PI), M.aluminumDark, g).position.y = 0.95;
+  const dome = mesh(new THREE.SphereGeometry(0.185, 32, 14, Math.PI * 1.5, Math.PI, 0, Math.PI / 2), M.aluminumDark, g);
+  dome.position.y = 1.00;
+  dome.scale.y = 0.62;
+  [0.965, 0.995].forEach((hy, k) => {
+    const hf = mesh(finGeo(0.215 + k * 0.012), M.aluminumDark, g);
+    hf.position.y = hy;
+  });
+
+  /* spark plug (apex) */
+  mesh(cylAxisY(0.032, 0.032, 0.03, 6), M.brass, g).position.y = 1.06;
+  mesh(cylAxisY(0.021, 0.021, 0.10, 12), M.ceramic, g).position.y = 1.115;
+  const tipLocal = new THREE.Vector3(0, 1.175, 0);
+  plugWorld.push(tipLocal.clone().applyAxisAngle(XAXIS, a).add(engine.position));
+
+  /* pushrod (brass) on +Z side */
+  const pr = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.52, 10), M.brass, g);
+  pr.position.set(0, 0.70, 0.225);
+  pushrods.push({ mesh: pr, a, base: 0.455, top: 0.955 });
+  const prBot = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), M.standSteel, g);
+  prBot.position.set(0, 0.455, 0.225);
+  const prTop = mesh(new THREE.BoxGeometry(0.06, 0.045, 0.07), M.standSteel, g);
+  prTop.position.set(0, 0.955, 0.205);
+
+  /* piston (animated) */
+  const pg = new THREE.Group();
+  g.add(pg);
+  const crown = mesh(cylAxisY(0.135, 0.135, 0.17, 28), M.piston, pg);
+  crown.position.y = 0.045;
+  [0.105, 0.088].forEach(yy => {
+    mesh(new THREE.TorusGeometry(0.136, 0.006, 8, 28).rotateX(Math.PI / 2), M.steel, pg).position.y = yy;
+  });
+  mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 12).rotateX(Math.PI / 2), M.brass, pg).position.y = -0.02;
+  pistons.push(pg);
+
+  /* connecting rod (world space, animated) */
+  const rg = new THREE.Group();
+  engine.add(rg);
+  const beam = mesh(new THREE.BoxGeometry(0.15, L, 0.065), M.steel, rg);
+  beam.position.y = 0;
+  const bigEnd = mesh(cylAxisX(0.10, 0.10, 0.17, 20), M.steel, rg);
+  bigEnd.position.y = -L / 2 + 0.045;
+  const smallEnd = mesh(cylAxisX(0.06, 0.06, 0.12, 16), M.steel, rg);
+  smallEnd.position.y = L / 2 - 0.035;
+  rods.push(rg);
+}
+
+/* --- spark leads: plug -> distributor box --- */
+{
+  const boxTop = new THREE.Vector3(-0.30, ENG_Y + 0.48, 0);
+  plugWorld.forEach(p => {
+    const dir = boxTop.clone().sub(p).normalize();
+    const m1 = p.clone().add(dir.multiplyScalar(0.30));
+    const m2 = p.clone().lerp(boxTop, 0.62).add(new THREE.Vector3(0, -0.05, 0)); // slight sag
+    const curve = new THREE.CatmullRomCurve3([p.clone(), m1, m2, boxTop.clone()]);
+    const lead = mesh(new THREE.TubeGeometry(curve, 24, 0.012, 8), M.rubber, scene);
+    lead.castShadow = false;
+  });
+  // distributor terminals
+  for (let i = 0; i < CYL; i++) {
+    const a = i * (Math.PI * 2) / CYL;
+    const t = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8), M.brass, scene);
+    t.position.set(-0.30 + Math.cos(a) * 0.06, ENG_Y + 0.475, Math.sin(a) * 0.06);
+  }
+}
+
+/* --- 3-blade wooden propeller --- */
+const prop = new THREE.Group();
+prop.position.x = 0.72;
+engine.add(prop);
+{
+  const hub = mesh(cylAxisX(0.16, 0.19, 0.22, 28), M.steel, prop);
+  const spinner = mesh(new THREE.ConeGeometry(0.17, 0.22, 28).rotateZ(-Math.PI / 2), M.steel, prop);
+  spinner.position.x = 0.22;
+  // blade: extruded teardrop, span +Y, pitch twist
+  const bs = new THREE.Shape();
+  bs.moveTo(0.01, 0.10);
+  bs.bezierCurveTo(0.155, 0.14, 0.175, 0.38, 0.05, 0.55);
+  bs.bezierCurveTo(-0.015, 0.60, -0.055, 0.46, -0.05, 0.30);
+  bs.bezierCurveTo(-0.045, 0.18, -0.02, 0.11, 0.01, 0.10);
+  const bladeGeo = new THREE.ExtrudeGeometry(bs, { depth: 0.042, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, steps: 1 });
+  bladeGeo.rotateY(0.38);      // pitch
+  bladeGeo.scale(1.5, 1.55, 1.25);
+  bladeGeo.translate(0, 0, -0.026);
+  for (let k = 0; k < 3; k++) {
+    const b = new THREE.Group();
+    b.rotation.x = k * (Math.PI * 2) / 3;
+    const bm = mesh(bladeGeo, M.wood, b);
+    prop.add(b);
+  }
+  // hub bolts
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2;
+    const b = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.03, 6).rotateZ(Math.PI / 2), M.bolt, prop);
+    b.position.set(0.12, Math.cos(a) * 0.10, Math.sin(a) * 0.10);
+  }
+}
+
+/* ================= animation ================= */
+const OMEGA = 6.5;   // rad/s
+let theta = 0;
+let last = performance.now();
+const vDir = new THREE.Vector3();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  theta += OMEGA * dt;
+
+  crank.rotation.x = theta;
+  prop.rotation.x = theta;
+
+  // crankpin world (engine space)
+  const P = new THREE.Vector3(0, R * Math.cos(theta), R * Math.sin(theta));
+
+  for (let i = 0; i < CYL; i++) {
+    const a = i * (Math.PI * 2) / CYL;
+    const alpha = theta - a;
+    const sa = Math.sin(alpha);
+    const d = R * Math.cos(alpha) + Math.sqrt(L * L - R * R * sa * sa);
+    // piston: local +Y offset in its (rotated) cylinder group
+    pistons[i].position.y = d;
+    // rod: from crankpin P to wrist pin W
+    const W = new THREE.Vector3(0, d * Math.cos(a), d * Math.sin(a));
+    vDir.copy(W).sub(P);
+    const len = vDir.length();
+    rods[i].position.copy(P).add(W).multiplyScalar(0.5);
+    rods[i].quaternion.setFromUnitVectors(UP, vDir.normalize());
+    rods[i].scale.set(1, len / L, 1);
+    // pushrod: subtle rocker motion
+    const s = Math.sin(alpha);
+    const pm = pushrods[i].mesh;
+    const yb = pushrods[i].base + 0.012 * s;
+    const yt = pushrods[i].top - 0.028 * s;
+    pm.position.set(0, (yb + yt) / 2, 0.225 - 0.012 * s);
+    pm.scale.y = (yt - yb) / 0.52;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

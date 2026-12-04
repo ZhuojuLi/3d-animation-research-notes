@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Newton's Cradle — Three.js r180</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0e12; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// ---------------- renderer / scene / camera ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x141419);
+scene.fog = new THREE.Fog(0x141419, 26, 70);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(4.7, 2.2, 6.6);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.enablePan = false;
+controls.minDistance = 3;
+controls.maxDistance = 20;
+controls.maxPolarAngle = Math.PI * 0.52;
+controls.update();
+
+// dark studio environment: dark room + bright softbox strips => true mirror-chrome look
+function makeStudioEnv() {
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(
+    new THREE.BoxGeometry(30, 30, 30),
+    new THREE.MeshBasicMaterial({ color: 0x84848e, side: THREE.BackSide })
+  ));
+  const panel = (w, h, px, py, pz, rx, ry, hex, intensity) => {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(intensity), side: THREE.DoubleSide })
+    );
+    m.position.set(px, py, pz);
+    m.rotation.set(rx, ry, 0);
+    env.add(m);
+  };
+  panel(12, 7,  0, 14,  0,  Math.PI / 2, 0,           0xffffff, 7);    // overhead softbox
+  panel(9, 4, -14, 6,  2,  0, Math.PI / 2,            0xbfd4ff, 3.5);  // cool left strip
+  panel(9, 4,  14, 5, -3,  0, -Math.PI / 2,           0xfff0dd, 3);    // warm right strip
+  panel(10, 5,  0, 4, -14, 0, 0,                      0x9fc0ff, 2.5);  // rear glow
+  panel(14, 14, 0, -14, 0, -Math.PI / 2, 0,           0x6b4a30, 1.2);  // warm floor bounce
+  return env;
+}
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = makeStudioEnv();
+scene.environment = pmrem.fromScene(envScene, 0.08).texture;
+pmrem.dispose();
+envScene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+
+// ---------------- lights ----------------
+scene.add(new THREE.HemisphereLight(0x99aacc, 0x2b1d10, 0.4));
+
+const key = new THREE.DirectionalLight(0xfff1dd, 1.6);
+key.position.set(6, 9, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 2;
+key.shadow.camera.far = 30;
+key.shadow.camera.left = -7;
+key.shadow.camera.right = 7;
+key.shadow.camera.top = 7;
+key.shadow.camera.bottom = -7;
+key.shadow.bias = -0.0003;
+key.shadow.normalBias = 0.02;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0xaac4ff, 0.8);
+rim.position.set(-7, 5, -6);
+scene.add(rim);
+
+const fill = new THREE.DirectionalLight(0xffffff, 0.3);
+fill.position.set(-4, 3, 7);
+scene.add(fill);
+
+// ---------------- procedural textures ----------------
+function makeWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#462d17');
+  g.addColorStop(0.5, '#553720');
+  g.addColorStop(1.0, '#3c2612');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // broad soft tone bands
+  for (let i = 0; i < 10; i++) {
+    const y = Math.random() * 512;
+    const h = 24 + Math.random() * 70;
+    const dark = Math.random() < 0.6;
+    const bg = ctx.createLinearGradient(0, y - h, 0, y + h);
+    const col = dark ? '22, 12, 5' : '128, 86, 46';
+    bg.addColorStop(0, `rgba(${col}, 0)`);
+    bg.addColorStop(0.5, `rgba(${col}, 0.10)`);
+    bg.addColorStop(1, `rgba(${col}, 0)`);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, y - h, 1024, h * 2);
+  }
+
+  // fine grain streaks running along the board length
+  for (let i = 0; i < 110; i++) {
+    const y = Math.random() * 512;
+    const a = 0.04 + Math.random() * 0.10;
+    const dark = Math.random() < 0.75;
+    ctx.strokeStyle = dark
+      ? `rgba(26, 14, 6, ${a})`
+      : `rgba(150, 102, 56, ${a})`;
+    ctx.lineWidth = 0.5 + Math.random() * 2.4;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    for (let x = 0; x <= 1024; x += 32) {
+      const yy = y + Math.sin(x * 0.006 + i * 1.7) * (1.5 + (i % 4));
+      ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+
+  // a couple of subtle knots
+  for (let k = 0; k < 2; k++) {
+    const kx = 120 + Math.random() * 780;
+    const ky = 80 + Math.random() * 360;
+    for (let r = 3; r < 26; r += 4) {
+      ctx.strokeStyle = `rgba(16, 8, 3, ${0.18 * (1 - r / 30)})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(kx, ky, r * 1.9, r, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
+
+function makeFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(256, 256, 40, 256, 256, 260);
+  g.addColorStop(0.0, '#3c3c45');
+  g.addColorStop(0.4, '#1c1c22');
+  g.addColorStop(1.0, '#141419');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ---------------- floor ----------------
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(60, 72),
+  new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.92, metalness: 0.05 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ---------------- walnut beveled base ----------------
+const base = new THREE.Mesh(
+  new RoundedBoxGeometry(7.2, 0.5, 3.6, 5, 0.09),
+  new THREE.MeshPhysicalMaterial({
+    map: makeWoodTexture(),
+    roughness: 0.6,
+    metalness: 0.0,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.5,
+    envMapIntensity: 0.25
+  })
+);
+base.position.y = 0.25;
+base.castShadow = true;
+base.receiveShadow = true;
+scene.add(base);
+
+// ---------------- arched chrome tubular frames ----------------
+const chrome = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, metalness: 1.0, roughness: 0.04, envMapIntensity: 1.2
+});
+
+const FRAME_X = 2.9;      // leg x positions
+const FRAME_Z = 1.35;     // frame depth (front/back)
+const BAR_Y = 2.65;       // bar height at the corners
+const ARCH_LIFT = 0.08;   // gentle crown of the top bar
+const ARCH_HALF = 2.4;    // straight+arched span half length
+const TUBE_R = 0.055;
+const CORNER_R = 0.5;
+
+const barY = (x) => BAR_Y + ARCH_LIFT * (1 - (x / ARCH_HALF) ** 2);
+
+class ArcCurve extends THREE.Curve {
+  constructor(cx, cy, r, a0, a1, z) {
+    super();
+    this.cx = cx; this.cy = cy; this.r = r; this.a0 = a0; this.a1 = a1; this.z = z;
+  }
+  getPoint(t, target = new THREE.Vector3()) {
+    const a = this.a0 + (this.a1 - this.a0) * t;
+    return target.set(this.cx + this.r * Math.cos(a), this.cy + this.r * Math.sin(a), this.z);
+  }
+}
+class ArchCurve extends THREE.Curve {
+  constructor(z) { super(); this.z = z; }
+  getPoint(t, target = new THREE.Vector3()) {
+    const x = -ARCH_HALF + 2 * ARCH_HALF * t;
+    return target.set(x, barY(x), this.z);
+  }
+}
+
+function buildFrame(z) {
+  const path = new THREE.CurvePath();
+  const v = (x, y) => new THREE.Vector3(x, y, z);
+  path.add(new THREE.LineCurve3(v(-FRAME_X, 0.04), v(-FRAME_X, BAR_Y - CORNER_R)));
+  path.add(new ArcCurve(-FRAME_X + CORNER_R, BAR_Y - CORNER_R, CORNER_R, Math.PI, Math.PI / 2, z));
+  path.add(new ArchCurve(z));
+  path.add(new ArcCurve(FRAME_X - CORNER_R, BAR_Y - CORNER_R, CORNER_R, Math.PI / 2, 0, z));
+  path.add(new THREE.LineCurve3(v(FRAME_X, BAR_Y - CORNER_R), v(FRAME_X, 0.04)));
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(path, 160, TUBE_R, 20), chrome);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+scene.add(buildFrame(FRAME_Z), buildFrame(-FRAME_Z));
+
+// ---------------- spheres + V-wires ----------------
+const BALL_R = 0.49;
+const SPACING = BALL_R * 2 + 0.004;
+const REST_Y = 0.5 + BALL_R + 0.02;   // ball centre height at rest (2 cm over base)
+
+const ballGeo = new THREE.SphereGeometry(BALL_R, 48, 32);
+const ballMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, metalness: 1.0, roughness: 0.025, envMapIntensity: 1.0
+});
+const wireGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 10, 1, true);
+const wireMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.0
+});
+const capGeo = new THREE.SphereGeometry(0.03, 16, 12);
+
+const UP = new THREE.Vector3(0, 1, 0);
+const balls = [];
+for (let i = 0; i < 5; i++) {
+  const x = (i - 2) * SPACING;
+  const py = barY(x);
+  const ball = new THREE.Mesh(ballGeo, ballMat);
+  ball.castShadow = true;
+  ball.receiveShadow = true;
+  ball.position.set(x, REST_Y, 0);
+  scene.add(ball);
+
+  const cap = new THREE.Mesh(capGeo, chrome);
+  cap.castShadow = true;
+  scene.add(cap);
+
+  const anchorF = new THREE.Vector3(x, py, FRAME_Z - 0.02);
+  const anchorB = new THREE.Vector3(x, py, -(FRAME_Z - 0.02));
+  const wireF = new THREE.Mesh(wireGeo, wireMat);
+  const wireB = new THREE.Mesh(wireGeo, wireMat);
+  scene.add(wireF, wireB);
+
+  balls.push({ x, py, L: py - REST_Y, ball, cap, anchorF, anchorB, wireF, wireB });
+}
+
+// ---------------- animation: hinge-anchored pendulum impacts ----------------
+const G = 9.81;
+const OMEGA = Math.sqrt(G / balls[0].L);
+const AMP = THREE.MathUtils.degToRad(38);
+const clock = new THREE.Clock();
+
+const vA = new THREE.Vector3();
+const vB = new THREE.Vector3();
+const vC = new THREE.Vector3();
+const vD = new THREE.Vector3();
+
+function setWire(mesh, a, b) {
+  vD.subVectors(b, a);
+  const len = vD.length();
+  mesh.position.copy(a).addScaledVector(vD, 0.5);
+  mesh.quaternion.setFromUnitVectors(UP, vD.normalize());
+  mesh.scale.set(1, len, 1);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const u = OMEGA * t;
+  // end balls: quarter-period swings, impulse hand-off every T/4
+  const thL = AMP * Math.max(Math.cos(u), 0);
+  const thR = AMP * Math.max(Math.cos(u + Math.PI), 0);
+
+  for (let i = 0; i < 5; i++) {
+    const b = balls[i];
+    const th = (i === 0) ? thL : (i === 4) ? thR : 0;
+    const cx = b.x + b.L * Math.sin(th);
+    const cy = b.py - b.L * Math.cos(th);
+    b.ball.position.set(cx, cy, 0);
+
+    // attachment point: on the ball surface, toward the bar pivot above
+    vA.set(b.x, b.py, 0);            // pendulum pivot (midpoint of the two anchors)
+    vB.set(cx, cy, 0);               // ball centre
+    vC.subVectors(vA, vB).normalize().multiplyScalar(BALL_R * 0.98).add(vB);
+    vD.subVectors(vC, vB).normalize(); // radial direction (vD is reused safely inside setWire)
+    b.cap.position.copy(vC).addScaledVector(vD, BALL_R * 0.02); // small rivet proud of the surface
+
+    setWire(b.wireF, b.anchorF, vC);
+    setWire(b.wireB, b.anchorB, vC);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

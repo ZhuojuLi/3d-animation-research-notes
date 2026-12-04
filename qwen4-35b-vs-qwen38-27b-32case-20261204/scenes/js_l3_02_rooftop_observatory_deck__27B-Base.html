@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mountaintop Astronomical Observatory — Clear Midnight</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #04060d; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- renderer / scene / camera ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a1024, 0.006);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 600);
+camera.position.set(11, 5.5, 14);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.2, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 6;
+controls.maxDistance = 45;
+controls.maxPolarAngle = 1.52;
+
+/* ---------- procedural canvas textures ---------- */
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
+  return t;
+}
+// deterministic rng
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const stoneTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#8d8779'; g.fillRect(0, 0, w, h);
+  const n = 4; const s = w / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const l = 0.82 + rnd() * 0.3;
+    g.fillStyle = `rgb(${Math.floor(141*l)},${Math.floor(135*l)},${Math.floor(121*l)})`;
+    g.fillRect(i*s + 3, j*s + 3, s - 6, s - 6);
+  }
+  for (let k = 0; k < 900; k++) {
+    const l = 0.5 + rnd() * 0.7;
+    g.fillStyle = `rgba(${100*l|0},${95*l|0},${85*l|0},0.35)`;
+    g.fillRect(rnd()*w, rnd()*h, 2, 2);
+  }
+}, 6);
+
+const roughStoneTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#5d574b'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 2600; k++) {
+    const l = 0.4 + rnd() * 0.9;
+    g.fillStyle = `rgba(${70*l|0},${65*l|0},${58*l|0},0.5)`;
+    g.fillRect(rnd()*w, rnd()*h, 3, 3);
+  }
+}, 8);
+
+const woodTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#7c4f26'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) {
+    const x = i * (w/26);
+    g.strokeStyle = `rgba(${40+rnd()*50|0},${22+rnd()*30|0},10,${0.25+rnd()*0.3})`;
+    g.lineWidth = 1 + rnd() * 2;
+    g.beginPath();
+    for (let y = 0; y <= h; y += 8) {
+      g.lineTo(x + Math.sin(y*0.06 + i)*3, y);
+    }
+    g.stroke();
+  }
+});
+
+const chartTex = canvasTex(512, 384, (g, w, h) => {
+  g.fillStyle = '#0b1734'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(200,215,255,0.35)'; g.lineWidth = 3;
+  g.strokeRect(10, 10, w-20, h-20);
+  g.fillStyle = 'rgba(210,222,255,0.85)';
+  g.font = 'bold 22px serif'; g.fillText('S T E L L A R   C H A R T', 96, 40);
+  const stars = [];
+  for (let k = 0; k < 70; k++) {
+    const x = 30 + rnd()*(w-60), y = 60 + rnd()*(h-90);
+    const r = 1 + rnd()*2.6;
+    stars.push([x, y]);
+    g.fillStyle = 'rgba(235,240,255,0.95)';
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  g.strokeStyle = 'rgba(160,190,255,0.4)'; g.lineWidth = 1;
+  for (let c = 0; c < 6; c++) {
+    const base = (rnd()*stars.length)|0;
+    g.beginPath(); g.moveTo(...stars[base]);
+    for (let s = 0; s < 4; s++) {
+      const nx = stars[(base + 3 + ((s*5)|0)) % stars.length];
+      g.lineTo(nx[0], nx[1]);
+    }
+    g.stroke();
+  }
+});
+
+const glowTex = canvasTex(128, 128, (g, w, h) => {
+  const gr = g.createRadialGradient(w/2, h/2, 2, w/2, h/2, w/2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)');
+  gr.addColorStop(0.35, 'rgba(210,225,255,0.55)');
+  gr.addColorStop(1, 'rgba(180,200,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+const tailTex = canvasTex(256, 64, (g, w, h) => {
+  const gr = g.createLinearGradient(w, 0, 0, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)');
+  gr.addColorStop(0.25, 'rgba(200,220,255,0.5)');
+  gr.addColorStop(1, 'rgba(160,190,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const v = g.createLinearGradient(0, 0, 0, h);
+  v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.5, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)');
+  g.globalCompositeOperation = 'destination-in';
+  g.fillStyle = v; g.fillRect(0, 0, w, h);
+});
+
+const skyTex = canvasTex(4, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, '#02030a');
+  gr.addColorStop(0.55, '#071026');
+  gr.addColorStop(0.8, '#0d1a38');
+  gr.addColorStop(1, '#12234a');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+/* ---------- materials ---------- */
+const M = {
+  stone:   new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xb8b2a2, roughness: 0.92 }),
+  rough:   new THREE.MeshStandardMaterial({ map: roughStoneTex, color: 0x9a948a, roughness: 0.98 }),
+  iron:    new THREE.MeshStandardMaterial({ color: 0x17171d, metalness: 0.8, roughness: 0.42 }),
+  dome:    new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.32, metalness: 0.05 }),
+  stucco:  new THREE.MeshStandardMaterial({ color: 0xd9d4c6, roughness: 0.75, metalness: 0.02 }),
+  steel:   new THREE.MeshStandardMaterial({ color: 0x39434f, metalness: 0.85, roughness: 0.35 }),
+  wood:    new THREE.MeshStandardMaterial({ map: woodTex, color: 0xc89a62, roughness: 0.7 }),
+  brass:   new THREE.MeshStandardMaterial({ color: 0xc9a24b, metalness: 1.0, roughness: 0.28 }),
+  pine:    new THREE.MeshStandardMaterial({ color: 0x0e241a, roughness: 1.0 }),
+  trunk:   new THREE.MeshStandardMaterial({ color: 0x241a12, roughness: 1.0 }),
+  glass:   new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xffb35c, emissiveIntensity: 2.2, transparent: true, opacity: 0.9, roughness: 0.2 }),
+  scope:   new THREE.MeshStandardMaterial({ color: 0x6b7686, metalness: 0.55, roughness: 0.4 }),
+  lens:    new THREE.MeshStandardMaterial({ color: 0x8fb8ff, emissive: 0x1e3a70, emissiveIntensity: 0.4, metalness: 0.3, roughness: 0.15 }),
+};
+
+/* ---------- ground, sky, moon, stars ---------- */
+const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0b1410, roughness: 1 }));
+ground.rotation.x = -Math.PI/2; ground.position.y = -1.5;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const sky = new THREE.Mesh(new THREE.SphereGeometry(240, 32, 24),
+  new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+scene.add(sky);
+
+const moonDir = new THREE.Vector3(-0.55, 0.22, -0.8).normalize();
+const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xdfe8ff, fog: false, transparent: true }));
+moon.position.copy(moonDir).multiplyScalar(195);
+moon.scale.setScalar(16);
+scene.add(moon);
+
+// twinkling star field
+{
+  const N = 1400;
+  const pos = new Float32Array(N*3), size = new Float32Array(N), phase = new Float32Array(N), speed = new Float32Array(N);
+  const col = new Float32Array(N*3);
+  for (let i = 0; i < N; i++) {
+    const th = rnd()*Math.PI*2;
+    const y = Math.max(rnd()*0.98, 0.02); // elevation bias toward horizon
+    const rr = Math.sqrt(1 - y*y);
+    pos[i*3]   = Math.cos(th)*rr*150;
+    pos[i*3+1] = y*150;
+    pos[i*3+2] = Math.sin(th)*rr*150;
+    size[i]  = rnd() < 0.06 ? 2.6 + rnd()*1.6 : 0.7 + rnd()*1.4;
+    phase[i] = rnd()*Math.PI*2;
+    speed[i] = 0.5 + rnd()*2.5;
+    const b = 0.75 + rnd()*0.25;
+    col[i*3] = b; col[i*3+1] = b; col[i*3+2] = Math.min(1, b + 0.12);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+  g.setAttribute('aSpeed', new THREE.BufferAttribute(speed, 1));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  starMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      attribute float aSize; attribute float aPhase; attribute float aSpeed; attribute vec3 aColor;
+      varying float vTw; varying vec3 vColor;
+      uniform float uTime;
+      void main() {
+        vTw = 0.55 + 0.45 * sin(uTime * aSpeed + aPhase);
+        vColor = aColor;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * (300.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vTw; varying vec3 vColor;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float a = smoothstep(0.5, 0.08, d) * vTw;
+        if (a < 0.01) discard;
+        gl_FragColor = vec4(vColor, a);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  var starMat;
+  scene.add(new THREE.Points(g, starMat));
+}
+
+/* ---------- terrace ---------- */
+const terraceTop = new THREE.Mesh(new THREE.CylinderGeometry(7.9, 7.9, 0.22, 72), M.stone);
+terraceTop.position.y = -0.11;
+terraceTop.receiveShadow = true; terraceTop.castShadow = true;
+scene.add(terraceTop);
+
+const sub = new THREE.Mesh(new THREE.CylinderGeometry(8.1, 9.3, 1.5, 72), M.rough);
+sub.position.y = -0.95;
+sub.receiveShadow = true; sub.castShadow = true;
+scene.add(sub);
+
+// parapet wall
+const parapet = new THREE.Mesh(new THREE.CylinderGeometry(7.9, 7.9, 0.55, 72, 1, true), M.stone);
+parapet.position.y = 0.275;
+parapet.material = M.stone.clone(); parapet.material.side = THREE.DoubleSide;
+parapet.castShadow = true;
+scene.add(parapet);
+const cap = new THREE.Mesh(new THREE.RingGeometry(7.42, 7.95, 72), M.stone);
+cap.rotation.x = -Math.PI/2; cap.position.y = 0.552;
+cap.receiveShadow = true;
+scene.add(cap);
+
+// wrought-iron railing (instanced posts + torus rails)
+{
+  const R = 7.62, n = 54;
+  const postGeo = new THREE.CylinderGeometry(0.028, 0.028, 1.05, 6);
+  const posts = new THREE.InstancedMesh(postGeo, M.iron, n);
+  const m4 = new THREE.Matrix4();
+  for (let i = 0; i < n; i++) {
+    const a = i/n * Math.PI*2;
+    m4.setPosition(Math.cos(a)*R, 0.55 + 0.525, Math.sin(a)*R);
+    posts.setMatrixAt(i, m4);
+  }
+  posts.castShadow = true;
+  scene.add(posts);
+  for (const y of [1.58, 1.24, 0.9]) {
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(R, 0.022, 6, 96), M.iron);
+    rail.rotation.x = Math.PI/2; rail.position.y = y;
+    rail.castShadow = true;
+    scene.add(rail);
+  }
+}
+
+/* ---------- observatory: base + slewing dome + telescope ---------- */
+const base = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.25, 2.3, 48), M.stucco);
+base.position.y = 1.15;
+base.castShadow = true; base.receiveShadow = true;
+scene.add(base);
+
+// door (steel, on +Z side)
+{
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 2.15, 0.1), M.steel);
+  frame.position.set(0, 1.1, 3.14);
+  frame.castShadow = true;
+  scene.add(frame);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.95, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0x2c343e, metalness: 0.9, roughness: 0.3 }));
+  door.position.set(0, 1.02, 3.21);
+  door.castShadow = true;
+  scene.add(door);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 8), M.brass);
+  handle.position.set(0.36, 1.0, 3.29);
+  scene.add(handle);
+  const step = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.16, 0.6), M.stone);
+  step.position.set(0, 0.08, 3.55);
+  step.castShadow = true; step.receiveShadow = true;
+  scene.add(step);
+  // warm porch sconce above door
+  const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.24, 12), M.brass);
+  sconce.position.set(0, 2.32, 3.16);
+  scene.add(sconce);
+  const sconceGlass = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), M.glass);
+  sconceGlass.position.set(0, 2.3, 3.16);
+  scene.add(sconceGlass);
+  const sconceLight = new THREE.PointLight(0xffa857, 5, 8, 2);
+  sconceLight.position.set(0, 2.25, 3.45);
+  scene.add(sconceLight);
+}
+
+// dome group (slews as a unit)
+const domeGroup = new THREE.Group();
+domeGroup.position.y = 2.3;
+scene.add(domeGroup);
+
+const SLIT_HALF = 0.36;
+const domeShell = new THREE.Mesh(new THREE.SphereGeometry(3.15, 48, 24, 0, Math.PI*2, 0, Math.PI/2), M.dome);
+domeShell.castShadow = true; domeShell.receiveShadow = true;
+domeGroup.add(domeShell);
+// dome floor ring + small drum
+const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.16, 3.16, 0.12, 48), M.stucco);
+drum.position.y = -0.02;
+domeGroup.add(drum);
+
+// two shutter panels hinged at the slit edges (phi centred on local +Z)
+function makePanel(side) { // side -1 left, +1 right
+  const hinge = new THREE.Group();
+  const phiStart = Math.PI/2 - (side < 0 ? SLIT_HALF : 0);
+  const p = new THREE.Mesh(
+    new THREE.SphereGeometry(3.17, 10, 10, phiStart, SLIT_HALF, 0.55, 0.95),
+    new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.35, metalness: 0.05, side: THREE.DoubleSide }));
+  p.castShadow = true;
+  hinge.add(p);
+  // hinge at the BOTTOM edge of the slit so the panel swings cleanly outward
+  const bottomTheta = 1.50, r = 3.17;
+  const phiEdge = Math.PI/2 + side * SLIT_HALF;
+  hinge.position.set(-Math.cos(phiEdge)*Math.sin(bottomTheta)*r, Math.cos(bottomTheta)*r, Math.sin(phiEdge)*Math.sin(bottomTheta)*r);
+  domeGroup.add(hinge);
+  return hinge;
+}
+const hingeL = makePanel(-1);
+const hingeR = makePanel(1);
+
+// refractor telescope (tube along local +Z, tilts up via rotation.x)
+const scope = new THREE.Group();
+scope.position.y = -0.4;
+domeGroup.add(scope);
+{
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 4.2, 24), M.scope);
+  tube.rotation.x = Math.PI/2;
+  tube.position.z = 1.9;
+  tube.castShadow = true;
+  scope.add(tube);
+  const obj = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.55, 24), M.scope);
+  obj.rotation.x = Math.PI/2; obj.position.z = 4.2;
+  obj.castShadow = true;
+  scope.add(obj);
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 24), M.lens);
+  lens.rotation.x = Math.PI/2; lens.position.z = 4.6;
+  scope.add(lens);
+  const eyep = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.3, 12), M.scope);
+  eyep.rotation.x = Math.PI/2; eyep.position.set(0, -0.28, 0.45);
+  scope.add(eyep);
+  // fork mount + tripod legs
+  const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 12), M.scope);
+  fork.position.y = -0.3;
+  scope.add(fork);
+  for (let i = 0; i < 3; i++) {
+    const a = i/3 * Math.PI*2 + 0.5;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 1.5, 8), M.scope);
+    leg.position.set(Math.cos(a)*0.42, -1.05, Math.sin(a)*0.42);
+    leg.rotation.set(Math.sin(a)*0.55, 0, -Math.cos(a)*0.55);
+    leg.castShadow = true;
+    scope.add(leg);
+  }
+  const cw = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 12), M.iron);
+  cw.position.set(0, -0.62, -0.3);
+  scope.add(cw);
+}
+// soft glow inside the dome (seen through the slit)
+const domeLight = new THREE.PointLight(0xffe2b0, 7, 8, 2);
+domeLight.position.set(0, 0.5, 0.9);
+domeGroup.add(domeLight);
+
+domeGroup.rotation.y = 1.0; // slit at an angle to the camera so the tube reads in profile
+
+/* ---------- chart table, lantern, star map ---------- */
+{
+  const T = new THREE.Group();
+  T.position.set(4.7, 0, 4.0);
+  T.rotation.y = -0.5;
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.07, 1.15), M.wood);
+  top.position.y = 0.78; top.castShadow = true; top.receiveShadow = true;
+  T.add(top);
+  for (const [x, z] of [[-0.75,-0.48],[0.75,-0.48],[-0.75,0.48],[0.75,0.48]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.75, 0.09), M.wood);
+    leg.position.set(x, 0.375, z);
+    leg.castShadow = true;
+    T.add(leg);
+  }
+  // brass lantern at one corner
+  const lan = new THREE.Group();
+  lan.position.set(-0.6, 0.815, 0.36);
+  const lbase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.05, 12), M.brass);
+  lan.add(lbase);
+  const lbody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.2, 12), M.glass);
+  lbody.position.y = 0.13;
+  lan.add(lbody);
+  const lcap = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.1, 12), M.brass);
+  lcap.position.y = 0.28;
+  lan.add(lcap);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.008, 6, 16), M.brass);
+  ring.rotation.x = Math.PI/2; ring.position.y = 0.33;
+  lan.add(ring);
+  const lanLight = new THREE.PointLight(0xffc26e, 3.8, 7, 2);
+  lanLight.position.y = 0.14;
+  lan.add(lanLight);
+  T.add(lan);
+  // star map sheet
+  const chart = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.95),
+    new THREE.MeshStandardMaterial({ map: chartTex, roughness: 0.85 }));
+  chart.rotation.x = -Math.PI/2;
+  chart.rotation.z = 0.3;
+  chart.position.set(0.18, 0.82, -0.02);
+  chart.receiveShadow = true;
+  T.add(chart);
+  scene.add(T);
+}
+
+/* ---------- pine silhouettes below the parapet ---------- */
+{
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI*2 + rnd()*0.35;
+    const wrap = ((a - 0.67 + Math.PI*3) % (Math.PI*2)) - Math.PI;
+    if (Math.abs(wrap) < 0.42) continue; // keep the camera view corridor clear
+    const r = 10.5 + rnd()*6.5;
+    const h = 3 + rnd()*3.5;
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.8, 6), M.trunk);
+    trunk.position.y = 0.4;
+    tree.add(trunk);
+    for (let s = 0; s < 3; s++) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry((1.5 - s*0.38) * (h/4.5), h*0.42, 8), M.pine);
+      cone.position.y = 0.9 + s * h*0.26;
+      tree.add(cone); // silhouettes — no long cast shadows across the deck
+    }
+    tree.position.set(Math.cos(a)*r, -1.5, Math.sin(a)*r);
+    scene.add(tree);
+  }
+}
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0x334770, 0x0e1118, 0.95));
+const starFill = new THREE.DirectionalLight(0x3a4d72, 0.85);
+starFill.position.set(14, 18, 12);
+scene.add(starFill);
+const moonLight = new THREE.DirectionalLight(0xbfd4ff, 3.0);
+moonLight.position.copy(moonDir).multiplyScalar(60);
+moonLight.castShadow = true;
+moonLight.shadow.mapSize.set(2048, 2048);
+moonLight.shadow.camera.left = -16; moonLight.shadow.camera.right = 16;
+moonLight.shadow.camera.top = 16; moonLight.shadow.camera.bottom = -16;
+moonLight.shadow.camera.far = 120;
+moonLight.shadow.bias = -0.0004;
+scene.add(moonLight, moonLight.target);
+
+/* ---------- meteors ---------- */
+const meteors = [];
+function makeMeteor(firstDelay) {
+  const g = new THREE.Group();
+  const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffffff, transparent: true, depthWrite: false, fog: false }));
+  head.scale.setScalar(1.1);
+  g.add(head);
+  const L = 13;
+  const tail = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.5),
+    new THREE.MeshBasicMaterial({ map: tailTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  tail.position.x = -L/2;
+  g.add(tail);
+  g.visible = false;
+  scene.add(g);
+  return { g, head, tail, delay: firstDelay, active: false, t: 0, life: 2.2, p0: new THREE.Vector3(), dir: new THREE.Vector3(), speed: 34 };
+}
+meteors.push(makeMeteor(0.8), makeMeteor(4.0));
+const _v = new THREE.Vector3();
+function updateMeteor(m, dt) {
+  if (!m.active) {
+    m.delay -= dt;
+    if (m.delay <= 0) {
+      m.p0.set((rnd()-0.5)*130, 70 + rnd()*45, (rnd()-0.5)*130);
+      m.dir.set((rnd()-0.5)*0.9, -0.45 - rnd()*0.25, (rnd()-0.5)*0.9).normalize();
+      m.speed = 34 + rnd()*20;
+      m.active = true; m.t = 0;
+      m.g.visible = true;
+    }
+    return;
+  }
+  m.t += dt;
+  if (m.t > m.life) {
+    m.active = false; m.g.visible = false;
+    m.delay = 3 + rnd()*6;
+    return;
+  }
+  const f = m.t / m.life;
+  m.g.position.copy(m.p0).addScaledVector(m.dir, m.t * m.speed);
+  // billboard to camera, then swing tail along screen-space motion
+  m.g.lookAt(camera.position);
+  _v.copy(m.dir).transformDirection(camera.matrixWorldInverse);
+  m.g.rotateZ(Math.atan2(_v.y, _v.x));
+  const fade = Math.sin(Math.PI * f);
+  m.head.material.opacity = fade;
+  m.tail.material.opacity = fade;
+}
+
+/* ---------- animation ---------- */
+const clock = new THREE.Clock();
+let slew = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // dome slews slowly; telescope pitch tracks smoothly
+  slew += dt * 0.12;
+  domeGroup.rotation.y = 1.0 + slew + 0.35 * Math.sin(t * 0.04);
+  const tilt = 0.31 + 0.14 * Math.sin(t * 0.12); // stays inside the slit's angular range
+  scope.rotation.x = -tilt;
+
+  // shutters open to rest against the dome shell
+  const open = 0.7 + 0.05 * Math.sin(t * 0.11);
+  hingeL.rotation.y =  open;
+  hingeR.rotation.y = -open;
+
+  starMat.uniforms.uTime.value = t;
+  updateMeteor(meteors[0], dt);
+  updateMeteor(meteors[1], dt);
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

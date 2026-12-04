@@ -1,0 +1,7 @@
+{
+  "title": "Qwen4-35B-A3B vs Qwen3.8-27B · 32-Case 3D Benchmark",
+  "description": "32-case multi-turn 3D benchmark (16 Three.js r180 + 16 Blender 5.0, L1-L4) comparing Qwen4-35B-A3B (6.93, 32/32 clean) vs Qwen3.8-27B (6.07, 31/32 clean) with TrackxTier breakdown, subscores, lightbox, and live offline Three.js 3D modal.",
+  "limitations": "27B-Base ran at effort=medium while Qwen4-35B-A3B ran at effort=high under the same 1200s/32-turn Docker sandbox budget; VLM scores are from static single-arm kimi-k3.1-pro judge without blind pairwise GSB.",
+  "published_at": "2026-12-04T09:32:54+00:00",
+  "thumbnail": "img/js_l4_01_floating_sky_windmill_island__Qwen4-35B-A3B__mid.png"
+}

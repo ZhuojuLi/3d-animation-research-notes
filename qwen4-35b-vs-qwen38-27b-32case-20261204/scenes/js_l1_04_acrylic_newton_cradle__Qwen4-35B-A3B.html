@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Desktop Newton's Cradle — Walnut &amp; Chrome</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #101216; }
+  #caption {
+    position: fixed; left: 18px; bottom: 14px; z-index: 10;
+    font: 500 12px/1.4 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(230, 226, 218, 0.55);
+    user-select: none; pointer-events: none;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="caption">Desktop Newton&rsquo;s Cradle &mdash; Drag to orbit</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x111318);
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(4.9, 3.15, 6.7);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.45, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 4;
+controls.maxDistance = 18;
+controls.maxPolarAngle = 1.48;
+controls.update();
+
+// ---------------------------------------------------------------- environment (for chrome reflections)
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.85;
+scene.fog = new THREE.Fog(0x111318, 16, 42);
+
+// ---------------------------------------------------------------- lights
+const key = new THREE.DirectionalLight(0xfff4e6, 2.25);
+key.position.set(6, 9, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -6.5;
+key.shadow.camera.right = 6.5;
+key.shadow.camera.top = 6.5;
+key.shadow.camera.bottom = -6.5;
+key.shadow.camera.near = 1;
+key.shadow.camera.far = 28;
+key.shadow.bias = -0.0004;
+key.shadow.radius = 4;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xbfd0e8, 0.55);
+fill.position.set(-7, 4, -2);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xd8e4ff, 0.9);
+rim.position.set(-1, 5, -8);
+scene.add(rim);
+
+// ---------------------------------------------------------------- procedural walnut texture
+function makeWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+
+  const grad = g.createLinearGradient(0, 0, 1024, 0);
+  grad.addColorStop(0.0, '#1f1208');
+  grad.addColorStop(0.45, '#2b1a0e');
+  grad.addColorStop(0.75, '#24150c');
+  grad.addColorStop(1.0, '#1b0f07');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 1024, 512);
+
+  // long wavy grain streaks
+  for (let i = 0; i < 240; i++) {
+    const y = Math.random() * 512;
+    const dark = Math.random() < 0.62;
+    const alpha = 0.06 + Math.random() * 0.14;
+    g.strokeStyle = dark
+      ? `rgba(14, 7, 3, ${alpha})`
+      : `rgba(112, 74, 44, ${alpha * 0.85})`;
+    g.lineWidth = 0.6 + Math.random() * 2.4;
+    g.beginPath();
+    const amp = 2 + Math.random() * 6;
+    const freq = 0.004 + Math.random() * 0.012;
+    const ph = Math.random() * Math.PI * 2;
+    g.moveTo(0, y);
+    for (let x = 8; x <= 1024; x += 8) {
+      const yy = y + Math.sin(x * freq + ph) * amp + Math.sin(x * 0.05 + ph * 3) * 1.1;
+      g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+
+  // a couple of cathedral-arch figures
+  for (let k = 0; k < 3; k++) {
+    const cx = 150 + Math.random() * 720, cy = 90 + Math.random() * 330;
+    for (let i = 0; i < 7; i++) {
+      g.strokeStyle = `rgba(25, 13, 7, ${0.05 + Math.random() * 0.05})`;
+      g.lineWidth = 1.2 + Math.random() * 1.6;
+      g.beginPath();
+      g.ellipse(cx, cy, 26 + i * 13, 7 + i * 4.4, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
+  }
+
+  // fine speckle noise
+  const img = g.getImageData(0, 0, 1024, 512);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 13;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  g.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+// soft radial desk surface texture
+function makeDeskTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(256, 256, 40, 256, 256, 300);
+  grad.addColorStop(0, '#2e2a24');
+  grad.addColorStop(0.55, '#211e1a');
+  grad.addColorStop(1, '#121110');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+  const img = g.getImageData(0, 0, 512, 512);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 8;
+    d[i] += n; d[i + 1] += n; d[i + 2] += n;
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// ---------------------------------------------------------------- materials
+const woodTex = makeWoodTexture();
+woodTex.repeat.set(0.42, 0.9);
+
+const walnutMat = new THREE.MeshPhysicalMaterial({
+  map: woodTex,
+  roughness: 0.6,
+  metalness: 0.0,
+  specularIntensity: 0.3,   // kills the broad dielectric sheen that washed the top face out
+  clearcoat: 0.0,
+  envMapIntensity: 0.35
+});
+
+const chromeMat = new THREE.MeshStandardMaterial({
+  color: 0xf2f4f6,
+  metalness: 1.0,
+  roughness: 0.07,
+  envMapIntensity: 1.25
+});
+
+const ballMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  metalness: 1.0,
+  roughness: 0.045,
+  envMapIntensity: 1.35
+});
+
+const wireMat = new THREE.MeshStandardMaterial({
+  color: 0x9aa0a6,
+  metalness: 1.0,
+  roughness: 0.38,
+  envMapIntensity: 0.9
+});
+
+// ---------------------------------------------------------------- desk
+const desk = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ map: makeDeskTexture(), roughness: 0.94, metalness: 0.0 })
+);
+desk.rotation.x = -Math.PI / 2;
+desk.receiveShadow = true;
+scene.add(desk);
+
+// ---------------------------------------------------------------- beveled walnut base
+function roundedRectShape(w, h, r) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r);
+  s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h);
+  s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r);
+  s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+
+const BASE_W = 7.4, BASE_D = 3.2, BASE_H = 0.5, BEVEL = 0.07;
+const baseGeo = new THREE.ExtrudeGeometry(roundedRectShape(BASE_W, BASE_D, 0.28), {
+  depth: BASE_H - 2 * BEVEL,
+  bevelEnabled: true,
+  bevelThickness: BEVEL,
+  bevelSize: BEVEL,
+  bevelSegments: 5,
+  curveSegments: 24
+});
+baseGeo.rotateX(-Math.PI / 2);          // extrusion axis -> +Y
+baseGeo.translate(0, BEVEL, 0);         // bottom bevel rests exactly on desk (y=0)
+const base = new THREE.Mesh(baseGeo, walnutMat);
+base.castShadow = true;
+base.receiveShadow = true;
+scene.add(base);
+const BASE_TOP = BASE_H;                // 0.5
+
+// ---------------------------------------------------------------- arched chrome frames
+const LEG_X = 2.95;      // leg position (x)
+const FRAME_D = 0.85;    // half distance between the two frames (z)
+const RAIL_Y = 3.25;     // top rail height
+const ARCH_R = 0.95;     // arch corner radius
+const TUBE_R = 0.085;    // tube radius
+
+function addPt(arr, x, y, z) {
+  const p = new THREE.Vector3(x, y, z);
+  if (!arr.length || p.distanceTo(arr[arr.length - 1]) > 1e-4) arr.push(p);
+}
+
+function frameCurve(z) {
+  const pts = [];
+  const y0 = BASE_TOP - 0.08;           // leg sinks into the wood -> anchored, never floating
+  const yArc = RAIL_Y - ARCH_R;
+  // left leg (up)
+  for (let y = y0; y <= yArc; y += 0.25) addPt(pts, -LEG_X, y, z);
+  addPt(pts, -LEG_X, yArc, z);
+  // left arch quadrant (center at -LEG_X+ARCH_R, yArc)
+  for (let i = 0; i <= 20; i++) {
+    const a = Math.PI - (i / 20) * (Math.PI / 2);
+    addPt(pts, -LEG_X + ARCH_R + ARCH_R * Math.cos(a), yArc + ARCH_R * Math.sin(a), z);
+  }
+  // top rail
+  const x0 = -LEG_X + ARCH_R, x1 = LEG_X - ARCH_R;
+  for (let x = x0; x < x1 - 1e-6; x += 0.4) addPt(pts, x, RAIL_Y, z);
+  addPt(pts, x1, RAIL_Y, z);
+  // right arch quadrant (center at LEG_X-ARCH_R, yArc)
+  for (let i = 0; i <= 20; i++) {
+    const a = (Math.PI / 2) * (1 - i / 20);
+    addPt(pts, LEG_X - ARCH_R + ARCH_R * Math.cos(a), yArc + ARCH_R * Math.sin(a), z);
+  }
+  // right leg (down)
+  addPt(pts, LEG_X, yArc, z);
+  for (let y = yArc - 0.25; y >= y0; y -= 0.25) addPt(pts, LEG_X, y, z);
+
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+}
+
+const frameGeoCache = {};
+function frameFor(z) {
+  if (!frameGeoCache[z]) {
+    frameGeoCache[z] = new THREE.TubeGeometry(frameCurve(z), 240, TUBE_R, 20, false);
+  }
+  return frameGeoCache[z];
+}
+
+const collarGeo = new THREE.CylinderGeometry(0.16, 0.19, 0.11, 28);
+const knobGeo = new THREE.SphereGeometry(0.05, 16, 12);
+
+for (const z of [FRAME_D, -FRAME_D]) {
+  const frame = new THREE.Mesh(frameFor(z), chromeMat);
+  frame.castShadow = true;
+  frame.receiveShadow = true;
+  scene.add(frame);
+  // chrome collars where legs meet the walnut -> clean, solid anchoring
+  for (const sx of [-1, 1]) {
+    const collar = new THREE.Mesh(collarGeo, chromeMat);
+    collar.position.set(sx * LEG_X, BASE_TOP + 0.035, z);
+    collar.castShadow = true;
+    scene.add(collar);
+  }
+}
+
+// ---------------------------------------------------------------- balls & suspension wires
+const N = 5;
+const BALL_R = 0.36;
+const SPACING = BALL_R * 2 + 0.018;     // tight row, hairline gaps
+const PIVOT_Y = RAIL_Y - 0.11;          // wires hang from just under the rails
+const REST_Y = 1.2;                     // ball center height at rest
+const WIRE_L = PIVOT_Y - REST_Y;        // pendulum length
+const ballGeo = new THREE.SphereGeometry(BALL_R, 48, 32);
+const wireGeo = new THREE.CylinderGeometry(0.013, 0.013, 1, 6, 1);
+wireGeo.translate(0, 0.5, 0);           // unit wire grows from its anchor
+
+const balls = [];
+const wires = [];   // wires[i][0..1] : front / back wire of ball i
+const anchors = [];
+
+for (let i = 0; i < N; i++) {
+  const x = (i - (N - 1) / 2) * SPACING;
+
+  const ball = new THREE.Mesh(ballGeo, ballMat);
+  ball.castShadow = true;
+  ball.receiveShadow = true;
+  ball.position.set(x, REST_Y, 0);
+  scene.add(ball);
+  balls.push(ball);
+
+  const pair = [];
+  for (const s of [FRAME_D, -FRAME_D]) {
+    // small chrome knob on the rail marks the hinge point
+    const knob = new THREE.Mesh(knobGeo, chromeMat);
+    knob.position.set(x, RAIL_Y - TUBE_R * 0.7, s);
+    scene.add(knob);
+
+    const wire = new THREE.Mesh(wireGeo, wireMat);
+    wire.castShadow = true;
+    scene.add(wire);
+    pair.push(wire);
+    anchors.push(new THREE.Vector3(x, PIVOT_Y, s));
+  }
+  wires.push(pair);
+}
+
+const _dir = new THREE.Vector3();
+const _mid = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+
+function setWire(wire, from, to) {
+  _dir.subVectors(to, from);
+  const len = _dir.length();
+  wire.position.copy(from);
+  wire.quaternion.setFromUnitVectors(_up, _dir.normalize());
+  wire.scale.set(1, len, 1);
+}
+
+function placeBall(i, theta) {
+  const x0 = (i - (N - 1) / 2) * SPACING;
+  const bx = x0 + WIRE_L * Math.sin(theta);
+  const by = PIVOT_Y - WIRE_L * Math.cos(theta);
+  balls[i].position.set(bx, by, 0);
+  // wires stay pinned to their rail hinges and to the moving ball: true pendulum, no detached strings
+  setWire(wires[i][0], anchors[i * 2], balls[i].position);
+  setWire(wires[i][1], anchors[i * 2 + 1], balls[i].position);
+}
+
+// ---------------------------------------------------------------- pendulum animation
+// Newton's cradle cycle: one end ball swings out and back (half period),
+// momentum transfers, the other end ball swings out and back. Sinusoidal
+// arcs match a real pendulum near its turning points / impacts.
+const AMP = 0.5;          // swing amplitude (rad, ~29 deg)
+const PERIOD = 2.6;       // full out-and-back cycle (s)
+const PHASE = 0.30;       // start mid-swing so motion reads immediately
+
+function animate(t) {
+  const p = ((t / PERIOD) + PHASE) % 1;
+  let thL = 0, thR = 0;
+  if (p < 0.5) {
+    thR = AMP * Math.sin(2 * Math.PI * p);            // right ball: 0 -> +A -> 0
+  } else {
+    thL = -AMP * Math.sin(2 * Math.PI * (p - 0.5));   // left ball:  0 -> -A -> 0
+  }
+  placeBall(0, thL);
+  for (let i = 1; i < N - 1; i++) placeBall(i, 0);
+  placeBall(N - 1, thR);
+}
+
+// ---------------------------------------------------------------- loop
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  animate(clock.getElapsedTime());
+  controls.update();
+  renderer.render(scene, camera);
+}
+tick();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
