@@ -1,0 +1,41 @@
+{
+  "source": "SWE-bench/SWE-smith-trajectories",
+  "revision": "08e109b4a59eaeebf80e4675cd125d42e7ac99a4",
+  "split": "tool",
+  "counts_scope": "Metadata and message format only. Counts exclude rows marked unresolved or from teachers other than Claude 3.7. Each retained row had a distinct instance_id within its shard. Cross-shard and held-out family exclusions still apply.",
+  "shards": [
+    {
+      "filename": "data/tool-00000-of-00008.parquet",
+      "sha256": "ac76e9efe75978f83d4daec98a55604587dd58b0f1509364893b8778cbf5b487",
+      "bytes": 248851790,
+      "rows": 3013,
+      "resolved_claude37": 1250,
+      "structured_tool_calls": 766,
+      "xml_in_assistant_text": 484
+    },
+    {
+      "filename": "data/tool-00004-of-00008.parquet",
+      "sha256": "e41ffbd3f9d1571917ac5b9f4d0108ded4799d9776f597a054203467135a5715",
+      "bytes": 77754558,
+      "rows": 3012,
+      "resolved_claude37": 283,
+      "structured_tool_calls": 0,
+      "xml_in_assistant_text": 283
+    }
+  ],
+  "cpu_probe": {
+    "sample": "48 smallest SHA-256 values of UTF-8 'nsp-round02-pilot|' + instance_id in the resolved Claude 3.7 subset of shard 4",
+    "rows": 48,
+    "rows_passing_existing_structured_converter": 0,
+    "rows_passing_prototype_xml_structure_check": 48,
+    "full_trace_actions_parsed": 1393,
+    "encoded_first_eight_prefixes": 384,
+    "max_observation_characters": 1800,
+    "history": "preserve",
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "median_input_tokens_per_prefix": 2520,
+    "p95_input_tokens_per_prefix": 4430,
+    "mean_input_tokens_per_trajectory_epoch": 20105,
+    "scope": "CPU-only structure and token count probe before deduplication, quality filtering, edit-turn selection and Stage 1. Logged actions were not executed. No GPU training throughput was measured."
+  }
+}
