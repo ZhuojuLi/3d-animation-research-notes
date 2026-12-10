@@ -35,8 +35,9 @@
    - 根据 `Provable Benefits of RLVR over SFT`（[arXiv:2606.22938](https://arxiv.org/abs/2606.22938)），纯靠监督模仿正轨难以教会模型在真实推理死胡同中高效回溯；若真难题过多、且依赖特权信息重构，极易在 SFT 阶段引入假设锁死与 `AA-Omniscience`（[arXiv:2511.13029](https://arxiv.org/abs/2511.13029)）过自信幻觉。
    - 建议：无法在不泄露答案/不跳步的前提下由 `Qwen-Next` 独立复现的题，**直接留作 `RLVR` 种子池（`problem + gold_answer/test_harness + verifier`）**，不要硬榨成 `SFT` 轨迹。
 
-6. **立即补齐 30 题对照实验并接入 `qwennext-sft-data` / `scicode-validation-probe` 现有架构**：
-   - 在 `scicode`（从 `249` 池清洗筛出的干净真难题）与 `HLE/Physics`（从 `v1_prod` `884` 池剔除截断/误杀后的干净真难题）上各抽 15 题（共 30 题），在相同采样预算（每题总计 ≤ 6 次 API 调用）下严格对比 **`Raw-label` vs `Hint-restart` vs `Local-repair (+SRCL)`**。
+6. **30 题受控 A/B 实验与跨领域迁移已实盘完成（2026-12-10 回填，详见分卷 `04`）**：
+   - 在 `SciCode` 洁净双错题上同预算对比证实：**`Arm A v2`（中性科学规格闭卷重解）首次硬门控回收率 `46.7%`（`14/30`）、独立盲检上帝视角泄密率 `0.0%`、中位 `<think>` 压缩 `3.21×`（`38.2K → 11.9K` tok）**；而 `Arm B Raw-Label` 盲检伪推导/泄密率高达 **`80.0%`**，正式淘汰。全量 `44` 道洁净盲区题零泄密净回收 `19/44`（`43.2%`）。
+   - 向多学科 HLE / 多模态视觉迁移时抓出朴素正则漏检的 **`27.6%`（`8/29`）隐蔽剥卡痕迹**（4-gram 原句复述与题干归因句），据此固化四层去脚手架零痕迹门禁与同题兄弟轨迹自动替换。
 
 ---
 
@@ -47,3 +48,4 @@
 | [01 · 文献核验与机制盲区深拆](01_literature_verification_and_gap_analysis.md) | 逐篇查证 `RSTG`、`PS-OPSD`、`CCSD`、`SSR`、`SD-Zero`、`Purified OPSD`、`PSP`、`RAVR`、`RLVR vs SFT`、`CoT 不忠实性` 等 14 篇核心文献；剖析白盒 OPSD 与黑盒 API 合成的 4 个机制鸿沟与反直觉风险 |
 | [02 · 本地双错池（249 + 884）实证尸检](02_local_all_wrong_pool_forensics.md) | 对 `scicode-validation-probe`（`249` 条 Qwen+DS 双错）与 `qwennext-sft-data/runs/v1_prod`（`884` 条 Qwen 0/2 + Kimi 未过）的逐项拆分、误杀/毒题/截断量化及典型原始案例引证 |
 | [03 · 工程落地流程、7 道硬门控与 30 题对照实验规格](03_recovery_pipeline_gates_and_pilot_spec.md) | Stage 0 `$0` 预捞回 → 题面/Label 验真分流 → 双轨迹联合诊断与机械/AST 防泄漏清洗 → 7 道入库硬门控可执行规则 → 30 题 Pilot 实验设计、预算账本与 SFT/RLVR 边界 |
+| [04 · 30 题受控 A/B 实测结果、44 题扩推与四层零痕迹门禁（2026-12-10 回填）](04_empirical_arm_a_vs_b_and_4layer_hygiene_results.md) | `Arm A v2`（`46.7%` 回收、`0.0%` 泄密、`3.21×` CoT 压缩）vs `Arm B Raw-Label`（`80.0%` 泄密）实测裁决、HLE/视觉迁移发现的 `27.6%` 隐蔽剥卡残留及四层零痕迹门禁 |

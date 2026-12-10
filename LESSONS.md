@@ -90,3 +90,11 @@
 3. **`realhard6` 尸检与反作弊硬检教训**：纯肉眼看着色渲染图与静态零干涉无法阻止“透视分裂”（`xhs_anchor_agate_2d`）、“静态死壳假机构”（`xhs_anchor_press_cad`）与“文本喂饭公式题”（`hell6`）。真正能拉升 `Qwen3.8-27B` 跨越 `Qwen3.8-Max` 的高难轨迹，必须依赖 **CAD 解析内省（`BRepAdaptor_Surface` + `HLRBRep_Algo` 红线叠图 + `!common.IsDone()` 硬拦截 + 多相位/变参 `--probe`）** 与 **2D 统一相机投影（`projection25d.js` + `overlay_diff_2d.mjs` + `check_2d_v3.mjs` 去作弊后门 + 非 HUD 运动门禁）**。
 
 来源：[4 模型无尘室独立裁决（Option 2）](research/xhs-384k-to-200k-data-adaptation-20261127/CLEANROOM-4MODEL-VERDICT-384K-TRAIN-256K-SERVE.md)、[Option 2 CAD/2D 与混训配比总蓝图](research/xhs-384k-to-200k-data-adaptation-20261127/OPTION2-CAD-2D-DATA-EVAL-MIX-MASTER-PLAN.md)、[`realhard6` 尸检与跨轨总方案档案](3d-animation-agent/docs/REALHARD6-AND-3D-TO-2D-CAD-BLUEPRINT-20261127.md)、[全工作区版本差异与改动对照清单](3d-animation-agent/docs/OPTION2-VERSION-DIFF-AND-CHANGE-CHECKLIST.md)。
+
+## 14. 2026-12-10 跨领域后训练数据闭环实证铁律：三轴多标签零漂移分桶、四层剥卡门禁、二维分桶 PPL 与 `+52.5pt` 四源扩量
+
+1. **跨榜归因必须用“独立并行多标签 + 三轴正交坐标”替代单选细类瀑布流**：单选分类在 `>50%` 多错因共存题上颠倒顺序即产生 `29.9pp–50pp` 漂移（`arXiv:2611.13140`）；改用 `C1..C6` 独立原子能力 × `学科/模态` × `M1..M4` 失效机制后，`960` 题实测顺序漂移恒为 **`0.00pp`**，且自动剥离 `M4` 疑似脏题不进合成线。
+2. **双错题严禁喂答案补写 CoT（`Raw-Label` 盲检泄密率 `80%`），且 `Arm A v2` 剥离规格后必过四层 4-gram 零痕迹门禁**：仅拦“提示”二字仍会漏过 `27.6%` 的被剥离规格 4-gram 复述与 `"provided text in the prompt"` 归因幻觉；同时严禁在无 `<think>` 上下文时对裸短答案按 PPL 降权（`99,631` 条实测 `Spearman = -0.7071` 长度混淆，误伤 `95.2%` `\boxed{}` 简答题）。
+3. **代码判分必须模块命名空间隔离（`__name__ = 'candidate_solution'`），扩至万级必须四源异构 + `20:55:25` 难度金字塔**：`5,479` 条科学代码包经独立验收确立黄金标尺（`Qwen3.8-Next 34.5%` vs `Kimi-3.1 85.0%` / `DeepSeek 87.0%`，`+52.5pt` 净空间，`0/500` 扰动负控误放）；`[MULTI_ASSERT_DIAG]` 全断言收集将两轮沙盒自修产率从 `57.2%` 提至 `66.8%–69.9%`，四源扩量强制题干 Embedding `<=0.85` 与归一化 AST `<=0.80`。
+
+来源：[跨领域后训练数据闭环与三轴分桶档案](research/posttrain-closed-loop-and-3axis-taxonomy-20261210/README.md)、[双错题 30 题受控 A/B 实测结果](research/all-wrong-problem-recovery-20261209/04_empirical_arm_a_vs_b_and_4layer_hygiene_results.md)。
