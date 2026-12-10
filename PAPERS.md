@@ -192,6 +192,22 @@
 
 ## 非 arXiv 材料、RSI 开源体系与大厂工程博客
 
+### 全模型答错（Negative Zero-Variance）难题回收、Critique/Hint 蒸馏与 CoT 忠实性专题（2026-12-09 新增）
+
+| 论文 / 开源项目 | 编号 / 仓库链接 | 发表时间 | 核心关注点 | 笔记入口 |
+| --- | --- | :---: | --- | --- |
+| **RSTG** (*Distill Where You Fail: Recovering Learning Signals of Negative RL-Groups from Adaptive Teacher Guidance*) | [arXiv:2608.00782](https://arxiv.org/abs/2608.00782) | 2026.08 | 面向 GRPO 全错组（negative zero-variance）按教师置信度加权做高熵/大散度 token 级 OPD + 教师 SFT（数学 `+4.02%`、代码 `+3.05%`），并揭示无差别蒸馏的探索坍塌与负优势压制 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **PS-OPSD** (*Is More Privileged Information Better? From Solution Traces to Problem-Solving Structure in Self-Distilled Reasoning*) | [arXiv:2608.01589](https://arxiv.org/abs/2608.01589) | 2026.08 | 用轨迹锚定的四元组结构化提示（Initial State / Goal / Constraints / Transition Path）替代完整参考解做 OPSD，消除不可迁移枢轴 token（1.7B/4B/8B `Avg@12` `43.12% / 64.32% / 65.40%`） | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **CCSD** (*A Privileged Teacher That Only Scores Cannot Search: Critique-Conditioned On-Policy Self-Distillation for Reasoning*) | [arXiv:2610.13744](https://arxiv.org/abs/2610.13744) | 2026.10 | 证明仅看答案打分无法搜索定位最早错因；先显式生成 localized critique 再条件化蒸馏，显著提升出错后 `Wait`/`But`/`Actually` 回溯转移概率 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **SSR (Steer, Don't Tell)** (*Breaking Reasoning Plateaus with Reachability-Aligned Self-Distillation*) | [arXiv:2611.00796](https://arxiv.org/abs/2611.00796) | 2026.10 | 提出 Student-Support Projection 将特权教师分布投影到学生局部可达动作子空间，`pass@64=0` 难题免微调恢复 `74.6%` 可学轨迹、续训 RL 净涨 `+4.9 pct` | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **SD-Zero** (*Self-Distillation Zero: Self-Revision Turns Binary Rewards into Dense Supervision*) | [arXiv:2604.12002](https://arxiv.org/abs/2604.12002) | 2026.04 | 将二值结果奖励转化为 Generator/Reviser 自修正与 OPSD 密集信号；同时标明在 Long-CoT 探索型模型上易将正常探索误判为逻辑错而掉点 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **Purified OPSD** (*On-Policy Self-Distillation Without Losing How to Think*) | [arXiv:2607.02234](https://arxiv.org/abs/2607.02234) | 2026.07 | 揭示 Long-CoT 思考模型直接条件化参考解产生的 Reference-Induced Shortcut 压制反思行为，提出基于 PMI 净残差的提纯蒸馏 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **Privileged Self-Practice (PSP)** (*From Self-Distillation to Self-Practice: Privileged Information for Multi-Turn Agents*) | [arXiv:2609.29051](https://arxiv.org/abs/2609.29051) | 2026.09 | 实证训练态直接注入特权信息诱发 “Confidence Without Information” 掉破基座；改为采样态修复提示 + 无特权 RL 验证训练，AppWorld/SWE-bench `+7%` 至 `+58%` | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **RAVR** (*Reference-Answer-guided Variational Reasoning for Large Language Models*) | [arXiv:2510.25206](https://arxiv.org/abs/2510.25206) | 2025.10 | 从变分推断阐明答案条件化仅应作为提案分布（Variational Proposal），必须配合分布内校正与无特权验证，不可直接当作前向金标 SFT | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **Provable Benefits of RLVR over SFT** (*Learning to Backtrack Efficiently*) | [arXiv:2606.22938](https://arxiv.org/abs/2606.22938) | 2026.06 | 将 CoT 建模为图搜索，证明纯最短正轨 SFT 无法习得死胡同高效回溯，决定不可强榨所有全错难题进 SFT，应留作 RLVR 种子池 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **Reasoning Models Don't Always Say What They Think** | [arXiv:2505.05410](https://arxiv.org/abs/2505.05410) | 2025.05 | 证明推理模型实际利用 Hint 得出答案时，CoT 显式提及 Hint 比例常低于 `20%–40%`——确立“仅正则清洗泄漏词远远不够”的防跳步红线 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+| **Prefix-RFT / LUFFY / SRCL** | [2507.01679](https://arxiv.org/abs/2507.01679) · [2504.14945](https://arxiv.org/abs/2504.14945) · [2609.30652](https://arxiv.org/abs/2609.30652) | 2025.04–2026.09 | 专家短前缀跨过 0 奖励壁垒与分布兼容原则，及 `SRCL` 无特权分布内精炼消除 Hint 痕迹与跨家族偏移 | [01 · 文献核验与机制盲区](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) |
+
 ### RSI 蓝队（评测与基准演化）、无标注元评测门禁与 IRT 自适应选测专题（2026-12-07 新增）
 
 | 论文 / 开源项目 | 编号 / 仓库链接 | 发表时间 | 核心关注点 | 笔记入口 |

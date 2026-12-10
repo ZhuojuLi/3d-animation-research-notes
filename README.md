@@ -8,7 +8,7 @@
 > - **Agentic RL 理论与轻量 PyTorch 靶场**：[`AgenticRL-Guide`](https://github.com/ZhuojuLi/AgenticRL-Guide)
 > - **个人工程主页**：[zhuojuli.github.io](https://zhuojuli.github.io/)
 
-最近更新：**2026-12-07** · 收录 **117 份研究文档**、**42 篇论文单篇精读**、**35 份工程规格**、**34 份实验报告**。
+最近更新：**2026-12-10** · 收录 **147 份研究文档**、**42 篇论文单篇精读**、**35 份工程规格**、**34 份实验报告**。
 
 ---
 
@@ -28,6 +28,8 @@
 
 ### A. 2026-12 前沿 RSI、数据清理与 Post-SFT RL 专题
 
+- **全模型答错（Negative Zero-Variance）难题的验证导向回收与 SFT 合成（2026-12-09，4 份报告）**：[**总纲与六条工程裁决**](research/all-wrong-problem-recovery-20261209/README.md)
+  - 分册：[01 · 文献核验与机制盲区深拆](research/all-wrong-problem-recovery-20261209/01_literature_verification_and_gap_analysis.md) · [02 · 本地双错池（249 + 884）实证尸检](research/all-wrong-problem-recovery-20261209/02_local_all_wrong_pool_forensics.md) · [03 · 工程落地流程、7 道硬门控与 30 题对照实验规格](research/all-wrong-problem-recovery-20261209/03_recovery_pipeline_gates_and_pilot_spec.md)
 - **RSI 蓝队评测与基准演化（2026-12-07，6 份报告）**：[**总纲与工程裁决**](research/blue-team-benchmark-evolution-20261207/README.md)
   - 分册：[01 · 三大陷阱与本机 32 题元审计](research/blue-team-benchmark-evolution-20261207/01_local_eval_forensics_and_three_traps.md) · [02 · 四条造数范式源码深拆](research/blue-team-benchmark-evolution-20261207/02_four_synthesis_paradigms_deep_dive.md) · [03 · 无标注门禁与双区制 IRT 状态机](research/blue-team-benchmark-evolution-20261207/03_meta_eval_gates_and_irt_lifecycle.md) · [04 · `rsi/bench_factory/` 极简规格](research/blue-team-benchmark-evolution-20261207/04_minimal_blue_team_architecture_spec.md) · [05 · 41 篇论文与 21 仓索引](research/blue-team-benchmark-evolution-20261207/05_local_papers_and_repos_archive.md)
 - **3D SFT 数据质量与自主清理 Agent（2026-12-07，8 份报告）**：[**总纲与复刻裁决**](research/3d-sft-data-cleaning-agent-20261207/README.md)
@@ -55,7 +57,7 @@
 
 | 分类 | 入口 |
 | --- | --- |
-| 全部研究文档与统计附件 | [research/README.md（117 份）](research/README.md) |
+| 全部研究文档与统计附件 | [research/README.md（147 份）](research/README.md) |
 | 工程规格、数据守则与分类树 | [3d-animation-agent/docs/README.md（35 份）](3d-animation-agent/docs/README.md) · [造数手册](3d-animation-agent/docs/DATA-PLAYBOOK.md) · [全链路参数规范](3d-animation-agent/docs/STANDARD-PARAMS.md) |
 | 训练、评测与失败归因实验报告 | [3d-animation-agent/reports/README.md（34 份）](3d-animation-agent/reports/README.md) · [Eval v3 重评报告](3d-animation-agent/reports/eval-v3-devtest-v2-20261125-001/REPORT.md) |
 | 基准、公开数据与大厂阅读笔记 | [3D/CAD 基准与 27B 边界](research/3d-and-cad-benchmarks-datasets-27b-boundaries-20261125/README.md) · [OpenAI / Anthropic 分享阅读](research/3d-agent-openai-anthropic-reading-notes-20261121.md) |
@@ -74,7 +76,7 @@
 3d-animation-research-notes/
 ├── README.md                 # 总导览与精选入口
 ├── PAPERS.md / LESSONS.md    # 42 篇论文单篇精读索引 & 实战避坑导读
-├── research/                 # 117 份专题调研、文献深拆与架构蓝图
+├── research/                 # 147 份专题调研、文献深拆与架构蓝图
 ├── 3d-animation-agent/       # 工程规格（docs/）、分类树（configs/）与实验报告（reports/）
 ├── catalog/                  # 来源清单（import-manifest.json）与论文引用表（papers.json）
 ├── history/                  # 早期方案历史原文（5 份）
