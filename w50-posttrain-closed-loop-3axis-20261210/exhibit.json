@@ -1,0 +1,21 @@
+{
+  "slug": "w50-posttrain-closed-loop-3axis-20261210",
+  "title": "2026-W50 科学代码后训练数据精炼验收与通用能力分桶（16:9 宽屏全图表版）",
+  "description": "16:9 横屏投影宽幅图表版：图1 5,479独立验收结论 → 图2 多榜摸底与造数差距放大阶梯(360外推→20自造验质→5,479放大+52.5pt) → 图3 Validation粗筛 → 图4 答对答错分层 → 图5 通用6大能力分桶。",
+  "limitations": "端到端 Megatron-SWIFT SFT + Stop-DPO 训练涨点与 65K 截断率压降幅度列为下周 P1 待验证实验假设（H1）；10,000 包新增四源 360 题官方 65K 校准一致性待合成组装完成后闭环核验（H2）。",
+  "tags": [
+    "Weekly-Summary",
+    "SciCode",
+    "Official-Acceptance",
+    "3-Axis-Taxonomy"
+  ],
+  "metrics": [
+    "5,479 验收 34.5%→85%/87% (+52.5pp)",
+    "思维链减重 4.8×–5.8×",
+    "3 轴分桶 0.00pp 漂移",
+    "负控 0/500 (0.00%) · 10K 扩产中"
+  ],
+  "thumbnail": "assets/preview.png",
+  "published_at": "2026-12-10T17:45:32+00:00",
+  "files": 2
+}
