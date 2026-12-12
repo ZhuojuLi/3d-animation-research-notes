@@ -8,7 +8,7 @@
 > - **Agentic RL 理论与轻量 PyTorch 靶场**：[`AgenticRL-Guide`](https://github.com/ZhuojuLi/AgenticRL-Guide)
 > - **个人工程主页**：[zhuojuli.github.io](https://zhuojuli.github.io/)
 
-最近更新：**2026-12-11** · 收录 **152 份研究文档**、**42 篇论文单篇精读**、**35 份工程规格**、**34 份实验报告**。
+最近更新：**2026-12-12** · 收录 **158 份研究文档**、**42 篇论文单篇精读**、**35 份工程规格**、**34 份实验报告**。
 
 ---
 
@@ -27,6 +27,9 @@
 ## 核心专题与完整目录
 
 ### A. 2026-12 前沿 RSI、数据清理与 Post-SFT RL 专题
+
+- **2026-H2 Agent 评测冷启动、多轮后训练数据合成与四维 RSI 全景调研（2026-12-12，6 份交叉核验报告）**：[**总纲与九条实证裁决**](research/agent-posttrain-data-and-eval-2026h2-20261212/README.md)
+  - 分册：[01 · 34 项 Agent 基准与统一 Harness 一手核验](research/agent-posttrain-data-and-eval-2026h2-20261212/01_benchmarks_and_harness_verification.md) · [02 · Coding/Terminal Agent 数据与 MoE+QSA RL](research/agent-posttrain-data-and-eval-2026h2-20261212/02_coding_terminal_agent_data_2026h2.md) · [03 · Tool/MCP/`pass^k`/办公与多轮视觉文档数据](research/agent-posttrain-data-and-eval-2026h2-20261212/03_tool_policy_and_work_agent_data_2026h2.md) · [04 · `RedRSI-Serve` / RAI Studio / `AlphaEvolve` 与推理基建 RSI](research/agent-posttrain-data-and-eval-2026h2-20261212/04_redrsi_serve_and_infra_rsi_2026h2.md) · [05 · `RRSI` / `ModularRSI` / 脚手架与模型共进化 RSI](research/agent-posttrain-data-and-eval-2026h2-20261212/05_harness_rsi_rrsi_modularrsi_2026h2.md)
 
 - **跨领域后训练数据自动化闭环、2026 H2 三轴通用能力分桶与 `+52.5pt` 扩量验收（2026-12-10，4 份报告）**：[**总纲与七条实证裁决**](research/posttrain-closed-loop-and-3axis-taxonomy-20261210/README.md)
   - 分册：[01 · 2026 H2 跨榜三轴多标签能力分桶与零漂移实证](research/posttrain-closed-loop-and-3axis-taxonomy-20261210/01_2026h2_3axis_capability_taxonomy_and_drift_elimination.md) · [02 · 数据闭环五大深坑取证与双向思考预算治理](research/posttrain-closed-loop-and-3axis-taxonomy-20261210/02_five_data_pipeline_traps_and_ppl_forensics.md) · [03 · 可执行 `assert` 四源扩量与 `+52.5pt` 独立验收复盘](research/posttrain-closed-loop-and-3axis-taxonomy-20261210/03_exec_assert_4source_scaling_and_50pt_acceptance.md)
@@ -59,7 +62,7 @@
 
 | 分类 | 入口 |
 | --- | --- |
-| 全部研究文档与统计附件 | [research/README.md（152 份）](research/README.md) |
+| 全部研究文档与统计附件 | [research/README.md（158 份）](research/README.md) |
 | 工程规格、数据守则与分类树 | [3d-animation-agent/docs/README.md（35 份）](3d-animation-agent/docs/README.md) · [造数手册](3d-animation-agent/docs/DATA-PLAYBOOK.md) · [全链路参数规范](3d-animation-agent/docs/STANDARD-PARAMS.md) |
 | 训练、评测与失败归因实验报告 | [3d-animation-agent/reports/README.md（34 份）](3d-animation-agent/reports/README.md) · [Eval v3 重评报告](3d-animation-agent/reports/eval-v3-devtest-v2-20261125-001/REPORT.md) |
 | 基准、公开数据与大厂阅读笔记 | [3D/CAD 基准与 27B 边界](research/3d-and-cad-benchmarks-datasets-27b-boundaries-20261125/README.md) · [OpenAI / Anthropic 分享阅读](research/3d-agent-openai-anthropic-reading-notes-20261121.md) |
@@ -78,7 +81,7 @@
 3d-animation-research-notes/
 ├── README.md                 # 总导览与精选入口
 ├── PAPERS.md / LESSONS.md    # 42 篇论文单篇精读索引 & 实战避坑导读
-├── research/                 # 152 份专题调研、文献深拆与架构蓝图
+├── research/                 # 158 份专题调研、文献深拆与架构蓝图
 ├── 3d-animation-agent/       # 工程规格（docs/）、分类树（configs/）与实验报告（reports/）
 ├── catalog/                  # 来源清单（import-manifest.json）与论文引用表（papers.json）
 ├── history/                  # 早期方案历史原文（5 份）
